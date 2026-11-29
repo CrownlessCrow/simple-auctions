@@ -36,8 +36,8 @@ Teknik: ekvivalensklasser och gränsvärden.
 | TF2 | A3, gränsvärde | Auktion 1, 0 kr | 400 Bad Request | 201 före fix, 400 efter fix (28/11) | ✅ |
 | TF3 | A3, ogiltig klass | Auktion 1, −10 kr | 400 Bad Request | 201 före fix, 400 efter fix (29/11) | ✅ |
 | TF4 | A4 | Auktion 1, 100,555 kr | 400 Bad Request | 400 Bad Request (29/11) | ✅ |
-| TF5 | A6, gränsvärde | Auktion 1, samma belopp som högsta budet (100 kr) | 400 Bad Request | 201 Created (28/11) | ❌ Avvikelse |
-| TF6 | A6, ogiltig klass | Auktion 1, 90 kr när högsta budet är 100 kr | 400 Bad Request | 201 Created (29/11) | ❌ Avvikelse |
+| TF5 | A6, gränsvärde | Auktion 1, samma belopp som högsta budet (100 kr) | 400 Bad Request | 201 före fix (28/11), 400 efter fix (29/11) | ✅ |
+| TF6 | A6, ogiltig klass | Auktion 1, 90 kr när högsta budet är 100 kr | 400 Bad Request | 201 före fix, 400 efter fix (29/11) | ✅ |
 | TF7 | A1 | Ej inloggad, auktion 1, 100 kr | 401 Unauthorized | 401 Unauthorized (29/11) | ✅ |
 | TF8 | A2 | Auktion 101 (finns inte), 100 kr | 404 Not Found | 404 Not Found (28/11) | ✅ |
 
