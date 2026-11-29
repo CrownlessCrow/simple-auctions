@@ -35,4 +35,28 @@ public class BidRulesTest
 
         Assert.Null(result);
     }
+    // R4: Ekvivalensklass "ogiltigt" + gränsvärden (lika högt, under 1 kr högre)
+    [Theory]
+    [InlineData(100, 100)]    // lika högt som högsta budet (TF5)
+    [InlineData(90, 100)]     // lägre än högsta budet (TF6)
+    [InlineData(100.99, 100)] // högre, men inte 1 kr högre
+    public void Validate_ReturnsError_WhenBidIsNotOneKrHigher(double amount, double highestBid)
+    {
+        var result = BidRules.Validate((decimal)amount, (decimal)highestBid);
+        Assert.NotNull(result);
+    }
+
+
+
+   // R4: Ekvivalensklass "giltigt" + minsta giltiga värdet
+    [Theory]
+    [InlineData(101, 100)]    // exakt 1 kr högre (gränsen)
+    [InlineData(150, 100)]    // klart högre
+    public void Validate_ReturnsNull_WhenBidIsOneKrHigher(double amount, double highestBid)
+    {
+        var result = BidRules.Validate((decimal)amount, (decimal)highestBid);
+        Assert.Null(result);
+    }
+
+
 }
