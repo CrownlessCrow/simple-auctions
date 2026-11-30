@@ -31,5 +31,10 @@ public class UserRulesTest
         var result = UserRules.ValidatePassword(password);
         Assert.Null(result);
     }
-
+    [Fact]
+    public void ValidatePassword_ReturnsError_WhenOnlyWhitespace()
+    {
+        var result = UserRules.ValidatePassword("        "); // 8 mellanslag
+        Assert.NotNull(result);
+    }
 }
