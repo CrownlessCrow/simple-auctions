@@ -13,7 +13,7 @@ public class AuctionRepository(IConfiguration configuration)
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            "SELECT id, name, end_time, seller_id FROM auctions ORDER BY id;", connection);
+            "SELECT id, name, end_time, seller_id FROM auctions ORDER BY end_time;", connection);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())
