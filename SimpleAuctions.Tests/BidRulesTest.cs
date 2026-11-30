@@ -14,7 +14,7 @@ public class BidRulesTest
     }
 
     // R1: Ekvivalensklass "ogiltigt" + gränsvärdet 0
-    [Theory] // Testfiler, då jag testa 0, -0.01 och -100. Förväntad resultat RÖTT
+    [Theory] // Testfiler, då jag testa 0, -0.01 och -100. Förväntad resultat Grönt
     [InlineData(0)]
     [InlineData(-0.01)]
     [InlineData(-100)]
