@@ -18,7 +18,7 @@ public static class BidRules
     }
     public static bool IsOwnAuction(int buyerId, int sellerId)
     {
-        return false;
+        return buyerId == sellerId; // samma person = egen auktion, kan inte bida mot sig själv
     }
 
 
