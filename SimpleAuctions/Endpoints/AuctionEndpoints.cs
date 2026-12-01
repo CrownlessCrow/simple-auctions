@@ -8,7 +8,7 @@ public static class AuctionEndpoints
     public static void MapAuctionEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/auctions");
-        group.MapGet("", async (IAuctionRepository repository) => Results.Ok(await repository.GetAll()));
+       group.MapGet("", async (string? sort, IAuctionRepository repository) => Results.Ok(await repository.GetAll(sort)));
         group.MapGet("/{id:int}", async (int id, IAuctionRepository auctions, BidRepository bids) =>
         {
             var auction = await auctions.GetById(id);
