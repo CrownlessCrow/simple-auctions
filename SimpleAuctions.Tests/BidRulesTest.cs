@@ -77,5 +77,21 @@ public class BidRulesTest
         var result = BidRules.Validate((decimal)amount, null, (decimal)startPrice);
         Assert.Null(result);
     }
+    
+    [Fact]
+    public void IsOwnAuction_ReturnsTrue_WhenBuyerIsSeller()
+    {
+        var result = BidRules.IsOwnAuction(3, 3);
+        Assert.True(result);
+    }
+
+    [Fact]
+    public void IsOwnAuction_ReturnFalse_WhenBuyerIsNotSeller()
+    {
+        var result = BidRules.IsOwnAuction(3, 5);
+        Assert.False(result);
+    }
+
+
 
 }

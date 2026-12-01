@@ -12,15 +12,17 @@ public static class BidRules
             return "Amount must have at most two decimal places."; // fel
         if (highestBid is null && startPrice is not null && amount < startPrice) // R3: första budet minst startpriset
             return "Amount must be at least the start price.";
-
-            
-
         if (highestBid is not null && amount < highestBid + 1)  // R4: finns det ett högsta bud och är nya budet lägre än högsta + 1 kr? Då nekas det. (+1 = minsta höjning, annars går det att höja med 1 öre)
             return "Amount must be at least 1 higher than the current highest bid";
-
-
         return null; // Om den inte ändras så är det OK
     }
+    public static bool IsOwnAuction(int buyerId, int sellerId)
+    {
+        return false;
+    }
+
+
+
 }
 
 
