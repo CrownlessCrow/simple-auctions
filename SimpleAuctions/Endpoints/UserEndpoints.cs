@@ -4,6 +4,7 @@ using MySqlConnector;
 using SimpleAuctions.DTOs;
 using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
+using SimpleAuctions.Rules;
 
 namespace SimpleAuctions.Endpoints;
 
@@ -15,9 +16,22 @@ public static class UserEndpoints
             IPasswordHasher<User> hasher) =>
         {
             string email = data.Email?.Trim().ToLowerInvariant() ?? "";
+
+
+            if (email.Length > 254 || !MailAddress.TryCreate(email, out var address) || address.Address != email)
+                return Results.BadRequest(new { message = "A valid email is required." });
+
+            string? passwordError = UserRules.ValidatePassword(data.Password);                 // ← lösenord kollas HÄR
+            if (passwordError is not null)
+                return Results.BadRequest(new { message = passwordError });
+
+            /*
             if (email.Length > 254 || !MailAddress.TryCreate(email, out var address) || address.Address != email
-                || string.IsNullOrWhiteSpace(data.Password) || data.Password.Length > 128)
-                return Results.BadRequest(new { message = "A valid email and password (1–128 characters) are required." });
+            || string.IsNullOrWhiteSpace(data.Password) || data.Password.Length > 128)
+            return Results.BadRequest(new { message = "A valid email and password (1–128 characters) are required." });
+            */
+
+
             var user = new User(0, email, "");
             string hash = hasher.HashPassword(user, data.Password);
             try
