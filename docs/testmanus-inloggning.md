@@ -60,3 +60,14 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 - Ska ett misslyckat inloggningsförsök logga ut den som redan är inloggad? (C3 #3, låg prioritet, krav saknas)
 - Hur många felaktiga försök innan spärr, och hur länge? (TF-L10)
 - Ska sessionen få ett nytt id vid inloggning? (TF-L11, README nämner det som en känd begränsning)
+
+## Automatisering (3/12)
+Ansvarig: Martin
+
+- TF-L1–L8 automatiserade som `pm.test` i Postman, mappen `Auth → Testfall inloggning`.
+- Collection Runner: **9 passed, 0 failed**, 1,6 s (TF-L7 har två tester: 204 vid utloggning, och 401 på GET login efteråt).
+- Ordning i Runnern: L1, L5, L6, L2, L3, L4, L7, L8. Inloggade tester först, utloggningen (L7) och nekad åtkomst (L8) sist.
+- TF-L7 använder `pm.sendRequest` i Post-response för att bevisa att utloggningen faktiskt fungerade, inte bara att den svarade 204 (dataeffekt).
+- TF-L3 kontrollerar också att svaret är tomt, så att API:et inte avslöjar om e-posten finns.
+- Skärmbild: `PM-Runner-testfall-inloggning-9-passed.png`
+- Kvar: TF-L9–L11 som röda tester när gruppen bestämt åtgärderna. TF-L12 manuellt.
