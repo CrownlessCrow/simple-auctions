@@ -19,16 +19,16 @@ API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRul
 
 | Metod | URL | Inloggning | Validering i koden | Automatiska tester nu | Utforskad |
 | --- | --- | --- | --- | --- | --- |
-| POST | /api/users | Nej | E-post (giltig, max 254), lösenord via `UserRules` (8–128, inte bara blanksteg), dubblett → 409 | `UserRulesTest` (enhet) |  |
-| GET | /api/users/{id} | Ja | Bara egen användare, annars 403 | – |  |
-| POST | /api/auth/login | Nej | E-post max 254, lösenord max 128, fel uppgifter → 401 | – |  |
-| GET | /api/auth/login | Ja | Session krävs | – |  |
-| DELETE | /api/auth/login | Nej | Rensar session och cookie | – |  |
-| GET | /api/auctions | Nej | – | – |  |
-| GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended`, `currentPrice`, `winnerId` | – |  |
-| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden | – |  |
-| GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – |  |
-| POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1 | `BidRulesTest` (enhet) |  |
+| POST | /api/users | Nej | E-post (giltig, max 254), lösenord via `UserRules` (8–128, inte bara blanksteg), dubblett → 409 | `UserRulesTest` (enhet) | Bara som förberedelse (C4a, C5) |
+| GET | /api/users/{id} | Ja | Bara egen användare, annars 403 | – | Delvis: C4b (403 för annan användare) |
+| POST | /api/auth/login | Nej | E-post max 254, lösenord max 128, fel uppgifter → 401 | – | Bara som förberedelse (C4a, C5) |
+| GET | /api/auth/login | Ja | Session krävs | – | Bara som förberedelse (C5) |
+| DELETE | /api/auth/login | Nej | Rensar session och cookie | – | Bara som förberedelse (C4a) |
+| GET | /api/auctions | Nej | – | – | Nej, C7 ej påbörjad |
+| GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended`, `currentPrice`, `winnerId` | – | Ja: C4b |
+| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden | – | Ja: C4a |
+| GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – | Delvis: C4b (felaktigt id), C5 |
+| POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1 | `BidRulesTest` (enhet) | Delvis: C4b, C5 |
 
 Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest`. `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`.
 
@@ -59,6 +59,21 @@ Fördelning (förslag, 2026-12-01): Ida + Gry ca 165 min (C4a, C4b, C5, C7), Mar
 - Vad som ska bli testmanus eller automatiserat test
 
 C5 och C6 är de som oftast ger stoff till VG-resonemang i rapporten: risker som är svåra att testa och paritet mellan specifikation, kod och tester.
+
+## Status och fynd
+
+Läget 2026-12-03. Detaljer, frågor och beslut finns i loggarna.
+
+| Charter | Status | Fynd | Öppna frågor |
+| --- | --- | --- | --- |
+| C1–C3 | Ingen logg ännu | – | – |
+| [C4a](Testloggar/C4a.md) | Klar, C4a-2 ska bekräftas | **C4a-1:** ogiltigt datum ger 500. **C4a-2:** `"name": null` ger 500. **C4a-3, C4a-4:** ingen minsta eller största längd på en auktion. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid. **C4a-6:** fel i testet, löst | 1–6 |
+| [C4b](Testloggar/C4b.md) | Pågår | **C4b-1:** två lika höga bud i testdatan. **C4b-2:** bud på avslutad auktion godkänns och kan byta vinnare (hög prioritet) | 7–9 |
+| [C5](Testloggar/C5.md) | Pågår | **C5-1:** samtidiga, lika höga bud godkändes båda i 3 av 12 körningar | 10 |
+| C6 | Ingen logg ännu | – | – |
+| [C7](Testloggar/C7.md) | Ej påbörjad | – | – |
+
+Inget av fynden C4a-1 till C4a-5, C4b-1, C4b-2 och C5-1 är åtgärdat.
 
 ## Mall för testmanus
 
@@ -103,9 +118,9 @@ Allt som är gruppens gemensamma underlag ska ligga i repot, så att det granska
 | Vad | Var | Varför |
 | --- | --- | --- |
 | Regler R1–R6 | `docs/regler.md` | Specifikationen som tester och kod kontrolleras mot |
-| Testplan (denna, när den är bestämd) | `docs/testplan.md` | Går att granska och versionshantera |
-| Charter-loggar | `docs/utforskande/C1.md` osv. | Rådata som visar vad utforskningen gav |
-| Testmanus | `docs/testmanus-<område>.md` | Ett manus per område: bud, användare, auth, auktioner |
+| Testplan (denna, när den är bestämd) | `docs/Testplan – inledande testning.md` | Går att granska och versionshantera |
+| Charter-loggar | `docs/Testloggar/C1.md` osv. | Rådata som visar vad utforskningen gav |
+| Testmanus | `docs/testmanus.md` | Innehåller i dag manuset för bud |
 | Avvikelser | GitHub Issues (eller Trello), länkade från manus | Spårbart från fynd → rött test → fix |
 | Egna reflektioner | Ditt rapportunderlag | Underlag till den individuella rapporten |
 

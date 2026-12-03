@@ -4,7 +4,7 @@ Tester och fynd från före de utforskande sessionerna, och sådant som gäller 
 
 - Alla regler finns i [regler.md](../regler.md).
 - Alla manuella testfall för bud finns i [testmanus.md](../testmanus.md).
-- Utforskande sessioner: [C4a – skapa auktioner](C4a.md), [C4b – visa auktioner](C4b.md).
+- Utforskande sessioner: [C4a – skapa auktioner](C4a.md), [C4b – visa auktioner](C4b.md), [C5 – samtidiga bud](C5.md), [C7 – lista auktioner](C7.md) (ej påbörjad).
 
 Senast uppdaterad: 2026-12-03
 
