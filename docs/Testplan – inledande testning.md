@@ -45,7 +45,7 @@ Statusen i `regler.md` stämmer inte helt med koden. Det här är läget på `ma
 | R3 minst startpris | **Nej** | – | ⬜ | Det finns inget startpris i modellen, databasen eller API:et (README: "inga startpriser"). Regeln går inte att implementera utan ett beslut och en schemaändring |
 | R4 minst +1 kr | Ja (`BidRules`) | Ja (lika, lägre, +0,99, +1, +50) | ⬜ | Dokumentet är efter, regeln är klar |
 | R5 säljaren får inte buda | **Nej** | – | ⬜ | `BidRepository.Create` hämtar aldrig säljaren. Testmanus A7 förväntar 403 |
-| R6 inga bud efter sluttid | **Nej** | – | ⬜ | Bud på avslutade auktioner (111–115) tas emot. Testmanus A8 förväntar 400 |
+| R6 inga bud efter sluttid | **Nej** | – | ⬜ | Bud på avslutade auktioner (6–10) tas emot. Testmanus A8 förväntar 400 |
 
 Mer som syns i koden och som charters bör pröva (hypoteser, inte verifierat):
 
@@ -54,7 +54,7 @@ Mer som syns i koden och som charters bör pröva (hypoteser, inte verifierat):
 - **Tester på API-nivå:** `Program.cs` saknar `public partial class Program` och testprojektet saknar `Microsoft.AspNetCore.Mvc.Testing`. xUnit med testserver kräver därför först en liten ändring. Bara `IAuctionRepository` har ett interface, så `BidRepository` och `UserRepository` går inte att ersätta med NSubstitute i endpointtester utan ett nytt interface.
 - **Död kod:** `UserEndpoints.cs` och `BidRules.cs` innehåller bortkommenterad gammal kod. Det påverkar inte beteendet, men notera det i C6.
 
-Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 101–120, pågående auktioner 101–110 och avslutade 111–115. Seed-användarna kan inte logga in, så registrera egna testkonton via `POST /api/users`.
+Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 1–10, pågående auktioner 1–5 och avslutade 6–10. Seed-användarna kan inte logga in, så registrera egna testkonton via `POST /api/users`.
 
 ## Testcharters
 
@@ -78,7 +78,7 @@ Fördelning (förslag, 2026-12-01): Ida + Gry ca 165 min (C4a, C4b, C5, C7), Mar
 - `regler.md` markerar R4 som ⬜ men den är implementerad och enhetstestad.
 - `regler.md` och `testmanus.md` talar om startpris (R3), admin och avbruten auktion, medan README säger att startpriser och adminroller inte finns. Koden har inget av dem.
 - `regler.md` är fortfarande märkt "Väntar på gruppens godkännande".
-- `testmanus.md` TF8 använder auktion 101 som "finns inte", men den finns i seed-datan. Förutsättningen "Auktion 1 finns" gäller bara om seed inte körts. Välj ett id som aldrig finns (t.ex. 999999) eller skriv vilket läge databasen ska ha.
+- `testmanus.md` TF8 använder auktion 101 som "finns inte". Det stämmer med nuvarande seed-data (id 1–10), men inte om fler än 100 auktioner skapats. Förutsättningen "Auktion 1 finns" gäller bara om seed inte körts. Välj ett id som aldrig finns (t.ex. 999999) eller skriv vilket läge databasen ska ha.
 - `testmanus.md` förväntar 403 för R5 och 400 för R6. Det är en ny specifikation som ännu inte finns i koden.
 
 **Under varje session**, skriv en kort logg direkt (inte i efterhand):
