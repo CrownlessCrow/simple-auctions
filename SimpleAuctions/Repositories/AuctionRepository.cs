@@ -8,12 +8,18 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
         ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
 
-    public async Task<List<Auction>> GetAll()
+    public async Task<List<Auction>> GetAll(string? sort = null)
     {
+        string orderBy = sort switch
+        {
+            "name" => "name",
+            "endTime" => "end_time",
+            _ => "id"
+        };
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            "SELECT id, name, end_time, seller_id FROM auctions ORDER BY id;", connection);
+            $"SELECT id, name, end_time, seller_id FROM auctions ORDER BY {orderBy};", connection);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())
