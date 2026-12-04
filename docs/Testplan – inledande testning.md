@@ -1,10 +1,12 @@
 # Testplan – inledande testning
 
-Dec 1, 2026 · @Ida
+Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`)
 
 ## Syfte och arbetsordning
 
-Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` på commit `2422f92` (PR #1–#3 inmergade) och skriv commit-id i varje testlogg, så att resultaten går att återskapa.
+Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa.
+
+**Vilken commit gäller?** `main` är på `4cd2d41`, men sedan `2422f92` (PR #1–#3 inmergade) har bara dokument tillkommit. Koden är alltså oförändrad och inventeringen nedan gäller för båda. Grenen `feature-listning` (sortering av auktionslistan) är inte mergad, så C7 testar `main` tills den är det. Byter koden på `main` igen: uppdatera inventeringen och skriv det nya commit-id:t i loggarna.
 
 1. **Inventera** – lista endpoints, regler och vad som redan är testat (avsnittet nedan, ca 30 min).
 2. **Utforska** – kör charters i Postman, timeboxat 45–60 min per charter. Paren testar varandras delar.
@@ -15,22 +17,42 @@ Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det g�
 
 ## Inventering
 
-API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRules`, `UserRules` och ett integrationstest för `AuctionRepository`. Kolumnen *Validering i koden* är vad som står i koden på `2422f92`, inte vad som är verifierat. Fyll i *Utforskad* när ni har testat.
+API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRules` (enhet), `UserRules` (enhet) och ett integrationstest för `AuctionRepository` (`GetById` med okänt id). Kolumnen *Validering i koden* är vad som står i koden på `main`, inte vad som är verifierat. Fyll i *Utforskad* när ni har testat.
 
 | Metod | URL | Inloggning | Validering i koden | Automatiska tester nu | Utforskad |
 | --- | --- | --- | --- | --- | --- |
-| POST | /api/users | Nej | E-post (giltig, max 254), lösenord via `UserRules` (8–128, inte bara blanksteg), dubblett → 409 | `UserRulesTest` (enhet) | Bara som förberedelse (C4a, C5) |
+| POST | /api/users | Nej | E-post trimmas och görs till gemener (giltig, max 254), lösenord via `UserRules` (8–128, inte bara blanksteg), dubblett → 409. E-post kontrolleras före lösenord | `UserRulesTest` (enhet, bara lösenordet) | Bara som förberedelse (C4a, C5) |
 | GET | /api/users/{id} | Ja | Bara egen användare, annars 403 | – | Delvis: C4b (403 för annan användare) |
-| POST | /api/auth/login | Nej | E-post max 254, lösenord max 128, fel uppgifter → 401 | – | Bara som förberedelse (C4a, C5) |
-| GET | /api/auth/login | Ja | Session krävs | – | Bara som förberedelse (C5) |
-| DELETE | /api/auth/login | Nej | Rensar session och cookie | – | Bara som förberedelse (C4a) |
-| GET | /api/auctions | Nej | – | – | Nej, C7 ej påbörjad |
-| GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended`, `currentPrice`, `winnerId` | – | Ja: C4b |
-| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden | – | Ja: C4a |
+| POST | /api/auth/login | Nej | E-post (trimmas, gemener) max 254, lösenord max 128, fel uppgifter → 401. Lyckad inloggning rensar gammal session | – | Bara som förberedelse (C4a, C5) |
+| GET | /api/auth/login | Ja | Session krävs; 401 även om användaren i sessionen inte längre finns | – | Bara som förberedelse (C5) |
+| DELETE | /api/auth/login | Nej | Rensar session och cookie, alltid 204 | – | Bara som förberedelse (C4a) |
+| GET | /api/auctions | Nej | – (sorteras på `id`) | – | Nej, C7 ej påbörjad |
+| GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended` (`>=` sluttid), `currentPrice`, `winnerId` (bara när avslutad); buden sorteras högst först | – | Ja: C4b |
+| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden, år ≥ 1000 | – | Ja: C4a |
 | GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – | Delvis: C4b (felaktigt id), C5 |
-| POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1 | `BidRulesTest` (enhet) | Delvis: C4b, C5 |
+| POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1. Saknar: sluttid, säljare, startpris (se nedan) | `BidRulesTest` (enhet) | Delvis: C4b, C5 |
 
-Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest`. `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`.
+Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest` (den sista har en tom klass). `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`.
+
+### Budreglerna R1–R6: spec, kod och test
+
+Statusen i `regler.md` stämmer inte helt med koden. Det här är läget på `main`:
+
+| Regel | Implementerad i koden | Enhetstest | Status i `regler.md` | Anmärkning |
+| --- | --- | --- | --- | --- |
+| R1 > 0 | Ja (`BidRules`) | Ja (0, −0,01, −100, 0,01, 100) | ✅ | Saknat `amount` i body blir 0 och ger samma fel |
+| R2 max två decimaler | Ja (`BidRules`) | Bara giltigt fall (150,50) | ✅ | Ogiltigt fall (100,001) saknar enhetstest, bara testat manuellt (TF4) |
+| R3 minst startpris | **Nej** | – | ⬜ | Det finns inget startpris i modellen, databasen eller API:et (README: "inga startpriser"). Regeln går inte att implementera utan ett beslut och en schemaändring |
+| R4 minst +1 kr | Ja (`BidRules`) | Ja (lika, lägre, +0,99, +1, +50) | ⬜ | Dokumentet är efter, regeln är klar |
+| R5 säljaren får inte buda | **Nej** | – | ⬜ | `BidRepository.Create` hämtar aldrig säljaren. Testmanus A7 förväntar 403 |
+| R6 inga bud efter sluttid | **Nej** | – | ⬜ | Bud på avslutade auktioner (111–115) tas emot. Testmanus A8 förväntar 400 |
+
+Mer som syns i koden och som charters bör pröva (hypoteser, inte verifierat):
+
+- **Krock mellan bud (C5):** `BidRepository.Create` läser högsta budet och sparar sedan i två separata satser utan transaktion eller lås. Två bud på samma belopp samtidigt kan båda godkännas.
+- **Ordning:** budet sparas med serverns tid, men auktionens sluttid jämförs aldrig mot den (R6).
+- **Tester på API-nivå:** `Program.cs` saknar `public partial class Program` och testprojektet saknar `Microsoft.AspNetCore.Mvc.Testing`. xUnit med testserver kräver därför först en liten ändring. Bara `IAuctionRepository` har ett interface, så `BidRepository` och `UserRepository` går inte att ersätta med NSubstitute i endpointtester utan ett nytt interface.
+- **Död kod:** `UserEndpoints.cs` och `BidRules.cs` innehåller bortkommenterad gammal kod. Det påverkar inte beteendet, men notera det i C6.
 
 Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 101–120, pågående auktioner 101–110 och avslutade 111–115. Seed-användarna kan inte logga in, så registrera egna testkonton via `POST /api/users`.
 
@@ -40,16 +62,24 @@ Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 101–1
 
 | ID | Charter | Testas av | Timebox |
 | --- | --- | --- | --- |
-| C1 | Utforska budläggning med pågående och avslutade seed-auktioner och flera inloggade användare, även säljaren, för att upptäcka vilka av R1–R6 som faktiskt upprätthålls | Martin + Albin | 60 min |
+| C1 | Utforska budläggning med pågående och avslutade seed-auktioner och flera inloggade användare, även säljaren, för att upptäcka vilka av R1–R6 som faktiskt upprätthålls. Förväntat enligt koden: R1, R2 och R4 upprätthålls, R5 och R6 inte, R3 kan inte testas (inget startpris) | Martin + Albin | 60 min |
 | C2 | Utforska registrering med gränsvärden och ekvivalensklasser för lösenord och e-post för att upptäcka vad som släpps igenom | Martin + Albin | 45 min |
 | C3 | Utforska inloggning, utloggning och sessionen med och utan cookie för att upptäcka var åtkomst ges eller nekas | Martin + Albin | 45 min |
 | C4a | Utforska att skapa auktioner med olika namn, sluttider, tidszoner och med/utan inloggning för att upptäcka hur valideringen och behörigheten beter sig | Ida + Gry | 45 min |
 | C4b | Utforska att visa en auktion före och efter sluttid, med inga, ett och flera bud, för att upptäcka hur ended, currentPrice och winnerId räknas fram | Ida + Gry | 45 min |
 | C5 | Utforska samtidiga bud på samma auktion med Postman Runner eller två klienter för att upptäcka vad som händer när anrop krockar och hur auktionens resultat påverkas | Ida + Gry | 30 min |
-| C6 | Utforska regler.md, README och testmanus.md mot koden för att upptäcka var dokumentation och kod säger olika saker | Alla, var för sig | 30 min |
-| C7 | Utforska listningen av auktioner (GET /api/auctions) med många, få och inga auktioner för att upptäcka i vilken ordning och form de kommer, som underlag för sorteringen | Ida + Gry | 45 min |
+| C6 | Utforska regler.md, README och testmanus.md mot koden för att upptäcka var dokumentation och kod säger olika saker. Redan hittat vid läsning, bekräfta och leta vidare: se listan nedan | Alla, var för sig | 30 min |
+| C7 | Utforska listningen av auktioner (GET /api/auctions) med många, få och inga auktioner för att upptäcka i vilken ordning och form de kommer, som underlag för sorteringen. På `main` sorteras listan på `id` och det finns inget `sort`-parameter. Grenen `feature-listning` lägger till `?sort=name\|endTime` (okänt värde faller tillbaka på `id`), testa den efter merge | Ida + Gry | 45 min |
 
 Fördelning (förslag, 2026-12-01): Ida + Gry ca 165 min (C4a, C4b, C5, C7), Martin + Albin ca 150 min (C1–C3), plus C6 för alla. C4b och C5 handlar om auktionens resultat, därför ligger de hos auktionsparet trots att de använder bud.
+
+**Avvikelser mellan dokument och kod att utgå från i C6:**
+
+- `regler.md` markerar R4 som ⬜ men den är implementerad och enhetstestad.
+- `regler.md` och `testmanus.md` talar om startpris (R3), admin och avbruten auktion, medan README säger att startpriser och adminroller inte finns. Koden har inget av dem.
+- `regler.md` är fortfarande märkt "Väntar på gruppens godkännande".
+- `testmanus.md` TF8 använder auktion 101 som "finns inte", men den finns i seed-datan. Förutsättningen "Auktion 1 finns" gäller bara om seed inte körts. Välj ett id som aldrig finns (t.ex. 999999) eller skriv vilket läge databasen ska ha.
+- `testmanus.md` förväntar 403 för R5 och 400 för R6. Det är en ny specifikation som ännu inte finns i koden.
 
 **Under varje session**, skriv en kort logg direkt (inte i efterhand):
 
@@ -132,3 +162,7 @@ Commita charter-loggar och manus i egna commits med tydliga meddelanden, t.ex. `
 - [ ] Blir API-testerna Postman/Newman, xUnit med testserver, eller båda?
 - [ ] Var loggar vi avvikelser: GitHub Issues eller Trello?
 - [ ] Stämmer fördelningen av charters i tabellen ovan?
+- [ ] R3: ska auktioner få ett startpris (schemaändring, ny DTO, ny regel), eller stryker vi R3 ur `regler.md`?
+- [ ] Ska `feature-listning` mergas före C7, och vem granskar den?
+- [ ] Vilka statuskoder gäller för R5 och R6 (403 respektive 400 enligt `testmanus.md`)? Besluta före de blir röda tester.
+- [ ] Ska vi införa interface för `BidRepository` och `UserRepository`, och en testserver (`Mvc.Testing`), för att kunna skriva API-tester i xUnit?
