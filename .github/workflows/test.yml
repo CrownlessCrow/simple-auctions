@@ -165,7 +165,7 @@ jobs:
           retention-days: 30
           overwrite: true # lets a rerun replace the earlier report
 
-  # ==========================================
+# ==========================================
   # JOB 1 - UNIT TESTS
   # ==========================================
 
@@ -175,6 +175,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
+    services:
+      mysql:
+        image: mysql:8.4
+
+        env:
+          MYSQL_ROOT_PASSWORD: "kurslosenord"
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: "simple_auctions"
+
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      TEST_AUCTION_DB: "Server=127.0.0.1;Port=3306;Database=simple_auctions;User ID=root;Password=kurslosenord;"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -183,6 +204,12 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
+
+      - name: Initialize MySQL database
+        run: |
+          docker exec -i ${{ job.services.mysql.id }} \
+            mysql -u root -pkurslosenord simple_auctions \
+            < .github/database/init.sql
 
       - name: Restore dependencies
         run: dotnet restore SimpleAuctions.Tests/
@@ -221,7 +248,7 @@ jobs:
     env:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://127.0.0.1:5000
-      ConnectionStrings__DefaultConnection: "Server=127.0.0.1;Port=3306;Database=simple_auctions;User ID=root;Password=kurslosenord;"
+      ConnectionStrings__AuctionDatabase: "Server=127.0.0.1;Port=3306;Database=simple_auctions;User ID=root;Password=kurslosenord;"
 
     steps:
       - name: Checkout repository
