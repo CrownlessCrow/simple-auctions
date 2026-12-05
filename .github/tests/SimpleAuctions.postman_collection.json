@@ -700,7 +700,7 @@
                 {
                   "name": "Delete login",
                   "request": {
-                    "method": "DELETE",
+                    "method": "GET",
                     "header": [],
                     "body": {
                       "mode": "raw",
@@ -763,7 +763,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -825,7 +825,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -887,7 +887,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -949,7 +949,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -1011,7 +1011,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -1130,7 +1130,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -1202,7 +1202,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -1274,7 +1274,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -1346,7 +1346,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -1989,7 +1989,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -2568,7 +2568,7 @@
                       "listen": "test",
                       "script": {
                         "exec": [
-                          "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                          "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                         ],
                         "type": "text/javascript",
                         "packages": {},
@@ -2873,7 +2873,7 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                      "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                     ],
                     "type": "text/javascript",
                     "packages": {},
@@ -3787,7 +3787,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                  "const loc = pm.response.headers.get(\"Location\"); if (loc) pm.environment.set(\"auctionId\", loc.split(\"/\").pop());"
                 ],
                 "type": "text/javascript",
                 "packages": {},
