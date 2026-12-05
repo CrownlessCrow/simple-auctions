@@ -1,41 +1,42 @@
-CREATE TABLE IF NOT EXISTS Users (
-    Id INT AUTO_INCREMENT PRIMARY KEY,
-    Username VARCHAR(100) NOT NULL UNIQUE,
-    Email VARCHAR(255) NOT NULL UNIQUE,
-    PasswordHash VARCHAR(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE DATABASE IF NOT EXISTS simple_auctions CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE simple_auctions;
 
-CREATE TABLE IF NOT EXISTS Auctions (
-    Id INT AUTO_INCREMENT PRIMARY KEY,
-    Title VARCHAR(255) NOT NULL,
-    Description TEXT NULL,
-    StartPrice DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-    SellerId INT NOT NULL,
-    EndTime DATETIME NOT NULL,
-    CONSTRAINT fk_auctions_seller FOREIGN KEY (SellerId) REFERENCES Users(Id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(254) NOT NULL UNIQUE,
+    password_hash VARCHAR(512) NOT NULL
+) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS Bids (
-    Id INT AUTO_INCREMENT PRIMARY KEY,
-    AuctionId INT NOT NULL,
-    BidderId INT NOT NULL,
-    Amount DECIMAL(10, 2) NOT NULL,
-    CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_bids_auction FOREIGN KEY (AuctionId) REFERENCES Auctions(Id),
-    CONSTRAINT fk_bids_bidder FOREIGN KEY (BidderId) REFERENCES Users(Id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS auctions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(200) NOT NULL,
+    end_time DATETIME(6) NOT NULL COMMENT 'UTC',
+    seller_id INT NOT NULL,
+    FOREIGN KEY (seller_id) REFERENCES users(id)
+) ENGINE=InnoDB;
 
--- Testanvändare (OBS: uppdatera PasswordHash om ert API använder t.ex. BCrypt eller SHA256)
-INSERT INTO Users (Id, Username, Email, PasswordHash) VALUES
-    (1, 'luffy', 'luffy@onepiece.test', 'testpassword'),
-    (2, 'zoro', 'zoro@onepiece.test', 'testpassword');
+CREATE TABLE IF NOT EXISTS bids (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    amount DECIMAL(12,2) NOT NULL,
+    time DATETIME(6) NOT NULL COMMENT 'UTC',
+    buyer_id INT NOT NULL,
+    auction_id INT NOT NULL,
+    FOREIGN KEY (buyer_id) REFERENCES users(id),
+    FOREIGN KEY (auction_id) REFERENCES auctions(id),
+    INDEX auction_amount (auction_id, amount)
+) ENGINE=InnoDB;
 
--- Startauktioner som Postman-testerna pekar på (1 = aktiv, 106 = har redan bud, 111 = avslutad)
-INSERT INTO Auctions (Id, Title, Description, StartPrice, SellerId, EndTime) VALUES
-    (1, 'Straw Hat', 'Klassisk stråhatt i nyskick', 100.00, 1, DATE_ADD(NOW(), INTERVAL 7 DAY)),
-    (106, 'Wado Ichimonji', 'Sällsynt svärd med pågående budgivning', 500.00, 1, DATE_ADD(NOW(), INTERVAL 7 DAY)),
-    (111, 'Log Pose', 'Avslutad auktion för test av utgången tid', 50.00, 1, DATE_SUB(NOW(), INTERVAL 1 DAY));
+-- Testanvändare (byt ut password_hash mot hashen från er lokala databas/seed_testdata om login ger 401)
+INSERT INTO users (id, email, password_hash) VALUES
+    (1, 'luffy@onepiece.test', 'testpassword'),
+    (2, 'zoro@onepiece.test', 'testpassword');
+
+-- Startauktioner i UTC (1 = aktiv, 106 = aktiv med ett bud, 111 = avslutad)
+INSERT INTO auctions (id, name, end_time, seller_id) VALUES
+    (1, 'Straw Hat', DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 7 DAY), 1),
+    (106, 'Wado Ichimonji', DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 7 DAY), 1),
+    (111, 'Log Pose', DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 1 DAY), 1);
 
 -- Befintligt bud på auktion 106
-INSERT INTO Bids (Id, AuctionId, BidderId, Amount) VALUES
-    (1, 106, 2, 550.00);
+INSERT INTO bids (id, amount, time, buyer_id, auction_id) VALUES
+    (1, 550.00, UTC_TIMESTAMP(6), 2, 106);
