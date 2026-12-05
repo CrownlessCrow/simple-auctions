@@ -3595,20 +3595,20 @@
             },
             {
               "name": "2. Bud på avslutad auktion",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{ \r\n    \"amount\": 100 \r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": []
+           "request": {
+             "method": "POST",
+             "header": [],
+             "body": {
+               "mode": "raw",
+               "raw": "{ \r\n    \"amount\": 100 \r\n}",
+               "options": {
+                 "raw": {
+                   "language": "json"
+                 }
+               }
+             },
+             "url": "{{baseUrl}}/api/auctions/111/bids"
+           }
             },
             {
               "name": "3. GET auktion 111 efter",
