@@ -81,6 +81,19 @@ public class BidRulesTest
         var result = BidRules.Validate((decimal)amount, (decimal)highestBid);
         Assert.Null(result);
     }
+[Fact]
+public void Validate_ReturnError_WhenBuyerIsSeller()
+    {
+        var result = BidRules.Validate(150m, buyerId: 1, sellerId: 1);
+        Assert.NotNull(result);
+    }
+
+[Fact]
+public void Validate_ReturnsNull_WhenBuyerIsNotSeller()
+    {
+        var result = BidRules.Validate(150m, buyerId: 2, sellerId: 1);
+        Assert.Null(result);
+    }
 
 
 }
