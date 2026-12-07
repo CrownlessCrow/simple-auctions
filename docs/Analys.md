@@ -99,6 +99,7 @@ Statusen nedan gäller koden på `main` i dag. Den skiljer sig från testloggarn
 
 | # | Fynd | Status i koden | Test som visar det | Status i loggen |
 |---|---|---|---|---|
+| C2-1 | E-post med domän utan punkt, till exempel `a@localhost`, godkänns och ger 201 | Öppen, väntar på fråga 12 | C2-E11 (API, Albin och Martin): `c2e11@localhost` ger 201 | Ej åtgärdat |
 | C4a-1 | Ogiltigt datum ger 500 | Öppen. **Bekräftad igen 7/12** | TF-C4a3 (API), rött som förväntat: `"imorgon"` ger 500 | Ej åtgärdat |
 | C4a-2 | `"name": null` ger 500 | Öppen, ska bekräftas | Inget. Postman-fallet C4a-05 skickar ett giltigt namn | Ej åtgärdat |
 | C4a-3, C4a-4 | Ingen minsta eller största längd på en auktion | Öppen, väntar på fråga 2 och 3 | – | Ej åtgärdat |
@@ -106,6 +107,8 @@ Statusen nedan gäller koden på `main` i dag. Den skiljer sig från testloggarn
 | C4b-1 | Två lika höga bud i testdatan | Avsiktligt gränsfall i seed (auktion 10) | – | Ej åtgärdat |
 | C4b-2 | Bud på avslutad auktion godkänns och byter vinnare | **Åtgärdat i `7ced936`** | TF-B15 (API) | Ej åtgärdat, behöver uppdateras |
 | C5-1 | Samtidiga lika höga bud godkänns båda | **Åtgärdat i `7ced936`** | TF-S3 och TF-S5 (API) | Ej åtgärdat, behöver uppdateras |
+
+C2 är Albins och Martins session. Loggen [C2.md](Testloggar/C2.md) finns på grenen `test/c2-registrering` och är inte inne på `main` än, så länken fungerar först när den grenen är sammanslagen. Orsaken är att valideringen i [UserEndpoints.cs](../SimpleAuctions/Endpoints/UserEndpoints.cs) använder `MailAddress.TryCreate`, som bara kontrollerar att adressen är syntaktiskt giltig. En domän utan punkt räknas som giltig, eftersom den kan vara ett namn i ett internt nät. Om gruppen beslutar att kräva punkt (alternativ A i fråga 12) bör kontrollen läggas i en regelklass, som `UserRules`, och testas med TDD: först ett rött test för en adress utan punkt, sedan rättningen.
 
 ---
 
