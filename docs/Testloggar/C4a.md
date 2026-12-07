@@ -53,10 +53,11 @@ Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa 
 | C4a-01 Giltig auktion (TF-C4a1) | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | 3 kontroller: auktionen skapas, namnet stämmer, `sellerId` är den inloggade användaren. Se *Automatisering 2026-12-07* | Kontrollera också `Location` | Grönt 7/12 (3 av 3). Rött med flit i felkontrollen |
 | C4a-02 `sellerId` i bodyn ignoreras (TF-C4a2) | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 8` (en seed-användare, inte vi) | 201 Created, `sellerId` i svaret är den inloggade användarens id, inte 8 | Observation om `sellerId`, beslutad att automatisera | 2 kontroller: auktionen skapas, `sellerId` är inte 8 och är den inloggade användaren. Se *Automatisering 2026-12-07* | – | Grönt 7/12 (2 av 2). Rött med flit i felkontrollen |
 | C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"` | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | 2 kontroller: statuskod 400, och felmeddelande. Se *TF-C4a3* nedan | Se över kontrollen av felmeddelandet. Lägg till fler ogiltiga datum, t.ex. `"2030-13-01T12:00:00Z"` | **Rött 7/12, som förväntat:** 500 i stället för 400. C4a-1 är bekräftat igen |
+| C4a-04 Sluttid i det förflutna (TF-C4a4) | `POST /api/auctions`, inloggad | En sluttid som redan har passerat | 400 Bad Request | Validering av sluttid, som var OK i den utforskande sessionen | Ingen | Nytt 7/12. En kopia av ett annat testfall: bodyn har fortfarande en sluttid i framtiden (`{{futureTime}}`). Byt till en tid i det förflutna och kontrollera 400 | Saknar kontroll |
 | C4a-05 `"name": null` | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | Bodyn har ett giltigt namn. Byt till `null`. Testet blir rött tills C4a-2 är rättat | Saknar kontroll |
 | C4a-06 Skapa auktion utloggad | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen | Kontrollera 401 | Saknar kontroll |
 
-Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. C4a-01 är det första som har kontroller. Det finns inget testfall C4a-04.
+Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. C4a-01 är det första som har kontroller.
 
 ### Automatisering 2026-12-07
 
@@ -192,9 +193,24 @@ Raden som sparade `auctionId` från `Location` är borttagen. Den hade kraschat,
 
 **Att se över i kontrollen "Datumet är ogiltigt":**
 
-- **Raden med `endTime` kontrollerar fel sak.** Ett felsvar innehåller ingen auktion, så `endTime` finns inte där. Det är `message` som ska innehålla felmeddelandet. Raden kan tas bort.
+- **Raden med `endTime` kontrollerar fel sak, och ska tas bort innan koden rättas.** Ett felsvar innehåller ingen auktion, så `endTime` finns aldrig där. Raden blir alltså röd även när koden är rättad. Står den kvar vet vi inte om ett rött test beror på koden eller på testet. Det är `message` som ska innehålla felmeddelandet.
 - **Det exakta felmeddelandet är ett nytt krav.** I dag finns inget sådant meddelande i koden. Gruppen behöver bestämma texten, och den ska skrivas in i `regler.md`. Annars kan testet bli rött även när koden är rättad, bara för att meddelandet är formulerat på ett annat sätt. Ett alternativ är att bara kontrollera att `message` finns, eller att det innehåller ordet "datum".
 - **Formatet i meddelandet saknar tidszon.** `YYYY-MM-DDT00:00:00` säger inget om tidszon, men tid utan tidszon är just det som fråga 1 (C4a-5) handlar om. Bestäm fråga 1 först, och skriv sedan formatet i meddelandet efter beslutet, t.ex. `YYYY-MM-DDTHH:MM:SSZ`.
+
+**Varför det blir 500 (hypotes, inte testad):** `endTime` är en `DateTimeOffset` i `CreateAuctionDto`. Texten `"imorgon"` går inte att läsa in som ett datum, så felet uppstår redan när bodyn läses, innan koden i endpointen körs. Valideringen som ger 400 nås aldrig. API:et körs i Development-läge, både lokalt och i CI. Där kastas sådana fel vidare och fångas av `UseExceptionHandler()` i `Program.cs`, som svarar 500.
+
+Så prövar vi hypotesen: kör API:et med `ASPNETCORE_ENVIRONMENT=Production` och skicka samma anrop. Blir svaret 400 stämmer den.
+
+**Två sätt att rätta koden:**
+
+| Alternativ | Hur | Fördel | Nackdel |
+|---|---|---|---|
+| A | Låt felhanteraren i `Program.cs` svara 400 när bodyn inte går att läsa | En liten ändring som rättar alla sådana fel på en gång, troligen även C4a-2 | Vi styr inte texten i felmeddelandet |
+| B | Ta emot `endTime` som text och tolka den själva med `DateTimeOffset.TryParse`. Svara 400 med eget meddelande om det misslyckas | Vi bestämmer meddelandet. Tolkningen kan flyttas till `AuctionRules` och enhetstestas | Mer kod |
+
+Förslag: alternativ B, eftersom testet kontrollerar ett eget felmeddelande. Beslutet tas av gruppen.
+
+**Ordning:** 1) ta bort raden med `endTime` i testet, 2) bestäm felmeddelandet och skriv in det i `regler.md`, 3) rätta koden, 4) kör testet och se det bli grönt.
 
 ---
 
