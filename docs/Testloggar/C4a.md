@@ -29,7 +29,7 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 
 | Test | Nivå | Varför |
 |---|---|---|
-| `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen |
+| `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen. **Klart 7/12** i testfallet C4a-02 |
 | Skapa auktion utan inloggning ger 401 | API-test | Behörighet kan bara testas genom ett riktigt anrop |
 | Ogiltigt datum ger 400 (C4a-1) | API-test | Regressionstest när buggen är rättad. Alla 6 varianterna som `[Theory]` |
 | `"name": null` ger 400 (C4a-2) | API-test | Regressionstest när buggen är rättad |
@@ -51,7 +51,7 @@ Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa 
 | Testfall | Anrop | Testdata | Förväntat | Testar | Kontroll i dag | Att åtgärda | Status |
 |---|---|---|---|---|---|---|---|
 | C4a-01 Giltig auktion | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | 3 kontroller: auktionen skapas, namnet stämmer, `sellerId` är den inloggade användaren. Se *Automatisering 2026-12-07* | Kontrollera också `Location` | Grönt 7/12 (3 av 3). Rött med flit i felkontrollen |
-| C4a-02 `sellerId` i bodyn ignoreras | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 999` | 201 Created, `sellerId` i svaret är den inloggade användarens id | Observation om `sellerId`, beslutad att automatisera | Ingen | Bodyn saknar `sellerId`. Lägg till det och kontrollera `sellerId` i svaret | Saknar kontroll |
+| C4a-02 `sellerId` i bodyn ignoreras | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 8` (en seed-användare, inte vi) | 201 Created, `sellerId` i svaret är den inloggade användarens id, inte 8 | Observation om `sellerId`, beslutad att automatisera | 2 kontroller: auktionen skapas, `sellerId` är inte 8 och är den inloggade användaren. Se *Automatisering 2026-12-07* | – | Grönt 7/12 (2 av 2). Rött med flit i felkontrollen |
 | C4a-03 Ogiltigt datum | `POST /api/auctions`, inloggad | `"endTime": "imorgon"`, `"2030-13-01T12:00:00Z"` med flera | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | Ingen | Bodyn har ett giltigt datum. Byt till ett ogiltigt. Testet blir rött tills C4a-1 är rättat | Saknar kontroll |
 | C4a-05 `"name": null` | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | Bodyn har ett giltigt namn. Byt till `null`. Testet blir rött tills C4a-2 är rättat | Saknar kontroll |
 | C4a-06 Skapa auktion utloggad | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen | Kontrollera 401 | Saknar kontroll |
@@ -61,6 +61,8 @@ Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla 
 ### Automatisering 2026-12-07
 
 Ida + Gry. Ida skrev testerna och körde dem i Postman. Vi bestämde tillsammans vad som skulle kontrolleras, och jag dokumenterade.
+
+#### C4a-01 Giltig auktion
 
 **Testfall:** C4a-01 Giltig auktion, `POST /api/auctions` som inloggad användare.
 
@@ -85,6 +87,47 @@ Bara namnkontrollen blev röd, och felmeddelandet visar både vad som kom tillba
 **Varför vi gjorde så:** ett test som aldrig kan bli rött bevisar ingenting. Det var just problemet med testfallen före i dag: de godkändes alltid. Genom att framkalla felet med flit vet vi att kontrollen faktiskt kontrollerar något.
 
 **Begränsning:** vi ändrade testdatan, inte koden. Testet visar att det upptäcker ett namn som inte stämmer med det vi skickade. Ett test där koden ändras med flit, till exempel så att namnet inte trimmas, återstår.
+
+#### C4a-02 `sellerId` i bodyn ignoreras
+
+**Testfall:** `POST /api/auctions` som inloggad användare, med ett `sellerId` i bodyn som inte är vårt eget:
+
+```json
+{ "name": "Test", "endTime": "{{futureTime}}", "sellerId": 8 }
+```
+
+Användare 8 är en seed-användare. Vi valde ett id som säkert inte är vårt, annars kan testet bli grönt av fel anledning. Vår inloggade användare hade id 15 (`userId` i Postman-miljön).
+
+**Hur testet växte fram:**
+
+| Steg | Kontroll | Resultat | Vad vi lärde oss |
+|---|---|---|---|
+| 1 | `sellerId` i svaret ska vara `null` | Fungerade inte. Svaret hade `sellerId` 15, inte `null` | Testet var fel, inte koden. Servern tar inte bort `sellerId`, den sätter det till den inloggade användaren. Det vi ville bevisa är att säljaren blir **den inloggade**, inte 8 |
+| 2 | Ett test som vi ville skulle misslyckas | Underkänt, som vi trodde. Felmeddelandet visade att det stod 8 men att testet ville ha 15 | Testet kan bli rött, och felmeddelandet visar båda värdena |
+| 3 | `sellerId` är inte 8, och `sellerId` är samma som `userId` | Godkänt | Servern ignorerar `sellerId` i bodyn och använder sessionen |
+
+**Slutlig version (Post-response i Postman):**
+
+```javascript
+pm.environment.set("auctionId", pm.response.headers.get("Location").split("/").pop());
+
+pm.test("Auktionen skapades korrekt", function () {
+    pm.response.to.have.status(201);
+});
+pm.test("SäljarId i bodyn ignoreras", function () {
+    pm.expect(pm.response.json().sellerId).to.not.equal(8);
+    pm.expect(pm.response.json().sellerId).to.equal(pm.environment.get("userId"));
+});
+```
+
+| Kontroll (`pm.test`) | Resultat |
+|---|---|
+| Auktionen skapades korrekt | Godkänd, 201 Created |
+| SäljarId i bodyn ignoreras | Godkänd |
+
+**Varför två rader i samma kontroll:** `to.not.equal(8)` visar att servern inte använde bodyns värde. `to.equal(userId)` visar att den använde sessionen. Den första raden ensam hade godkänts även om säljaren blev någon helt annan.
+
+**Kvarvarande risk:** testet förutsätter att den inloggade användaren aldrig har id 8. Mot CI:s databas och efter `reset.sql` får egna användare id över 10, så det håller där.
 
 ---
 
