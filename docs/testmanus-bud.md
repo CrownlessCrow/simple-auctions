@@ -41,8 +41,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-B12 | Ogiltig body | Neg | trasig JSON (`abc` utan citattecken) | 400 | **500** (2/12) | ❌ Bugg | API |
 | TF-B13 | Ogiltig body | Neg | helt tom body | 400 | **500** (2/12) | ❌ Bugg | API |
 | TF-B14 | R3 minst startpris | GV | första bud under startpris | 400 | Kan inte testas: startpris saknas i `auctions` | ⏸ Blockerad | Enhet (finns) + API (när startpris finns) |
-| TF-B15 | R6 sluttid | EK ogiltig | bud högsta + 1 på avslutad seed-auktion 111 | 400 | **201** (3/12), vinnaren byttes från köpare 112 till Luffy | ❌ Bugg | API (rött pm.test finns) + enhet när R6 byggs |
-
+| TF-B15 | R6 sluttid | EK ogiltig | bud högsta + 1 på avslutad seed-auktion 111 | 400 | 201 (3/12) → **400 efter fix i #9** (5/12) | ✅ Fixad | API (pm.test, rött → grönt) |
 ## Spår: från charter till automatiserat test
 
 | Observation i C1 | Blev testfall | Automatiserat test |
