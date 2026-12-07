@@ -37,6 +37,16 @@ Analysen sammanfattar vad gruppen har testat fram till i dag, vad testerna fakti
 
 Seed- och SQL-skripten har körts och testats av gruppen, och Postman-testerna har körts mot databasen.
 
+### Hur Ida och jag har arbetat
+
+C4a, C4b och C5, seed-skripten och Postman-testerna har Ida och jag gjort tillsammans. Jag har en instabil internetanslutning och måste dela från telefonen. Min dator klarar då inte att köra API:et, databasen och Postman samtidigt. Därför har vi delat upp arbetet så här:
+
+- **Ida** har kodat och kört testerna på sin dator.
+- **Vi båda** har diskuterat vad som ska testas och hur resultaten ska tolkas. Ibland har jag förklarat för Ida vad hon ska skriva, och vi har hjälpts åt.
+- **Jag** har skrivit testloggarna och hållit reda på att allt som ska dokumenteras kommer med: observationer, fynd, frågor till gruppen, beslut och lärdomar.
+
+Därför står Ida som författare till många av commitarna med kod och testdata, trots att arbetet är gemensamt. Mina commitar är bland annat testloggarna C4a–C6 (`f71980a`), testplanen och dokumentet om integrationstester (`e738d29`), och flytten av dokumentationen till `docs` (`ad7ade2`). Jag har också granskat och mergat PR #3, #7 och #8.
+
 ### Automatiska tester i dag
 
 | Fil | Tester | Nivå |
