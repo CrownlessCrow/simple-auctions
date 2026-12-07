@@ -101,7 +101,7 @@ Statusen nedan gäller koden på `main` i dag. Den skiljer sig från testloggarn
 |---|---|---|---|---|
 | C2-1 | E-post med domän utan punkt, till exempel `a@localhost`, godkänns och ger 201 | Öppen, väntar på fråga 12 | C2-E11 (API, Albin och Martin): `c2e11@localhost` ger 201 | Ej åtgärdat |
 | C4a-1 | Ogiltigt datum ger 500 | Öppen. **Bekräftad igen 7/12** | TF-C4a3 (API), rött som förväntat: `"imorgon"` ger 500 | Ej åtgärdat |
-| C4a-2 | `"name": null` ger 500 | Öppen, ska bekräftas | Inget. Postman-fallet C4a-05 skickar ett giltigt namn | Ej åtgärdat |
+| C4a-2 | `"name": null` ger 500 | Öppen, ska bekräftas | TF-C4a5 (API), rättat 7/12. Förväntat grönt enligt koden, så fyndet kan avskrivas om körningen bekräftar det | Ej åtgärdat |
 | C4a-3, C4a-4 | Ingen minsta eller största längd på en auktion | Öppen, väntar på fråga 2 och 3 | – | Ej åtgärdat |
 | C4a-5 | Tid utan tidszon tolkas som serverns lokala tid | Öppen, väntar på fråga 1 | – | Ej åtgärdat |
 | C4b-1 | Två lika höga bud i testdatan | Avsiktligt gränsfall i seed (auktion 10) | – | Ej åtgärdat |
@@ -217,7 +217,13 @@ Ida och jag har börjat lägga till kontroller i Postman-testfallen för auktion
 | C4a-02 `sellerId` i bodyn ignoreras | Auktionen skapas, `sellerId` är inte bodyns 8 utan den inloggade användaren | 2 av 2 godkända | Ida och Gry, i en live-session |
 | C4a-03 Ogiltigt datum (TF-C4a3) | Statuskod 400, och att ett felmeddelande finns | **Rött, som förväntat.** `"imorgon"` ger 500. Fyndet C4a-1 är bekräftat igen | Ida och Gry, i en live-session |
 | C4a-04 Sluttid i det förflutna (TF-C4a4) | Statuskod 400, och att ett felmeddelande finns | Förväntat grönt enligt koden. Körningen är inte sparad | – |
-| C4a-05 `"name": null` (TF-C4a5) | Inga ännu | **Fel i testet:** bodyn skickar texten `"null"`, inte värdet `null`, så C4a-2 testas inte | – |
+| C4a-05 `"name": null` (TF-C4a5) | Statuskod 400, och att ett felmeddelande finns | Bodyn rättad 7/12, nu skickas värdet `null`. Förväntat grönt enligt koden, körningen är inte sparad | – |
+| C4a-06 Skapa auktion utloggad (TF-C4a6) | Inga ännu | Raden som läser `Location` kraschar när svaret är 401 | – |
+| TF-C4b1, TF-C4b2, TF-C4b3a, TF-C4b4 | Visa auktion: statuskod, fält och typer, UTC-format, 404 för okänt id, åtkomst som utloggad | Kontroller tillagda 7/12. Förväntat grönt, körningarna är inte sparade | – |
+
+**Ett test kan bli grönt och ändå avsluta ett fynd.** TF-C4a5 skrevs för att återskapa C4a-2, att `"name": null` ger 500. Enligt koden ska det ge 400, eftersom endpointen kontrollerar `string.IsNullOrWhiteSpace(data.Name)`. Blir testet grönt har vi inte hittat felet igen, och C4a-2 kan avskrivas som ej återskapad. Det passar med att 500-felet i den utforskande sessionen inte gick att återskapa. Testet blir kvar som regressionstest.
+
+**Albin och Martin har lagt in C2 i samlingen.** Mappen *Users → C2_Registrering* har 25 testfall för lösenord och e-post, alla med kontroller. C2-E11 förväntar 400 för `c2e11@localhost` och är alltså rött tills fråga 12 är besluten, på samma sätt som vår TF-C4a3.
 
 **Vi kontrollerade att testerna kan bli röda.** I C4a-01 ändrade vi med flit namnet i bodyn till `"Test2"`. Då blev bara namnkontrollen röd, med `expected 'Test2' to deeply equal 'Test'`, medan de andra två fortfarande var gröna. Det är skillnaden mot testfallen före i dag: de kunde inte bli röda alls, så ett grönt resultat sa ingenting.
 

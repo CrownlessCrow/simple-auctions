@@ -54,8 +54,8 @@ Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa 
 | C4a-02 `sellerId` i bodyn ignoreras (TF-C4a2) | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 8` (en seed-användare, inte vi) | 201 Created, `sellerId` i svaret är den inloggade användarens id, inte 8 | Observation om `sellerId`, beslutad att automatisera | 2 kontroller: auktionen skapas, `sellerId` är inte 8 och är den inloggade användaren. Se *Automatisering 2026-12-07* | – | Grönt 7/12 (2 av 2). Rött med flit i felkontrollen |
 | C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"` | 400 Bad Request med ett felmeddelande | Fynd C4a-1 | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a3* nedan | Lägg till fler ogiltiga datum, t.ex. `"2030-13-01T12:00:00Z"` | **Rött 7/12, som förväntat:** 500 i stället för 400. C4a-1 är bekräftat igen |
 | C4a-04 Sluttid i det förflutna (TF-C4a4) | `POST /api/auctions`, inloggad | `"endTime": "2026-12-02T15:45:00+01:00"` | 400 Bad Request med ett felmeddelande | Validering av sluttid, som var OK i den utforskande sessionen | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a4* nedan | – | Förväntat grönt enligt koden. Körningen är inte sparad |
-| C4a-05 `"name": null` (TF-C4a5) | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | **Fel i testet:** bodyn har `"null"` med citattecken, alltså texten null, inte värdet `null`. Se *TF-C4a5* nedan | Saknar kontroll |
-| C4a-06 Skapa auktion utloggad | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen | Kontrollera 401 | Saknar kontroll |
+| C4a-05 `"name": null` (TF-C4a5) | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a5* nedan | – (bodyn rättad 7/12, nu värdet `null` utan citattecken) | Förväntat grönt enligt koden. Körningen är inte sparad. Blir det grönt kan C4a-2 avskrivas som ej återskapad |
+| C4a-06 Skapa auktion utloggad (TF-C4a6) | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen. Har kvar raden som läser `Location` | Ta bort `Location`-raden och kontrollera 401. Se *TF-C4a6* nedan | Saknar kontroll |
 
 Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. C4a-01 är det första som har kontroller.
 
@@ -68,7 +68,7 @@ Ida + Gry. Ida körde API:et och databasen på sin dator. Vi bestämde tillsamma
 | TF-C4a1 (C4a-01) | Ida |
 | TF-C4a2 (C4a-02) | Ida och Gry tillsammans, i en live-session i Postman |
 
-**Nya namn i Postman:** testfallen döptes om under dagen, från `C4a-01` till `TF-C4a1` och så vidare, i samma stil som `TF-B1` för bud. Då krockar de inte med fyndens id (C4a-1). Loggen använder de gamla id:na i tabellerna, med det nya namnet inom parentes. I Postman heter två av dem `TF -C4a3` och `TF -C4a4`, med ett mellanslag efter `TF`. Det bör rättas, så att namnen går att söka på.
+**Nya namn i Postman:** testfallen döptes om under dagen, från `C4a-01` till `TF-C4a1` och så vidare, i samma stil som `TF-B1` för bud. Då krockar de inte med fyndens id (C4a-1). Loggen använder de gamla id:na i tabellerna, med det nya namnet inom parentes. Mellanslaget i `TF -C4a3` och `TF -C4a4` är borttaget (rättat 7/12), så nu går alla namn att söka på.
 
 #### TF-C4a1 Giltig auktion (C4a-01)
 
@@ -251,6 +251,36 @@ Rätt body, utan citattecken runt `null`:
 ```
 
 **Övrigt:** testfallet saknar kontroller och har kvar raden som sparar `auctionId` från `Location`. Den raden kraschar när auktionen inte skapas. Ta bort den och lägg till samma två kontroller som i TF-C4a3: statuskod 400 och ett felmeddelande. Testet blir då rött tills C4a-2 är rättat, eller tills vi har bekräftat att `null` redan ger 400.
+
+**Rättat 7/12.** Den sparade samlingen har nu rätt body och två kontroller, samma som TF-C4a3. `Location`-raden är borttagen.
+
+```json
+{ "name": null, "endTime": "{{futureTime}}" }
+```
+
+```javascript
+pm.test("Auktionen skapades inte", function () {
+    pm.expect(pm.response.code).to.eql(400)});
+pm.test("Saknar namn", function() {
+    pm.expect(pm.response.json().message).to.be.a("string").and.not.to.be.empty;
+});
+```
+
+**Förväntat resultat:** grönt, enligt koden. Endpointen kontrollerar `string.IsNullOrWhiteSpace(data.Name)` och svarar 400 med meddelandet "Name (1–200 characters) and a future endTime are required." när namnet är `null`. Ett `null` i bodyn borde alltså inte krascha. Det stämmer med att 500-felet i den utforskande sessionen inte gick att återskapa. Om testet blir grönt kan C4a-2 avskrivas som ej återskapad, och testet blir kvar som regressionstest. Om det blir rött med 500 är C4a-2 bekräftad. Resultatet av körningen är inte sparat i Postman.
+
+#### TF-C4a6 Skapa auktion utloggad (C4a-06)
+
+**Testfall:** mappen *99 Utloggad*. Först körs *Logga ut* (`DELETE /api/auth/login`), sedan `POST /api/auctions` med en giltig body.
+
+**Läget i den sparade samlingen 7/12:** testfallet har bytt namn från C4a-06 till TF-C4a6 men har inga kontroller. Det har kvar raden `pm.environment.set("auctionId", pm.response.headers.get("Location")...)`. Som utloggad får man 401 utan `Location`, så raden kraschar med ett skriptfel i stället för att testa något.
+
+**Förslag:** ta bort `Location`-raden och lägg till:
+
+```javascript
+pm.test("Utloggad får inte skapa auktion", function () {
+    pm.response.to.have.status(401);
+});
+```
 
 ---
 
