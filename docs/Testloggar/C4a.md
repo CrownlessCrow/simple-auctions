@@ -104,7 +104,7 @@ Användare 8 är en seed-användare. Vi valde ett id som säkert inte är vårt,
 |---|---|---|---|
 | 1 | `sellerId` i svaret ska vara `null` | Fungerade inte. Svaret hade `sellerId` 15, inte `null` | Testet var fel, inte koden. Servern tar inte bort `sellerId`, den sätter det till den inloggade användaren. Det vi ville bevisa är att säljaren blir **den inloggade**, inte 8 |
 | 2 | Ett test som vi ville skulle misslyckas | Underkänt, som vi trodde. Felmeddelandet visade att det stod 8 men att testet ville ha 15 | Testet kan bli rött, och felmeddelandet visar båda värdena |
-| 3 | `sellerId` är inte 8, och `sellerId` är samma som `userId` | Godkänt | Servern ignorerar `sellerId` i bodyn och använder sessionen |
+| 3 | `sellerId` är inte 8 (`to.not.eql(8)`), och `sellerId` är samma som `userId` (`to.eql(...)`) | Godkänt | Servern ignorerar `sellerId` i bodyn och använder sessionen |
 
 **Slutlig version (Post-response i Postman):**
 
@@ -115,8 +115,8 @@ pm.test("Auktionen skapades korrekt", function () {
     pm.response.to.have.status(201);
 });
 pm.test("SäljarId i bodyn ignoreras", function () {
-    pm.expect(pm.response.json().sellerId).to.not.equal(8);
-    pm.expect(pm.response.json().sellerId).to.equal(pm.environment.get("userId"));
+    pm.expect(pm.response.json().sellerId).to.not.eql(8);
+    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get("userId"));
 });
 ```
 
@@ -125,7 +125,7 @@ pm.test("SäljarId i bodyn ignoreras", function () {
 | Auktionen skapades korrekt | Godkänd, 201 Created |
 | SäljarId i bodyn ignoreras | Godkänd |
 
-**Varför två rader i samma kontroll:** `to.not.equal(8)` visar att servern inte använde bodyns värde. `to.equal(userId)` visar att den använde sessionen. Den första raden ensam hade godkänts även om säljaren blev någon helt annan.
+**Varför två rader i samma kontroll:** `to.not.eql(8)` visar att servern inte använde bodyns värde. `to.eql(userId)` visar att den använde sessionen. Den första raden ensam hade godkänts även om säljaren blev någon helt annan.
 
 **Kvarvarande risk:** testet förutsätter att den inloggade användaren aldrig har id 8. Mot CI:s databas och efter `reset.sql` får egna användare id över 10, så det håller där.
 
