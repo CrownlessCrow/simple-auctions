@@ -217,6 +217,7 @@ Ida och jag har börjat lägga till kontroller i Postman-testfallen för auktion
 **Vi kontrollerade att testerna kan bli röda.** I C4a-01 ändrade vi med flit namnet i bodyn till `"Test2"`. Då blev bara namnkontrollen röd, med `expected 'Test2' to deeply equal 'Test'`, medan de andra två fortfarande var gröna. Det är skillnaden mot testfallen före i dag: de kunde inte bli röda alls, så ett grönt resultat sa ingenting.
 
 I C4a-02 blev vårt första försök fel: vi trodde att `sellerId` skulle vara `null` i svaret, men servern ersätter det med den inloggade användarens id. Felet låg alltså i testet, inte i koden, samma lärdom som i C4a. Vi gjorde sedan ett test som skulle misslyckas, och det gjorde det, med 8 mot 15 i felmeddelandet. Den slutliga kontrollen visar både att `sellerId` inte är bodyns 8 och att det är den inloggade användaren.
+
 TF-C4a3 är det första testet vi skriver **rött med avsikt**: det beskriver hur API:et ska svara (400), inte hur det svarar i dag (500). Det bekräftar fyndet C4a-1 från den utforskande sessionen 2/12, nu som ett test som kan köras om. När koden rättas blir testet grönt. Det är spåret charter, observation, testfall, automatiserat test, som testplanen beskriver.
 
 Det här är en del av punkten "Ändra koden med flit och visa att ett test hittar felet" i [Översikt](Testloggar/Oversikt.md). Vi ändrade testdatan, inte koden, så den punkten är inte helt klar.
