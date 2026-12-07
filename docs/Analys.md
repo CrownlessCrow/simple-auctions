@@ -13,7 +13,7 @@ Analysen sammanfattar vad gruppen har testat fram till i dag, vad testerna fakti
 ## Sammanfattning
 
 1. **De två allvarligaste fynden är åtgärdade i koden.** Bud efter sluttid (C4b-2, R6) och samtidiga lika höga bud (C5-1, R4) rättades i `7ced936`. Båda täcks av Postman-tester i CI. De saknar fortfarande tester på lägre nivå.
-2. **Auktionsdelen skyddas inte av CI.** Postman-samlingen har 22 kontroller (`pm.test`). Ingen av dem gäller att skapa eller visa auktioner. Testfallen C4a-01 till C4b-04 körs, men de godkänns alltid, eftersom de inte kontrollerar något.
+2. **Auktionsdelen skyddas inte av CI.** Postman-samlingen har 22 kontroller (`pm.test`). Ingen av dem gäller att skapa eller visa auktioner. Testfallen C4a-01 till C4b-04 körs, men de godkänns alltid, eftersom de inte kontrollerar något. Under dagen har vi börjat rätta det: C4a-01 har nu tre kontroller, se *Automatisering av C4* nedan.
 3. **Testdatan finns i tre versioner som inte stämmer med varandra.** Postman-testerna fungerar bara mot CI:s egen databas, inte mot den seed vi kör lokalt.
 4. **Dokumentationen har inte hunnit med koden.** Testloggarna och `regler.md` säger att C4b-2, C5-1 och R6 inte är åtgärdade, och fråga 10 står som ej beslutad, fast koden redan har valt en lösning.
 5. **Fem buggar och saknade regler från C4a är fortfarande öppna** (C4a-1 till C4a-5), liksom R3, R5 och fråga 1–9. C7 (lista auktioner) är inte påbörjad.
@@ -70,7 +70,7 @@ Därför står Ida som författare till många av commitarna med kod och testdat
 | R6 bud efter sluttid (C4b-2) | Nej | Nej | Ja (TF-B15) | Ja (C4b) |
 | Lösenord | Ja | Nej | Nej | Delvis |
 | Inloggning och session | – | – | Ja (TF-L1–L8) | Delvis (C3) |
-| Skapa auktion (C4a) | Nej | Ja, bara att den sparas | **Körs men kontrolleras inte** | Ja (C4a) |
+| Skapa auktion (C4a) | Nej | Ja, bara att den sparas | Påbörjat: C4a-01 kontrollerar inloggning, namn och säljare (7/12). Övriga saknar kontroll | Ja (C4a) |
 | Visa auktion, vinnare och pris (C4b) | Nej | Bara okänt id | **Körs men kontrolleras inte** | Ja (C4b) |
 | Lista auktioner (C7) | Nej | Nej | Nej | Nej |
 
@@ -189,11 +189,25 @@ Det här är samma problem som fynd 6 och 7 i Översikt: flera källor till sann
 
 ---
 
+## Automatisering av C4 (pågår 2026-12-07)
+
+Ida och jag har börjat lägga till kontroller i Postman-testfallen för auktioner. Detaljerna finns i [C4a](Testloggar/C4a.md), avsnittet *Automatisering 2026-12-07*.
+
+| Testfall | Kontroller | Resultat |
+|---|---|---|
+| C4a-01 Giltig auktion | Auktionen skapas, namnet stämmer, säljaren är den inloggade användaren | 3 av 3 godkända |
+
+**Vi kontrollerade att testet kan bli rött.** Vi ändrade med flit namnet i bodyn till `"Test2"`. Då blev bara namnkontrollen röd, med `expected 'Test2' to deeply equal 'Test'`, medan de andra två fortfarande var gröna. Det är skillnaden mot testfallen före i dag: de kunde inte bli röda alls, så ett grönt resultat sa ingenting.
+
+Det här är en del av punkten "Ändra koden med flit och visa att ett test hittar felet" i [Översikt](Testloggar/Oversikt.md). Vi ändrade testdatan, inte koden, så den punkten är inte helt klar.
+
+---
+
 ## Rekommendationer
 
 I prioritetsordning:
 
-1. **Lägg till kontroller i Postman-testfallen för auktioner** och rätta bodyn i C4a-03 och C4a-05. C4a-03 och C4a-05 blir då röda tills C4a-1 och C4a-2 är rättade. Det är rött test först, och sedan rättning, som testplanen kräver.
+1. **Lägg till kontroller i Postman-testfallen för auktioner** och rätta bodyn i C4a-03 och C4a-05. C4a-03 och C4a-05 blir då röda tills C4a-1 och C4a-2 är rättade. Det är rött test först, och sedan rättning, som testplanen kräver. **Påbörjat 7/12** med C4a-01.
 2. **Gör Postman-testerna oberoende av testdatan.** Låt *Setup* skapa egen användare och auktion i stället för att använda `luffy`, auktion 1, 106, 111 och 113. Då fungerar samlingen både lokalt och i CI. Den avslutade auktionen till TF-B15 behöver fortfarande komma från seed.
 3. **En källa till testdata.** Låt CI köra `SimpleAuctions/Database/init.sql` och seed-skriptet, i stället för en egen kopia.
 4. **Byt det hårdkodade datumet** i *Skapa auktion* mot `{{futureTime}}`.

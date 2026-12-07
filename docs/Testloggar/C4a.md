@@ -50,13 +50,41 @@ Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa 
 
 | Testfall | Anrop | Testdata | Förväntat | Testar | Kontroll i dag | Att åtgärda | Status |
 |---|---|---|---|---|---|---|---|
-| C4a-01 Giltig auktion | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | Ingen. Sparar bara `auctionId` till C4b | Kontrollera 201 och `Location` | Saknar kontroll |
+| C4a-01 Giltig auktion | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | 3 kontroller: auktionen skapas, namnet stämmer, `sellerId` är den inloggade användaren. Se *Automatisering 2026-12-07* | Kontrollera också `Location` | Grönt 7/12 (3 av 3). Rött med flit i felkontrollen |
 | C4a-02 `sellerId` i bodyn ignoreras | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 999` | 201 Created, `sellerId` i svaret är den inloggade användarens id | Observation om `sellerId`, beslutad att automatisera | Ingen | Bodyn saknar `sellerId`. Lägg till det och kontrollera `sellerId` i svaret | Saknar kontroll |
 | C4a-03 Ogiltigt datum | `POST /api/auctions`, inloggad | `"endTime": "imorgon"`, `"2030-13-01T12:00:00Z"` med flera | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | Ingen | Bodyn har ett giltigt datum. Byt till ett ogiltigt. Testet blir rött tills C4a-1 är rättat | Saknar kontroll |
 | C4a-05 `"name": null` | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | Bodyn har ett giltigt namn. Byt till `null`. Testet blir rött tills C4a-2 är rättat | Saknar kontroll |
 | C4a-06 Skapa auktion utloggad | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen | Kontrollera 401 | Saknar kontroll |
 
-Inget testfall har en `pm.test`, så Newman räknar alla som godkända oavsett svar. Det finns inget testfall C4a-04.
+Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. C4a-01 är det första som har kontroller. Det finns inget testfall C4a-04.
+
+### Automatisering 2026-12-07
+
+Ida + Gry. Ida skrev testerna och körde dem i Postman. Vi bestämde tillsammans vad som skulle kontrolleras, och jag dokumenterade.
+
+**Testfall:** C4a-01 Giltig auktion, `POST /api/auctions` som inloggad användare.
+
+**Vad vi kontrollerar:** inloggning, användare och namn.
+
+| Kontroll (`pm.test`) | Vad den visar | Resultat |
+|---|---|---|
+| Auktionen skapades korrekt | En inloggad användare kan skapa en auktion | Godkänd |
+| Auktionens namn är korrekt | Namnet i svaret är samma som namnet vi skickade | Godkänd |
+| SellerId är samma som userId | Säljaren är den inloggade användaren | Godkänd |
+
+**Kontroll av att testet kan bli rött:** efter den gröna körningen ändrade vi med flit namnet i bodyn till `"Test2"`, medan kontrollen fortfarande väntade sig `"Test"`. Resultatet:
+
+| Kontroll | Resultat |
+|---|---|
+| Auktionen skapades korrekt | Godkänd |
+| Auktionens namn är korrekt | **Underkänd:** `AssertionError: expected 'Test2' to deeply equal 'Test'` |
+| SellerId är samma som userId | Godkänd |
+
+Bara namnkontrollen blev röd, och felmeddelandet visar både vad som kom tillbaka (`Test2`) och vad som förväntades (`Test`). Testet upptäcker alltså ett fel namn, och de andra kontrollerna påverkas inte. Efter kontrollen ändrade vi tillbaka.
+
+**Varför vi gjorde så:** ett test som aldrig kan bli rött bevisar ingenting. Det var just problemet med testfallen före i dag: de godkändes alltid. Genom att framkalla felet med flit vet vi att kontrollen faktiskt kontrollerar något.
+
+**Begränsning:** vi ändrade testdatan, inte koden. Testet visar att det upptäcker ett namn som inte stämmer med det vi skickade. Ett test där koden ändras med flit, till exempel så att namnet inte trimmas, återstår.
 
 ---
 
