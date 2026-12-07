@@ -49,6 +49,21 @@ C4a, C4b och C5, seed-skripten och Postman-testerna för auktioner har Ida och j
 
 Därför står Ida som författare till många av commitarna med kod och testdata, trots att arbetet är gemensamt. Mina commitar är bland annat testloggarna C4a–C6 (`f71980a`), testplanen och dokumentet om integrationstester (`e738d29`), och flytten av dokumentationen till `docs` (`ad7ade2`). Jag har också granskat och mergat PR #3, #7 och #8.
 
+#### Live-samarbete i Postman (från 2026-12-07)
+
+Den 7 december hittade vi Postmans funktion för live-samarbete. Flera i ett team kan vara inne i samma samling samtidigt och skriva tillsammans, och ändringarna syns direkt hos alla.
+
+**Vad det ändrade för oss:**
+
+- **Jag kan koda själv.** Live-sessionen fungerar utan att det hackar, trots att jag delar internet från telefonen. Att köra API:et, databasen och Postman på min egen dator gick inte.
+- **Vi skriver testerna tillsammans i stället för att jag förklarar.** Tidigare berättade jag vad Ida skulle skriva. Nu kan vi båda skriva i samma testskript.
+- **Arbetsfördelningen blir jämnare och syns bättre.** Ida kör fortfarande API:et och databasen på sin dator. Testskripten i Postman kan vi nu skriva båda två.
+
+**Att tänka på:**
+
+- Ändringar syns i samlingen först när de är **sparade**. Osparade ändringar (en orange prick på fliken) kommer inte med när samlingen exporteras till repot.
+- Git visar fortfarande inte vem som skrev vad i Postman. Det som körs i CI är den exporterade filen `.github/tests/SimpleAuctions.postman_collection.json`, och den commitas av den som exporterar. Därför skriver vi i testloggen vem som har gjort vad.
+
 ### Automatiska tester i dag
 
 | Fil | Tester | Nivå |
