@@ -161,6 +161,8 @@ Följderna:
 - C4a-03 *Ogiltigt datum* skickar ett giltigt datum.
 - C4a-05 *`"name": null`* skickar ett giltigt namn.
 
+Alla testfall, med förväntat resultat och vad som behöver åtgärdas, finns i avsnittet *Testfall i Postman* i [C4a](Testloggar/C4a.md) och [C4b](Testloggar/C4b.md).
+
 Ett grönt CI betyder alltså inte att C4a-1 och C4a-2 är testade. Det är samma lärdom som fynd 3 i [Översikt](Testloggar/Oversikt.md): ett godkänt test säger bara något om det som faktiskt kontrolleras.
 
 **2. Fel i testet från C4a finns kvar i samlingen.** *Get Auction* använder `POST /api/auctions/1` och ger 405, samma misstag som i C4a. *Delete login* använder `GET` i stället för `DELETE`. De ligger i utforskningsmapparna och påverkar inga kontroller, men de körs i CI.

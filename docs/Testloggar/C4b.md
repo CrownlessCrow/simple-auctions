@@ -4,7 +4,7 @@
 - Föregående session: [C4a – skapa auktioner](C4a.md).
 - Tester och fynd från före sessionerna: [Översikt](Oversikt.md).
 
-Senast uppdaterad: 2026-12-03
+Senast uppdaterad: 2026-12-07
 
 ---
 
@@ -39,6 +39,26 @@ Utforskande test i Postman, 2026-12-02 och 2026-12-03, Ida + Gry. 29 tester kör
 | Tider visas i UTC | API-test | Skickar `+01:00` och kontrollerar att svaret är samma tidpunkt i UTC |
 
 Alla rader är förslag som gruppen behöver godkänna.
+
+---
+
+## Testfall i Postman
+
+Testfallen ligger i mappen *Auctions → C4b_ShowAuctions → Testfall Visa auktion*. *C4b-04 Hämta auktion utloggad* ligger i mappen *99 Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
+
+**Obs:** testfallen har id med två siffror (C4b-01), fynden har en siffra (C4b-1). Kolumnen *Testar* visar vad ett testfall hör till.
+
+| Testfall | Anrop | Testdata | Förväntat | Testar | Kontroll i dag | Att åtgärda | Status |
+|---|---|---|---|---|---|---|---|
+| C4b-01 Hämta auktionen från C4a-01 | `GET /api/auctions/{auctionId}` | Auktionen som skapades i C4a-01 | 200 OK. `name` är `"Test"`, `sellerId` är den inloggade, `ended: false`, `currentPrice: null`, `winnerId: null` | Visa auktion utan bud | Ingen | Kontrollera statuskod och fälten | Saknar kontroll |
+| C4b-02 Tider i UTC | `GET /api/auctions/{auctionId}` | Samma auktion som C4b-01 | `endTime` visas i UTC (`+00:00`) och är samma ögonblick som skickades | Beslutet att tider visas i UTC | Ingen | C4a-01 skickar redan tiden i UTC (`Z`), så ingen omräkning testas. Skapa en egen auktion med `+01:00` och kontrollera att svaret är en timme tidigare i UTC | Saknar kontroll |
+| C4b-03a Auktions-id som inte finns | `GET /api/auctions/100` | Id 100 | 404 Not Found | Felaktigt id, fråga 9 | Ingen | Kontrollera 404 | Saknar kontroll |
+| C4b-03b Lista bud, auktions-id som inte finns | `GET /api/auctions/100/bids` | Id 100 | 404 Not Found | Felaktigt id, fråga 9 | Ingen | Kontrollera 404. Namnet i Postman är "BudId som inte finns Copy", men det är auktions-id:t som inte finns | Saknar kontroll |
+| C4b-03c Lägga bud, auktions-id som inte finns | `POST /api/auctions/100/bids`, inloggad | `"amount": 100` | 404 Not Found | Felaktigt id, fråga 9 | Ingen | Kontrollera 404. Utan inloggning blir svaret 401 i stället, eftersom inloggningen kontrolleras först | Saknar kontroll |
+| C4b-04 Annan användare | `GET /api/users/1` | Användare 1 | 403 Forbidden | Personuppgifter skyddas | Ingen | I CI:s databas är användare 1 `luffy`. Är man inloggad som `luffy` blir svaret 200, inte 403. Logga in som en annan användare före testet | Saknar kontroll |
+| C4b-04 Hämta auktion utloggad | `GET /api/auctions/1`, efter utloggning | Auktion 1 | 200 OK, alla kan visa en auktion | Behörighet | Ingen | Kontrollera 200. Ge testfallet ett eget id, t.ex. C4b-05, eftersom C4b-04 redan används | Saknar kontroll |
+
+Inget testfall har en `pm.test`, så Newman räknar alla som godkända oavsett svar.
 
 ---
 

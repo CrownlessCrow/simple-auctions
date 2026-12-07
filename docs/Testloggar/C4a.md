@@ -4,7 +4,7 @@
 - Nästa session: [C4b – visa auktioner](C4b.md).
 - Tester och fynd från före sessionerna: [Översikt](Oversikt.md).
 
-Senast uppdaterad: 2026-12-03
+Senast uppdaterad: 2026-12-07
 
 ---
 
@@ -39,6 +39,24 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 | Minsta och största längd på en auktion (C4a-3, C4a-4) | Enhetstest | Byggs med TDD när gruppen har beslutat gränserna |
 
 Endast `sellerId` är markerat för automatisering hittills. Resten är förslag som gruppen behöver godkänna.
+
+---
+
+## Testfall i Postman
+
+Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa auktion*. C4a-06 ligger i mappen *99 Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
+
+**Obs:** testfallen har id med två siffror (C4a-01), fynden har en siffra (C4a-1). Kolumnen *Testar* visar vilket fynd ett testfall hör till.
+
+| Testfall | Anrop | Testdata | Förväntat | Testar | Kontroll i dag | Att åtgärda | Status |
+|---|---|---|---|---|---|---|---|
+| C4a-01 Giltig auktion | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | Ingen. Sparar bara `auctionId` till C4b | Kontrollera 201 och `Location` | Saknar kontroll |
+| C4a-02 `sellerId` i bodyn ignoreras | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 999` | 201 Created, `sellerId` i svaret är den inloggade användarens id | Observation om `sellerId`, beslutad att automatisera | Ingen | Bodyn saknar `sellerId`. Lägg till det och kontrollera `sellerId` i svaret | Saknar kontroll |
+| C4a-03 Ogiltigt datum | `POST /api/auctions`, inloggad | `"endTime": "imorgon"`, `"2030-13-01T12:00:00Z"` med flera | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | Ingen | Bodyn har ett giltigt datum. Byt till ett ogiltigt. Testet blir rött tills C4a-1 är rättat | Saknar kontroll |
+| C4a-05 `"name": null` | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | Bodyn har ett giltigt namn. Byt till `null`. Testet blir rött tills C4a-2 är rättat | Saknar kontroll |
+| C4a-06 Skapa auktion utloggad | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen | Kontrollera 401 | Saknar kontroll |
+
+Inget testfall har en `pm.test`, så Newman räknar alla som godkända oavsett svar. Det finns inget testfall C4a-04.
 
 ---
 
