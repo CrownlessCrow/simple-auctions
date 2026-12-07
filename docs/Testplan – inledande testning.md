@@ -4,7 +4,7 @@ Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`)
 
 ## Syfte och arbetsordning
 
-Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa.
+Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa. Skriver lite här.
 
 **Vilken commit gäller?** `main` är på `4cd2d41`, men sedan `2422f92` (PR #1–#3 inmergade) har bara dokument tillkommit. Koden är alltså oförändrad och inventeringen nedan gäller för båda. Grenen `feature-listning` (sortering av auktionslistan) är inte mergad, så C7 testar `main` tills den är det. Byter koden på `main` igen: uppdatera inventeringen och skriv det nya commit-id:t i loggarna.
 
