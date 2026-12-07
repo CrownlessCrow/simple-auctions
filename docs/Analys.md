@@ -1,0 +1,189 @@
+# Analys av testarbetet – läget 2026-12-07
+
+Gry Holgersson · gren `Gry` · gäller koden på `main` (`2ee49da`)
+
+Analysen sammanfattar vad gruppen har testat fram till i dag, vad testerna faktiskt visar och vad som återstår. Underlaget är testplanen, testloggarna C4a–C7, seed- och SQL-skripten, Postman-samlingen som körs i CI och koden på `main`.
+
+- Testplan: [Testplan – inledande testning](Testplan%20–%20inledande%20testning.md)
+- Testloggar: [Översikt](Testloggar/Oversikt.md), [C4a](Testloggar/C4a.md), [C4b](Testloggar/C4b.md), [C5](Testloggar/C5.md), [C7](Testloggar/C7.md)
+- Regler: [regler.md](regler.md)
+
+---
+
+## Sammanfattning
+
+1. **De två allvarligaste fynden är åtgärdade i koden.** Bud efter sluttid (C4b-2, R6) och samtidiga lika höga bud (C5-1, R4) rättades i `7ced936`. Båda täcks av Postman-tester i CI. De saknar fortfarande tester på lägre nivå.
+2. **Auktionsdelen skyddas inte av CI.** Postman-samlingen har 22 kontroller (`pm.test`). Ingen av dem gäller att skapa eller visa auktioner. Testfallen C4a-01 till C4b-04 körs, men de godkänns alltid, eftersom de inte kontrollerar något.
+3. **Testdatan finns i tre versioner som inte stämmer med varandra.** Postman-testerna fungerar bara mot CI:s egen databas, inte mot den seed vi kör lokalt.
+4. **Dokumentationen har inte hunnit med koden.** Testloggarna och `regler.md` säger att C4b-2, C5-1 och R6 inte är åtgärdade, och fråga 10 står som ej beslutad, fast koden redan har valt en lösning.
+5. **Fem buggar och saknade regler från C4a är fortfarande öppna** (C4a-1 till C4a-5), liksom R3, R5 och fråga 1–9. C7 (lista auktioner) är inte påbörjad.
+
+---
+
+## Vad som är gjort
+
+| Datum | Vad | Nivå | Var |
+|---|---|---|---|
+| 28–29/11 | Budregler R1, R2, R4 med TDD, och manuellt testmanus TF1–TF8 | Enhet, manuellt | `BidRulesTest.cs`, [testmanus.md](testmanus.md) |
+| 29/11–1/12 | Lösenordsregler (8–128 tecken, inte bara blanksteg) med TDD | Enhet | `UserRulesTest.cs` |
+| 1/12 | `AuctionRepository`: okänt id och skapa auktion, med städning av testdata | Integration | `AuctionRepositoryTest.cs` |
+| 1–2/12 | Testplan med inventering, charters C1–C7 och val av testnivå | – | Testplanen |
+| 2/12 | C4a: skapa auktioner, 44 tester | Utforskande, Postman | [C4a](Testloggar/C4a.md) |
+| 2–3/12 | C4b: visa auktioner, 29 tester | Utforskande, Postman | [C4b](Testloggar/C4b.md) |
+| 3/12 | C5: samtidiga bud, 12 körningar | Utforskande, curl | [C5](Testloggar/C5.md) |
+| 4/12 | Seed-data förenklad, `script.sql` döpt till `init.sql`, `reset.sql` tillagd (PR #7) | Testmiljö | `SimpleAuctions/Database/` |
+| 5/12 | CI i GitHub Actions: hemlighetsskanning, beroenden, CodeQL, xUnit och Postman via Newman | CI | `.github/` |
+| 5/12 | Rättning av R4 vid samtidiga bud och R6 | Kod | `7ced936` |
+
+Seed- och SQL-skripten har körts och testats av gruppen, och Postman-testerna har körts mot databasen.
+
+### Automatiska tester i dag
+
+| Fil | Tester | Nivå |
+|---|---|---|
+| `BidRulesTest.cs` | 11 fall (1 `[Fact]`, 10 `[InlineData]`) | Enhet |
+| `UserRulesTest.cs` | 8 fall (1 `[Fact]`, 7 `[InlineData]`) | Enhet |
+| `AuctionRepositoryTest.cs` | 2 | Integration |
+| `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest`, `UserRepositoryTest` | 0, filerna är tomma | – |
+| Postman-samlingen (CI) | 22 kontroller: inloggning 9, bud 10, samtidighet 3 | API |
+
+---
+
+## Testnivåer: vad täcks var
+
+| Område | Enhet | Integration | API (Postman i CI) | Utforskande |
+|---|---|---|---|---|
+| Budregler R1, R2, R4 | Ja | Nej | Ja (TF-B1–B7) | Ja (TF1–TF8) |
+| R4 vid samtidiga bud (C5-1) | Går inte | Nej | Ja, en körning (TF-S3, TF-S5) | Ja (C5) |
+| R6 bud efter sluttid (C4b-2) | Nej | Nej | Ja (TF-B15) | Ja (C4b) |
+| Lösenord | Ja | Nej | Nej | Delvis |
+| Inloggning och session | – | – | Ja (TF-L1–L8) | Delvis (C3) |
+| Skapa auktion (C4a) | Nej | Ja, bara att den sparas | **Körs men kontrolleras inte** | Ja (C4a) |
+| Visa auktion, vinnare och pris (C4b) | Nej | Bara okänt id | **Körs men kontrolleras inte** | Ja (C4b) |
+| Lista auktioner (C7) | Nej | Nej | Nej | Nej |
+
+**Mönstret:** budreglerna testas på flera nivåer. Auktionsdelen, som vårt par ansvarar för, är grundligt utforskad men saknar nästan helt automatiska tester. Det vi lärde oss i C4a och C4b skyddas alltså inte mot att gå sönder igen.
+
+---
+
+## Fynd och status
+
+Statusen nedan gäller koden på `main` i dag. Den skiljer sig från testloggarna, som skrevs före rättningen den 5/12.
+
+| # | Fynd | Status i koden | Test som visar det | Status i loggen |
+|---|---|---|---|---|
+| C4a-1 | Ogiltigt datum ger 500 | Öppen | Inget. Postman-fallet C4a-03 skickar ett giltigt datum | Ej åtgärdat |
+| C4a-2 | `"name": null` ger 500 | Öppen, ska bekräftas | Inget. Postman-fallet C4a-05 skickar ett giltigt namn | Ej åtgärdat |
+| C4a-3, C4a-4 | Ingen minsta eller största längd på en auktion | Öppen, väntar på fråga 2 och 3 | – | Ej åtgärdat |
+| C4a-5 | Tid utan tidszon tolkas som serverns lokala tid | Öppen, väntar på fråga 1 | – | Ej åtgärdat |
+| C4b-1 | Två lika höga bud i testdatan | Avsiktligt gränsfall i seed (auktion 10) | – | Ej åtgärdat |
+| C4b-2 | Bud på avslutad auktion godkänns och byter vinnare | **Åtgärdat i `7ced936`** | TF-B15 (API) | Ej åtgärdat, behöver uppdateras |
+| C5-1 | Samtidiga lika höga bud godkänns båda | **Åtgärdat i `7ced936`** | TF-S3 och TF-S5 (API) | Ej åtgärdat, behöver uppdateras |
+
+---
+
+## Analys av rättningen i `7ced936`
+
+**R6, bud efter sluttid.** `BidRepository.Create` läser nu auktionens sluttid och nekar budet om `sluttid <= nu`, med 400 och meddelandet "Auction has ended.". Det stämmer med `regler.md` (exakt sluttid nekas) och med testmanus A8 (400).
+
+**R4 vid samtidiga bud.** Läsning av högsta bud, kontroll och sparande ligger nu i en transaktion, och auktionsraden låses med `SELECT ... FOR UPDATE`. Ett andra bud på samma auktion måste då vänta tills det första är sparat, och läser därför det nya högsta budet. Det är alternativ A i fråga 10. Bud på olika auktioner påverkar inte varandra.
+
+**Vad som är bra:** TF-B15 och TF-S3 fanns i Postman-samlingen redan i `dd5f2c2`, före rättningen. Testerna skrevs alltså innan koden ändrades, och bör ha varit röda i CI innan rättningen. Det är TDD-spåret på API-nivå. Det är inte kontrollerat här: se körningarna i fliken Actions på GitHub.
+
+**Vad som saknas:**
+
+- **Inget test på lägre nivå.** R6 ligger i `BidRepository`, inte i `BidRules`, så den kan inte enhetstestas som R1–R4. `BidRepositoryTest.cs` är tom, så det finns heller inget integrationstest.
+- **Gränsvärdena är inte testade.** `regler.md` säger "1 sekund före godkänns, exakt sluttid nekas". TF-B15 budar bara på en auktion som slutade för länge sedan.
+- **Samtidighetstestet körs en gång per CI-körning.** I C5 gick buggen igenom i 3 av 12 körningar, ungefär 25 %. Ett enda försök hade alltså missat buggen i 3 fall av 4. Med 20 försök i rad hade sannolikheten att missa den varit 0,75²⁰, ungefär 0,3 %. Andelen 25 % uppmättes lokalt med curl och kan vara en annan i CI. Testet bevisar därför bara något om det upprepas.
+- **Besluten är inte dokumenterade.** Fråga 10 står som ej beslutad i C5, och R4 och R6 står som ⬜ i `regler.md`.
+
+---
+
+## Analys av testdatan: init, seed och reset
+
+### Det som fungerar
+
+- `reset.sql` raderar databasen och bygger upp den igen. Alla tester kan alltså börja från samma kända läge, vilket var lärdomen om testisolering i C4b.
+- Alla tider räknas från när skriptet körs (`UTC_TIMESTAMP()`), så pågående auktioner är pågående och avslutade är avslutade direkt efter en återställning.
+- Seed-datan täcker gränsfallen från C4b: auktion utan bud (3), auktioner med ett enda bud (4 och 8), flera bud och två lika höga bud (10).
+- Seed-datan följer reglerna: alla bud ligger före auktionens sluttid, ingen säljare budar på sin egen auktion (R5) och alla belopp har högst två decimaler (R2). Det enda undantaget är auktion 10, som är ett avsiktligt brott mot R4.
+- Seed-användarna har ingen riktig lösenordshash, så inga riktiga inloggningsuppgifter finns i repot.
+
+### Problem
+
+**1. Tre källor till testdata som inte stämmer med varandra**
+
+| Fil | Används av | Användare | Auktioner | Bud |
+|---|---|---|---|---|
+| `SimpleAuctions/Database/init.sql` | Lokalt, README | – (bara tabeller) | – | – |
+| `SimpleAuctions/Database/seed_testdata_simple_auctions.sql` | Lokalt, via `reset.sql` | 1–10 | 1–10 | 1–21 |
+| `.github/database/init.sql` | CI | 1 (`luffy`, kan logga in) och 101–120 | 1 och 101–115 | 1001–1031 |
+
+Följderna:
+
+- **Postman-samlingen fungerar bara mot CI:s databas.** Den loggar in som `luffy` och budar på auktion 111, 106 och 113. Inget av det finns i den lokala seeden. Kör man samlingen lokalt efter `reset.sql` misslyckas inloggningen, och TF-B15 får 404 i stället för 400.
+- **Testloggarna hänvisar till id som inte längre finns lokalt.** C4b och C5 använder auktion 107, 110, 113 och 115, som bara finns i CI:s databas.
+- **Gränsfallet med lika höga bud skiljer sig.** Lokalt ligger det på en avslutad auktion (10), i CI på en pågående (110).
+- **Schemat finns två gånger.** Ändras en tabell måste båda `init.sql` ändras, annars testar CI ett annat schema än det vi kör lokalt.
+
+**2. Seed-skriptet kan inte alltid köras om.** Skriptet säger att det kan köras om, eftersom det bara raderar sina egna id. Men om någon har lagt bud via API:et på auktion 1–10, till exempel med Postman, pekar de buden (id 22 och uppåt) på seed-auktionerna. Då stoppar databasen raderingen av auktionerna med ett fel om främmande nyckel (foreign key). `reset.sql` har inte det problemet, eftersom den raderar hela databasen. Använd därför alltid `reset.sql` före en testkörning.
+
+**3. Auktion 5 slutar tre timmar efter återställningen.** Den är bra för att testa tidsgränser, men ett test som räknar med att den pågår blir fel efter tre timmar. Återställ databasen direkt före en testkörning, inte i början av dagen.
+
+**4. CI kör som `root`.** README säger att API:et ska köras med ett eget konto som bara får läsa och skriva data. CI använder `root`. Det gör ingen skada i en tillfällig databas, men CI testar då inte samma behörigheter som vi använder lokalt.
+
+---
+
+## Analys av Postman-testerna i CI
+
+### Det som fungerar
+
+- Inloggning (TF-L1–L8) och budregler (TF-B1–B9, TF-B15) har riktiga kontroller med `pm.expect`.
+- Buden räknar ut beloppet från högsta budet före varje anrop (`bidAmount`), så testerna fungerar även när databasen har ändrats.
+- TF-S3 skickar två bud samtidigt med `pm.sendRequest`, vilket var svårt i Postman i C5 och då krävde curl.
+
+### Problem
+
+**1. Testfallen för auktioner kontrollerar ingenting.** Mapparna *Testfall Skapa auktion* (C4a-01–C4a-05) och *Testfall Visa auktion* (C4b-01–C4b-04) har inga `pm.test`. Newman räknar dem då som godkända oavsett vilken statuskod som kommer tillbaka. Dessutom:
+
+- C4a-03 *Ogiltigt datum* skickar ett giltigt datum.
+- C4a-05 *`"name": null`* skickar ett giltigt namn.
+
+Ett grönt CI betyder alltså inte att C4a-1 och C4a-2 är testade. Det är samma lärdom som fynd 3 i [Översikt](Testloggar/Oversikt.md): ett godkänt test säger bara något om det som faktiskt kontrolleras.
+
+**2. Fel i testet från C4a finns kvar i samlingen.** *Get Auction* använder `POST /api/auctions/1` och ger 405, samma misstag som i C4a. *Delete login* använder `GET` i stället för `DELETE`. De ligger i utforskningsmapparna och påverkar inga kontroller, men de körs i CI.
+
+**3. Ett datum är hårdkodat.** *Skapa auktion* i mappen *C5 Samtidiga bud* har sluttiden `2026-12-22T15:45:00+01:00`. Efter den 22 december 2026 nekas anropet med 400. Inget test kontrollerar svaret, så felet syns inte. Använd `{{futureTime}}`, som de andra anropen.
+
+**4. Testerna beror på ordningen.** Sessionen följer med mellan mapparna, så vem som är inloggad när buden läggs beror på vilka mappar som kördes före. I CI:s databas är `luffy` säljare av auktion 1, som buden läggs på. Körs mappen *Bids* direkt efter inloggningen som `luffy` budar säljaren på sin egen auktion. Det godkänns i dag, men TF-B1–B7 slutar fungera när R5 byggs.
+
+---
+
+## Dokumentation som säger emot koden
+
+| Var | Står | Stämmer i dag |
+|---|---|---|
+| `regler.md` | R4 och R6 ⬜ | Båda är byggda |
+| C4b, C4b-2 | Ej åtgärdat | Åtgärdat i `7ced936` |
+| C5, C5-1 | Ej åtgärdat | Åtgärdat i `7ced936` |
+| C5, fråga 10 | Ej beslutat | Koden använder alternativ A, transaktion med lås |
+| Testplanen, inventeringen | R6 inte byggd, uppdaterad mot `4cd2d41` | Koden har ändrats sedan dess |
+| Testplanen, rad 8 | "Skriver lite här." | Testtext från `2ee49da`, ska tas bort |
+| README | `reset.sql` ger testdatan | CI och Postman använder en annan testdata |
+
+Det här är samma problem som fynd 6 och 7 i Översikt: flera källor till sanning som glider isär. Det har hänt igen, nu mellan kod, CI och loggar.
+
+---
+
+## Rekommendationer
+
+I prioritetsordning:
+
+1. **Lägg till kontroller i Postman-testfallen för auktioner** och rätta bodyn i C4a-03 och C4a-05. C4a-03 och C4a-05 blir då röda tills C4a-1 och C4a-2 är rättade. Det är rött test först, och sedan rättning, som testplanen kräver.
+2. **Gör Postman-testerna oberoende av testdatan.** Låt *Setup* skapa egen användare och auktion i stället för att använda `luffy`, auktion 1, 106, 111 och 113. Då fungerar samlingen både lokalt och i CI. Den avslutade auktionen till TF-B15 behöver fortfarande komma från seed.
+3. **En källa till testdata.** Låt CI köra `SimpleAuctions/Database/init.sql` och seed-skriptet, i stället för en egen kopia.
+4. **Byt det hårdkodade datumet** i *Skapa auktion* mot `{{futureTime}}`.
+5. **Integrationstester i `BidRepositoryTest.cs`:** R6 med gränsvärdena (1 sekund före och exakt sluttid) och samtidiga bud med `Task.WhenAll`, upprepat många gånger.
+6. **Uppdatera dokumentationen:** R4 och R6 i `regler.md`, status för C4b-2 och C5-1, beslut i fråga 10, och inventeringen i testplanen.
+7. **Genomför C7**, lista auktioner. Projektuppgiften kräver att man kan lista *aktiva* auktioner, men enligt koden visas även avslutade.
+8. **Ta beslut i fråga 1–9**, så att C4a-3, C4a-4 och C4a-5 kan byggas med TDD.
