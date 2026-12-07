@@ -39,7 +39,9 @@ Seed- och SQL-skripten har körts och testats av gruppen, och Postman-testerna h
 
 ### Hur Ida och jag har arbetat
 
-C4a, C4b och C5, seed-skripten och Postman-testerna har Ida och jag gjort tillsammans. Jag har en instabil internetanslutning och måste dela från telefonen. Min dator klarar då inte att köra API:et, databasen och Postman samtidigt. Därför har vi delat upp arbetet så här:
+Gruppen har delat upp arbetet enligt testplanen: Ida och jag har tagit auktionerna, och Albin och Martin har tagit användare och bud. Postman-testerna för bud (mappen *Bids*, TF-B1–TF-B15) är alltså Albins och Martins.
+
+C4a, C4b och C5, seed-skripten och Postman-testerna för auktioner har Ida och jag gjort tillsammans. Jag har en instabil internetanslutning och måste dela från telefonen. Min dator klarar då inte att köra API:et, databasen och Postman samtidigt. Därför har vi delat upp arbetet så här:
 
 - **Ida** har kodat och kört testerna på sin dator.
 - **Vi båda** har diskuterat vad som ska testas och hur resultaten ska tolkas. Ibland har jag förklarat för Ida vad hon ska skriva, och vi har hjälpts åt.
