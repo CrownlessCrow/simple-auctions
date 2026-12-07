@@ -208,10 +208,10 @@ Det här är samma problem som fynd 6 och 7 i Översikt: flera källor till sann
 
 Ida och jag har börjat lägga till kontroller i Postman-testfallen för auktioner. Detaljerna finns i [C4a](Testloggar/C4a.md), avsnittet *Automatisering 2026-12-07*.
 
-| Testfall | Kontroller | Resultat |
-|---|---|---|
-| C4a-01 Giltig auktion | Auktionen skapas, namnet stämmer, säljaren är den inloggade användaren | 3 av 3 godkända |
-| C4a-02 `sellerId` i bodyn ignoreras | Auktionen skapas, `sellerId` är inte bodyns 8 utan den inloggade användaren | 2 av 2 godkända |
+| Testfall | Kontroller | Resultat | Skrevs av |
+|---|---|---|---|
+| C4a-01 Giltig auktion | Auktionen skapas, namnet stämmer, säljaren är den inloggade användaren | 3 av 3 godkända | Ida |
+| C4a-02 `sellerId` i bodyn ignoreras | Auktionen skapas, `sellerId` är inte bodyns 8 utan den inloggade användaren | 2 av 2 godkända | Ida och Gry, i en live-session |
 
 **Vi kontrollerade att testerna kan bli röda.** I C4a-01 ändrade vi med flit namnet i bodyn till `"Test2"`. Då blev bara namnkontrollen röd, med `expected 'Test2' to deeply equal 'Test'`, medan de andra två fortfarande var gröna. Det är skillnaden mot testfallen före i dag: de kunde inte bli röda alls, så ett grönt resultat sa ingenting.
 

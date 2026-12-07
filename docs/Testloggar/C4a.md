@@ -50,9 +50,9 @@ Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa 
 
 | Testfall | Anrop | Testdata | Förväntat | Testar | Kontroll i dag | Att åtgärda | Status |
 |---|---|---|---|---|---|---|---|
-| C4a-01 Giltig auktion | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | 3 kontroller: auktionen skapas, namnet stämmer, `sellerId` är den inloggade användaren. Se *Automatisering 2026-12-07* | Kontrollera också `Location` | Grönt 7/12 (3 av 3). Rött med flit i felkontrollen |
-| C4a-02 `sellerId` i bodyn ignoreras | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 8` (en seed-användare, inte vi) | 201 Created, `sellerId` i svaret är den inloggade användarens id, inte 8 | Observation om `sellerId`, beslutad att automatisera | 2 kontroller: auktionen skapas, `sellerId` är inte 8 och är den inloggade användaren. Se *Automatisering 2026-12-07* | – | Grönt 7/12 (2 av 2). Rött med flit i felkontrollen |
-| C4a-03 Ogiltigt datum | `POST /api/auctions`, inloggad | `"endTime": "imorgon"`, `"2030-13-01T12:00:00Z"` med flera | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | Ingen | Bodyn har ett giltigt datum. Byt till ett ogiltigt. Testet blir rött tills C4a-1 är rättat | Saknar kontroll |
+| C4a-01 Giltig auktion (TF-C4a1) | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | 3 kontroller: auktionen skapas, namnet stämmer, `sellerId` är den inloggade användaren. Se *Automatisering 2026-12-07* | Kontrollera också `Location` | Grönt 7/12 (3 av 3). Rött med flit i felkontrollen |
+| C4a-02 `sellerId` i bodyn ignoreras (TF-C4a2) | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 8` (en seed-användare, inte vi) | 201 Created, `sellerId` i svaret är den inloggade användarens id, inte 8 | Observation om `sellerId`, beslutad att automatisera | 2 kontroller: auktionen skapas, `sellerId` är inte 8 och är den inloggade användaren. Se *Automatisering 2026-12-07* | – | Grönt 7/12 (2 av 2). Rött med flit i felkontrollen |
+| C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"`, `"2030-13-01T12:00:00Z"` med flera | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | Ingen | Bodyn har ett giltigt datum. Byt till ett ogiltigt. Testet blir rött tills C4a-1 är rättat | Saknar kontroll |
 | C4a-05 `"name": null` | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | Bodyn har ett giltigt namn. Byt till `null`. Testet blir rött tills C4a-2 är rättat | Saknar kontroll |
 | C4a-06 Skapa auktion utloggad | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen | Kontrollera 401 | Saknar kontroll |
 
@@ -60,9 +60,16 @@ Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla 
 
 ### Automatisering 2026-12-07
 
-Ida + Gry. Ida skrev testerna och körde dem i Postman. Vi bestämde tillsammans vad som skulle kontrolleras, och jag dokumenterade.
+Ida + Gry. Ida körde API:et och databasen på sin dator. Vi bestämde tillsammans vad som skulle kontrolleras, och jag dokumenterade.
 
-#### C4a-01 Giltig auktion
+| Testfall | Skrevs av |
+|---|---|
+| TF-C4a1 (C4a-01) | Ida |
+| TF-C4a2 (C4a-02) | Ida och Gry tillsammans, i en live-session i Postman |
+
+**Nya namn i Postman:** testfallen döptes om under dagen, från `C4a-01` till `TF-C4a1` och så vidare, i samma stil som `TF-B1` för bud. Då krockar de inte med fyndens id (C4a-1). Loggen använder de gamla id:na i tabellerna, med det nya namnet inom parentes.
+
+#### TF-C4a1 Giltig auktion (C4a-01)
 
 **Testfall:** C4a-01 Giltig auktion, `POST /api/auctions` som inloggad användare.
 
@@ -73,6 +80,19 @@ Ida + Gry. Ida skrev testerna och körde dem i Postman. Vi bestämde tillsammans
 | Auktionen skapades korrekt | En inloggad användare kan skapa en auktion | Godkänd |
 | Auktionens namn är korrekt | Namnet i svaret är samma som namnet vi skickade | Godkänd |
 | SellerId är samma som userId | Säljaren är den inloggade användaren | Godkänd |
+
+**Sparad version (Post-response i Postman):**
+
+```javascript
+pm.environment.set("auctionId", pm.response.headers.get("Location").split("/").pop());
+
+pm.test("Auktionen skapades korrekt", function () {
+    pm.response.to.have.status(201)});
+pm.test("Auktionens namn är korrekt", function () {
+    pm.expect(pm.response.json().name).to.eql("Test")});
+pm.test("SellerId är samma som userId", function() {
+    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get("userId"))});
+```
 
 **Kontroll av att testet kan bli rött:** efter den gröna körningen ändrade vi med flit namnet i bodyn till `"Test2"`, medan kontrollen fortfarande väntade sig `"Test"`. Resultatet:
 
@@ -88,7 +108,7 @@ Bara namnkontrollen blev röd, och felmeddelandet visar både vad som kom tillba
 
 **Begränsning:** vi ändrade testdatan, inte koden. Testet visar att det upptäcker ett namn som inte stämmer med det vi skickade. Ett test där koden ändras med flit, till exempel så att namnet inte trimmas, återstår.
 
-#### C4a-02 `sellerId` i bodyn ignoreras
+#### TF-C4a2 SellerId i bodyn ignoreras (C4a-02)
 
 **Testfall:** `POST /api/auctions` som inloggad användare, med ett `sellerId` i bodyn som inte är vårt eget:
 
@@ -128,6 +148,14 @@ pm.test("SäljarId i bodyn ignoreras", function () {
 **Varför två rader i samma kontroll:** `to.not.eql(8)` visar att servern inte använde bodyns värde. `to.eql(userId)` visar att den använde sessionen. Den första raden ensam hade godkänts även om säljaren blev någon helt annan.
 
 **Kvarvarande risk:** testet förutsätter att den inloggade användaren aldrig har id 8. Mot CI:s databas och efter `reset.sql` får egna användare id över 10, så det håller där.
+
+#### TF-C4a3 Ogiltigt datum (C4a-03), inte påbörjad
+
+Läget i den sparade samlingen 7/12: testfallet har bytt namn till `TF -C4a3 Ogiltigt datum` (med ett mellanslag efter `TF`), men bodyn har fortfarande ett giltigt datum, `{{futureTime}}`, och det finns inga kontroller.
+
+**Testet ska vara rött i dag.** Det testar fyndet C4a-1: ett ogiltigt datum ger 500 i stället för 400. Testet skrivs med det förväntade svaret, 400, och blir rött tills koden är rättad. Det är rött test först, enligt testplanen.
+
+**Att tänka på:** första raden i skriptet, `pm.environment.set("auctionId", pm.response.headers.get("Location")...)`, kraschar när ingen auktion skapas. Ett svar med 400 eller 500 har ingen `Location`-header. Ta bort raden i det här testfallet. Den behövs bara när en auktion faktiskt skapas.
 
 ---
 
