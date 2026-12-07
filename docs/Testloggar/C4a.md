@@ -52,7 +52,7 @@ Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa 
 |---|---|---|---|---|---|---|---|
 | C4a-01 Giltig auktion (TF-C4a1) | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | 3 kontroller: auktionen skapas, namnet stämmer, `sellerId` är den inloggade användaren. Se *Automatisering 2026-12-07* | Kontrollera också `Location` | Grönt 7/12 (3 av 3). Rött med flit i felkontrollen |
 | C4a-02 `sellerId` i bodyn ignoreras (TF-C4a2) | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 8` (en seed-användare, inte vi) | 201 Created, `sellerId` i svaret är den inloggade användarens id, inte 8 | Observation om `sellerId`, beslutad att automatisera | 2 kontroller: auktionen skapas, `sellerId` är inte 8 och är den inloggade användaren. Se *Automatisering 2026-12-07* | – | Grönt 7/12 (2 av 2). Rött med flit i felkontrollen |
-| C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"`, `"2030-13-01T12:00:00Z"` med flera | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | Ingen | Bodyn har ett giltigt datum. Byt till ett ogiltigt. Testet blir rött tills C4a-1 är rättat | Saknar kontroll |
+| C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"` | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | 2 kontroller: statuskod 400, och felmeddelande. Se *TF-C4a3* nedan | Se över kontrollen av felmeddelandet. Lägg till fler ogiltiga datum, t.ex. `"2030-13-01T12:00:00Z"` | **Rött 7/12, som förväntat:** 500 i stället för 400. C4a-1 är bekräftat igen |
 | C4a-05 `"name": null` | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | Bodyn har ett giltigt namn. Byt till `null`. Testet blir rött tills C4a-2 är rättat | Saknar kontroll |
 | C4a-06 Skapa auktion utloggad | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen | Kontrollera 401 | Saknar kontroll |
 
@@ -149,13 +149,52 @@ pm.test("SäljarId i bodyn ignoreras", function () {
 
 **Kvarvarande risk:** testet förutsätter att den inloggade användaren aldrig har id 8. Mot CI:s databas och efter `reset.sql` får egna användare id över 10, så det håller där.
 
-#### TF-C4a3 Ogiltigt datum (C4a-03), inte påbörjad
+#### TF-C4a3 Ogiltigt datum (C4a-03)
 
-Läget i den sparade samlingen 7/12: testfallet har bytt namn till `TF -C4a3 Ogiltigt datum` (med ett mellanslag efter `TF`), men bodyn har fortfarande ett giltigt datum, `{{futureTime}}`, och det finns inga kontroller.
+**Testfall:** `POST /api/auctions` med texten `"imorgon"` som sluttid:
 
-**Testet ska vara rött i dag.** Det testar fyndet C4a-1: ett ogiltigt datum ger 500 i stället för 400. Testet skrivs med det förväntade svaret, 400, och blir rött tills koden är rättad. Det är rött test först, enligt testplanen.
+```json
+{ "name": "Test", "endTime": "imorgon" }
+```
 
-**Att tänka på:** första raden i skriptet, `pm.environment.set("auctionId", pm.response.headers.get("Location")...)`, kraschar när ingen auktion skapas. Ett svar med 400 eller 500 har ingen `Location`-header. Ta bort raden i det här testfallet. Den behövs bara när en auktion faktiskt skapas.
+**Resultat:** programmet kraschar och svarar **500 Internal Server Error**:
+
+```json
+{
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+    "title": "An error occurred while processing your request.",
+    "status": 500,
+    "traceId": "00-88f2445b1984124c398504c0363b8843-d525452670f07fa1-00"
+}
+```
+
+**Det här är fyndet C4a-1, bekräftat igen.** Vi hittade det först i den utforskande sessionen 2/12, med sex olika ogiltiga datum. Nu har vi återskapat det med ett testfall i Postman, och testet är **rött**, som det ska vara. Koden är inte rättad. När den rättas och svarar 400 blir testet grönt och fungerar sedan som regressionstest. Det är rött test först, enligt testplanen.
+
+**Bra att se:** svaret avslöjar ingen intern information, som en stackspårning eller sökvägar i koden. Det är bara ett allmänt felmeddelande. Felet är alltså att API:et kraschar på felaktig input, inte att det läcker information.
+
+**Kontrollerna (Post-response, ej sparat vid skärmbilden):**
+
+```javascript
+pm.test("Auktionen skapades inte", function () {
+    pm.expect(pm.response.code).to.eql(400)});
+pm.test("Datumet är ogiltigt", function() {
+    pm.expect(pm.response.json().endTime).to.include("Datumet är ogiltigt");
+    pm.expect(pm.response.json().message).to.equal("Datumet måste ha formatet YYYY-MM-DDT00:00:00");
+});
+```
+
+Raden som sparade `auctionId` från `Location` är borttagen. Den hade kraschat, eftersom ett felsvar inte har någon `Location`-header.
+
+| Kontroll | Förväntat i dag | Varför |
+|---|---|---|
+| Auktionen skapades inte | Underkänd | Svaret är 500, inte 400 |
+| Datumet är ogiltigt | Underkänd | Felsvaret har varken `endTime` eller `message` |
+
+**Att se över i kontrollen "Datumet är ogiltigt":**
+
+- **Raden med `endTime` kontrollerar fel sak.** Ett felsvar innehåller ingen auktion, så `endTime` finns inte där. Det är `message` som ska innehålla felmeddelandet. Raden kan tas bort.
+- **Det exakta felmeddelandet är ett nytt krav.** I dag finns inget sådant meddelande i koden. Gruppen behöver bestämma texten, och den ska skrivas in i `regler.md`. Annars kan testet bli rött även när koden är rättad, bara för att meddelandet är formulerat på ett annat sätt. Ett alternativ är att bara kontrollera att `message` finns, eller att det innehåller ordet "datum".
+- **Formatet i meddelandet saknar tidszon.** `YYYY-MM-DDT00:00:00` säger inget om tidszon, men tid utan tidszon är just det som fråga 1 (C4a-5) handlar om. Bestäm fråga 1 först, och skriv sedan formatet i meddelandet efter beslutet, t.ex. `YYYY-MM-DDTHH:MM:SSZ`.
 
 ---
 

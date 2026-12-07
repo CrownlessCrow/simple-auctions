@@ -99,7 +99,7 @@ Statusen nedan gäller koden på `main` i dag. Den skiljer sig från testloggarn
 
 | # | Fynd | Status i koden | Test som visar det | Status i loggen |
 |---|---|---|---|---|
-| C4a-1 | Ogiltigt datum ger 500 | Öppen | Inget. Postman-fallet C4a-03 skickar ett giltigt datum | Ej åtgärdat |
+| C4a-1 | Ogiltigt datum ger 500 | Öppen. **Bekräftad igen 7/12** | TF-C4a3 (API), rött som förväntat: `"imorgon"` ger 500 | Ej åtgärdat |
 | C4a-2 | `"name": null` ger 500 | Öppen, ska bekräftas | Inget. Postman-fallet C4a-05 skickar ett giltigt namn | Ej åtgärdat |
 | C4a-3, C4a-4 | Ingen minsta eller största längd på en auktion | Öppen, väntar på fråga 2 och 3 | – | Ej åtgärdat |
 | C4a-5 | Tid utan tidszon tolkas som serverns lokala tid | Öppen, väntar på fråga 1 | – | Ej åtgärdat |
@@ -212,10 +212,12 @@ Ida och jag har börjat lägga till kontroller i Postman-testfallen för auktion
 |---|---|---|---|
 | C4a-01 Giltig auktion | Auktionen skapas, namnet stämmer, säljaren är den inloggade användaren | 3 av 3 godkända | Ida |
 | C4a-02 `sellerId` i bodyn ignoreras | Auktionen skapas, `sellerId` är inte bodyns 8 utan den inloggade användaren | 2 av 2 godkända | Ida och Gry, i en live-session |
+| C4a-03 Ogiltigt datum (TF-C4a3) | Statuskod 400, och felmeddelande om ogiltigt datum | **Rött, som förväntat.** `"imorgon"` ger 500. Fyndet C4a-1 är bekräftat igen | Ida och Gry, i en live-session |
 
 **Vi kontrollerade att testerna kan bli röda.** I C4a-01 ändrade vi med flit namnet i bodyn till `"Test2"`. Då blev bara namnkontrollen röd, med `expected 'Test2' to deeply equal 'Test'`, medan de andra två fortfarande var gröna. Det är skillnaden mot testfallen före i dag: de kunde inte bli röda alls, så ett grönt resultat sa ingenting.
 
 I C4a-02 blev vårt första försök fel: vi trodde att `sellerId` skulle vara `null` i svaret, men servern ersätter det med den inloggade användarens id. Felet låg alltså i testet, inte i koden, samma lärdom som i C4a. Vi gjorde sedan ett test som skulle misslyckas, och det gjorde det, med 8 mot 15 i felmeddelandet. Den slutliga kontrollen visar både att `sellerId` inte är bodyns 8 och att det är den inloggade användaren.
+TF-C4a3 är det första testet vi skriver **rött med avsikt**: det beskriver hur API:et ska svara (400), inte hur det svarar i dag (500). Det bekräftar fyndet C4a-1 från den utforskande sessionen 2/12, nu som ett test som kan köras om. När koden rättas blir testet grönt. Det är spåret charter, observation, testfall, automatiserat test, som testplanen beskriver.
 
 Det här är en del av punkten "Ändra koden med flit och visa att ett test hittar felet" i [Översikt](Testloggar/Oversikt.md). Vi ändrade testdatan, inte koden, så den punkten är inte helt klar.
 
