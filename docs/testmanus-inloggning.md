@@ -26,10 +26,11 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-L6 | Vem är inloggad | Beh | inloggad → GET login | 200, `authenticated: true` | 200 | ✅ | API |
 | TF-L7 | Utloggning | Beh | inloggad → DELETE login → GET login | 204, sedan 401 | 204, 401 | ✅ | API |
 | TF-L8 | Nekad åtkomst utloggad | Beh | utloggad → POST /api/auctions | 401 | 401 | ✅ | API |
-| TF-L9 | Trasig JSON | Neg | POST login, `{ "email": luffy, ... }` | 400 | **500** | ❌ Bugg | API (rött först) |
-| TF-L10 | Inloggningsbegränsning | Säk | fel lösenord 20 gånger i rad, sedan rätt | spärr efter X försök | **20 × 401, sedan 200** | ❌ Säkerhetsrisk | API (rött först, när gruppen bestämt spärren) |
+| TF-L9 | Trasig JSON | Neg | POST login, `{ "email": luffy, ... }` | 400 | **500** (3/12, 7/12) | ❌ Bugg | API, rött `pm.test` (7/12) |
+| TF-L10 | Inloggningsbegränsning | Säk | 5 fel lösenord (Pre-request), sedan ett 6:e | 429 | **401** (7/12), ingen spärr | ❌ Säkerhetsrisk | API, rött `pm.test` (7/12) |
 | TF-L11 | Sessionsrotation | Säk | logga in två gånger, jämför cookie-värdet | nytt värde | **samma värde** | ❌ Säkerhetsrisk | API (rött först) |
 | TF-L12 | Timeout | Beh | logga in, vänta 31 min utan aktivitet, GET login | 401 | 401 efter 38 min | ✅ | Manuellt |
+
 
 ## Spår: från charter till automatiserat test
 
@@ -45,6 +46,9 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | #10 brute force | TF-L10 | rött `pm.test` när gruppen bestämt hur spärren ska fungera |
 | #11 samma cookie | TF-L11 | rött `pm.test` som jämför cookie före och efter |
 | #9 timeout | TF-L12 | manuellt (se nedan) |
+
+
+
 
 ## Val av testnivå och motivering
 
@@ -71,3 +75,10 @@ Ansvarig: Martin
 - TF-L3 kontrollerar också att svaret är tomt, så att API:et inte avslöjar om e-posten finns.
 - Skärmbild: `PM-Runner-testfall-inloggning-9-passed.png`
 - Kvar: TF-L9–L11 som röda tester när gruppen bestämt åtgärderna. TF-L12 manuellt.
+
+### Tillägg 7/12: röda tester för buggarna
+- **TF-L9:** `expected 500 to equal 400`. Trasig JSON kraschar servern. Bekräftat med Docker igång (svar på 4 ms), alltså fel i koden, inte i miljön.
+- **TF-L10:** Pre-request skickar 5 fel lösenord, sedan ett 6:e. `expected 401 to equal 429`. Ingen spärr finns. Påhittad e-post (`tf-l10@test.se`) så att Luffy aldrig spärras i andra tester.
+- **TF-L11** (sessionsrotation) är inte automatiserad, eftersom cookie-jämförelse är svår i Postman. Fyndet finns i C3.md (#11).
+- Felanalys: TF-L10 gav först 500 eftersom Docker inte var igång (miljö). Efter start: 401 (rätt).
+- Postmans AI föreslog "Fix the failing status code assertion" och "Fix JSON body email value", båda avböjda.
