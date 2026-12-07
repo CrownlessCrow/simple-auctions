@@ -96,4 +96,20 @@ public void Validate_ReturnsNull_WhenBuyerIsNotSeller()
     }
 
 
+[Theory]
+[InlineData(-1, true)]
+[InlineData(0, false)]
+[InlineData(1, false)]
+public void Validate_EndTimeBoundary_ReturnsExpected(int secondsOffset, bool expectedValid)
+
+{
+    var endsAt= new DateTime(2026, 12, 10, 18, 0, 0, DateTimeKind.Utc);
+    var now = endsAt.AddSeconds(secondsOffset);
+
+    var result = BidRules.Validate(200m, 100m, null, 2, 1, endsAt, now);
+
+Assert.Equal(expectedValid, result == null);
+
+
+}
 }
