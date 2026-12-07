@@ -212,7 +212,9 @@ Ida och jag har börjat lägga till kontroller i Postman-testfallen för auktion
 |---|---|---|---|
 | C4a-01 Giltig auktion | Auktionen skapas, namnet stämmer, säljaren är den inloggade användaren | 3 av 3 godkända | Ida |
 | C4a-02 `sellerId` i bodyn ignoreras | Auktionen skapas, `sellerId` är inte bodyns 8 utan den inloggade användaren | 2 av 2 godkända | Ida och Gry, i en live-session |
-| C4a-03 Ogiltigt datum (TF-C4a3) | Statuskod 400, och felmeddelande om ogiltigt datum | **Rött, som förväntat.** `"imorgon"` ger 500. Fyndet C4a-1 är bekräftat igen | Ida och Gry, i en live-session |
+| C4a-03 Ogiltigt datum (TF-C4a3) | Statuskod 400, och att ett felmeddelande finns | **Rött, som förväntat.** `"imorgon"` ger 500. Fyndet C4a-1 är bekräftat igen | Ida och Gry, i en live-session |
+| C4a-04 Sluttid i det förflutna (TF-C4a4) | Statuskod 400, och att ett felmeddelande finns | Förväntat grönt enligt koden. Körningen är inte sparad | – |
+| C4a-05 `"name": null` (TF-C4a5) | Inga ännu | **Fel i testet:** bodyn skickar texten `"null"`, inte värdet `null`, så C4a-2 testas inte | – |
 
 **Vi kontrollerade att testerna kan bli röda.** I C4a-01 ändrade vi med flit namnet i bodyn till `"Test2"`. Då blev bara namnkontrollen röd, med `expected 'Test2' to deeply equal 'Test'`, medan de andra två fortfarande var gröna. Det är skillnaden mot testfallen före i dag: de kunde inte bli röda alls, så ett grönt resultat sa ingenting.
 

@@ -1,6 +1,6 @@
 # Testplan – inledande testning
 
-Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`)
+Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`) · status för C4a och automatiseringen uppdaterad 7 dec 2026 (Gry)
 
 ## Syfte och arbetsordning
 
@@ -28,7 +28,7 @@ API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRul
 | DELETE | /api/auth/login | Nej | Rensar session och cookie, alltid 204 | – | Bara som förberedelse (C4a) |
 | GET | /api/auctions | Nej | – (sorteras på `id`) | – | Nej, C7 ej påbörjad |
 | GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended` (`>=` sluttid), `currentPrice`, `winnerId` (bara när avslutad); buden sorteras högst först | – | Ja: C4b |
-| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden, år ≥ 1000 | – | Ja: C4a |
+| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden, år ≥ 1000 | Postman TF-C4a1–TF-C4a5, påbörjat 7/12 (se C4a). Integration: `AuctionRepositoryTest` | Ja: C4a |
 | GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – | Delvis: C4b (felaktigt id), C5 |
 | POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1. Saknar: sluttid, säljare, startpris (se nedan) | `BidRulesTest` (enhet) | Delvis: C4b, C5 |
 
@@ -92,18 +92,31 @@ C5 och C6 är de som oftast ger stoff till VG-resonemang i rapporten: risker som
 
 ## Status och fynd
 
-Läget 2026-12-03. Detaljer, frågor och beslut finns i loggarna.
+Läget 2026-12-07 för C4a, och för vilka fynd som är åtgärdade. Övriga rader är från 2026-12-03. Detaljer, frågor och beslut finns i loggarna.
 
 | Charter | Status | Fynd | Öppna frågor |
 | --- | --- | --- | --- |
 | C1–C3 | Ingen logg ännu | – | – |
-| [C4a](Testloggar/C4a.md) | Klar, C4a-2 ska bekräftas | **C4a-1:** ogiltigt datum ger 500. **C4a-2:** `"name": null` ger 500. **C4a-3, C4a-4:** ingen minsta eller största längd på en auktion. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid. **C4a-6:** fel i testet, löst | 1–6 |
+| [C4a](Testloggar/C4a.md) | Klar. Automatisering i Postman pågår (7/12). C4a-2 ska bekräftas | **C4a-1:** ogiltigt datum ger 500, bekräftat igen 7/12 med TF-C4a3 (rött). **C4a-2:** `"name": null` ger 500. **C4a-3, C4a-4:** ingen minsta eller största längd på en auktion. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid. **C4a-6:** fel i testet, löst | 1–6 |
 | [C4b](Testloggar/C4b.md) | Pågår | **C4b-1:** två lika höga bud i testdatan. **C4b-2:** bud på avslutad auktion godkänns och kan byta vinnare (hög prioritet) | 7–9 |
 | [C5](Testloggar/C5.md) | Pågår | **C5-1:** samtidiga, lika höga bud godkändes båda i 3 av 12 körningar | 10 |
 | C6 | Ingen logg ännu | – | – |
 | [C7](Testloggar/C7.md) | Ej påbörjad | – | – |
 
-Inget av fynden C4a-1 till C4a-5, C4b-1, C4b-2 och C5-1 är åtgärdat.
+C4b-2 (bud efter sluttid, R6) och C5-1 (samtidiga bud, R4) är åtgärdade i koden i `7ced936` (5/12), och testas av TF-B15 respektive TF-S3 och TF-S5 i Postman. C4a-1 till C4a-5 och C4b-1 är inte åtgärdade.
+
+### Automatisering av C4a (7/12)
+
+Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. Detaljer och kod finns i [C4a](Testloggar/C4a.md).
+
+| Testfall | Testar | Kontroller | Status |
+| --- | --- | --- | --- |
+| TF-C4a1 Giltig auktion | Grundfallet | Statuskod 201, namn, säljare | Grönt (3 av 3). Kontrollerat att testet kan bli rött |
+| TF-C4a2 SellerId i bodyn ignoreras | Att säljaren tas från sessionen | Statuskod 201, `sellerId` är inte 8 utan den inloggade | Grönt (2 av 2). Kontrollerat att testet kan bli rött |
+| TF-C4a3 Ogiltigt datum | Fynd C4a-1 | Statuskod 400, felmeddelande | Rött, som förväntat: 500. Väntar på rättning av koden |
+| TF-C4a4 Sluttid i det förflutna | Validering av sluttid | Statuskod 400, felmeddelande | Förväntat grönt enligt koden, körningen är inte sparad |
+| TF-C4a5 `"name": null` | Fynd C4a-2 | Inga ännu | Fel i testet: bodyn skickar texten `"null"`, inte värdet `null` |
+| C4a-06 Skapa auktion utloggad | Behörighet | Inga ännu | Saknar kontroll |
 
 ## Mall för testmanus
 

@@ -52,9 +52,9 @@ Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa 
 |---|---|---|---|---|---|---|---|
 | C4a-01 Giltig auktion (TF-C4a1) | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | 3 kontroller: auktionen skapas, namnet stämmer, `sellerId` är den inloggade användaren. Se *Automatisering 2026-12-07* | Kontrollera också `Location` | Grönt 7/12 (3 av 3). Rött med flit i felkontrollen |
 | C4a-02 `sellerId` i bodyn ignoreras (TF-C4a2) | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 8` (en seed-användare, inte vi) | 201 Created, `sellerId` i svaret är den inloggade användarens id, inte 8 | Observation om `sellerId`, beslutad att automatisera | 2 kontroller: auktionen skapas, `sellerId` är inte 8 och är den inloggade användaren. Se *Automatisering 2026-12-07* | – | Grönt 7/12 (2 av 2). Rött med flit i felkontrollen |
-| C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"` | 400 Bad Request med meddelande om ogiltigt datum | Fynd C4a-1 | 2 kontroller: statuskod 400, och felmeddelande. Se *TF-C4a3* nedan | Se över kontrollen av felmeddelandet. Lägg till fler ogiltiga datum, t.ex. `"2030-13-01T12:00:00Z"` | **Rött 7/12, som förväntat:** 500 i stället för 400. C4a-1 är bekräftat igen |
-| C4a-04 Sluttid i det förflutna (TF-C4a4) | `POST /api/auctions`, inloggad | En sluttid som redan har passerat | 400 Bad Request | Validering av sluttid, som var OK i den utforskande sessionen | Ingen | Nytt 7/12. En kopia av ett annat testfall: bodyn har fortfarande en sluttid i framtiden (`{{futureTime}}`). Byt till en tid i det förflutna och kontrollera 400 | Saknar kontroll |
-| C4a-05 `"name": null` | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | Bodyn har ett giltigt namn. Byt till `null`. Testet blir rött tills C4a-2 är rättat | Saknar kontroll |
+| C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"` | 400 Bad Request med ett felmeddelande | Fynd C4a-1 | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a3* nedan | Lägg till fler ogiltiga datum, t.ex. `"2030-13-01T12:00:00Z"` | **Rött 7/12, som förväntat:** 500 i stället för 400. C4a-1 är bekräftat igen |
+| C4a-04 Sluttid i det förflutna (TF-C4a4) | `POST /api/auctions`, inloggad | `"endTime": "2026-12-02T15:45:00+01:00"` | 400 Bad Request med ett felmeddelande | Validering av sluttid, som var OK i den utforskande sessionen | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a4* nedan | – | Förväntat grönt enligt koden. Körningen är inte sparad |
+| C4a-05 `"name": null` (TF-C4a5) | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | Ingen | **Fel i testet:** bodyn har `"null"` med citattecken, alltså texten null, inte värdet `null`. Se *TF-C4a5* nedan | Saknar kontroll |
 | C4a-06 Skapa auktion utloggad | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen | Kontrollera 401 | Saknar kontroll |
 
 Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. C4a-01 är det första som har kontroller.
@@ -68,7 +68,7 @@ Ida + Gry. Ida körde API:et och databasen på sin dator. Vi bestämde tillsamma
 | TF-C4a1 (C4a-01) | Ida |
 | TF-C4a2 (C4a-02) | Ida och Gry tillsammans, i en live-session i Postman |
 
-**Nya namn i Postman:** testfallen döptes om under dagen, från `C4a-01` till `TF-C4a1` och så vidare, i samma stil som `TF-B1` för bud. Då krockar de inte med fyndens id (C4a-1). Loggen använder de gamla id:na i tabellerna, med det nya namnet inom parentes.
+**Nya namn i Postman:** testfallen döptes om under dagen, från `C4a-01` till `TF-C4a1` och så vidare, i samma stil som `TF-B1` för bud. Då krockar de inte med fyndens id (C4a-1). Loggen använder de gamla id:na i tabellerna, med det nya namnet inom parentes. I Postman heter två av dem `TF -C4a3` och `TF -C4a4`, med ett mellanslag efter `TF`. Det bör rättas, så att namnen går att söka på.
 
 #### TF-C4a1 Giltig auktion (C4a-01)
 
@@ -173,44 +173,84 @@ pm.test("SäljarId i bodyn ignoreras", function () {
 
 **Bra att se:** svaret avslöjar ingen intern information, som en stackspårning eller sökvägar i koden. Det är bara ett allmänt felmeddelande. Felet är alltså att API:et kraschar på felaktig input, inte att det läcker information.
 
-**Kontrollerna (Post-response, ej sparat vid skärmbilden):**
+**Kontrollerna, sparad version (Post-response):**
 
 ```javascript
 pm.test("Auktionen skapades inte", function () {
     pm.expect(pm.response.code).to.eql(400)});
+pm.test("Datumet är ogiltigt", function() {
+    pm.expect(pm.response.json().message).to.be.a("string").and.not.to.be.empty;
+});
+```
+
+| Kontroll | Resultat i dag | Varför |
+|---|---|---|
+| Auktionen skapades inte | Underkänd | Svaret är 500, inte 400 |
+| Datumet är ogiltigt | Underkänd | Felsvaret har inget `message` |
+
+**Så ändrades kontrollen under dagen.** Den första versionen, som syns på skärmbilden, såg ut så här:
+
+```javascript
 pm.test("Datumet är ogiltigt", function() {
     pm.expect(pm.response.json().endTime).to.include("Datumet är ogiltigt");
     pm.expect(pm.response.json().message).to.equal("Datumet måste ha formatet YYYY-MM-DDT00:00:00");
 });
 ```
 
-Raden som sparade `auctionId` från `Location` är borttagen. Den hade kraschat, eftersom ett felsvar inte har någon `Location`-header.
+Den hade två problem, och båda är rättade i den sparade versionen:
 
-| Kontroll | Förväntat i dag | Varför |
-|---|---|---|
-| Auktionen skapades inte | Underkänd | Svaret är 500, inte 400 |
-| Datumet är ogiltigt | Underkänd | Felsvaret har varken `endTime` eller `message` |
+- **Raden med `endTime` kontrollerade fel sak.** Ett felsvar innehåller ingen auktion, så `endTime` finns aldrig där. Raden hade blivit röd även när koden var rättad, och då hade vi inte vetat om ett rött test berodde på koden eller på testet. Raden är borttagen.
+- **Kontrollen krävde en exakt text som inte är bestämd.** Det finns inget sådant felmeddelande i koden, och texten är inte beslutad i `regler.md`. Formatet i texten saknade dessutom tidszon, som fråga 1 (C4a-5) handlar om. Nu kontrollerar testet bara att det finns ett felmeddelande (`message` är en text som inte är tom). Testet blir grönt oavsett hur meddelandet formuleras.
 
-**Att se över i kontrollen "Datumet är ogiltigt":**
-
-- **Raden med `endTime` kontrollerar fel sak, och ska tas bort innan koden rättas.** Ett felsvar innehåller ingen auktion, så `endTime` finns aldrig där. Raden blir alltså röd även när koden är rättad. Står den kvar vet vi inte om ett rött test beror på koden eller på testet. Det är `message` som ska innehålla felmeddelandet.
-- **Det exakta felmeddelandet är ett nytt krav.** I dag finns inget sådant meddelande i koden. Gruppen behöver bestämma texten, och den ska skrivas in i `regler.md`. Annars kan testet bli rött även när koden är rättad, bara för att meddelandet är formulerat på ett annat sätt. Ett alternativ är att bara kontrollera att `message` finns, eller att det innehåller ordet "datum".
-- **Formatet i meddelandet saknar tidszon.** `YYYY-MM-DDT00:00:00` säger inget om tidszon, men tid utan tidszon är just det som fråga 1 (C4a-5) handlar om. Bestäm fråga 1 först, och skriv sedan formatet i meddelandet efter beslutet, t.ex. `YYYY-MM-DDTHH:MM:SSZ`.
+Raden som sparade `auctionId` från `Location` är också borttagen. Den hade kraschat, eftersom ett felsvar inte har någon `Location`-header.
 
 **Varför det blir 500 (hypotes, inte testad):** `endTime` är en `DateTimeOffset` i `CreateAuctionDto`. Texten `"imorgon"` går inte att läsa in som ett datum, så felet uppstår redan när bodyn läses, innan koden i endpointen körs. Valideringen som ger 400 nås aldrig. API:et körs i Development-läge, både lokalt och i CI. Där kastas sådana fel vidare och fångas av `UseExceptionHandler()` i `Program.cs`, som svarar 500.
 
 Så prövar vi hypotesen: kör API:et med `ASPNETCORE_ENVIRONMENT=Production` och skicka samma anrop. Blir svaret 400 stämmer den.
 
 **Två sätt att rätta koden:**
-
 | Alternativ | Hur | Fördel | Nackdel |
 |---|---|---|---|
-| A | Låt felhanteraren i `Program.cs` svara 400 när bodyn inte går att läsa | En liten ändring som rättar alla sådana fel på en gång, troligen även C4a-2 | Vi styr inte texten i felmeddelandet |
-| B | Ta emot `endTime` som text och tolka den själva med `DateTimeOffset.TryParse`. Svara 400 med eget meddelande om det misslyckas | Vi bestämmer meddelandet. Tolkningen kan flyttas till `AuctionRules` och enhetstestas | Mer kod |
+| A | Låt felhanteraren i `Program.cs` svara 400 när bodyn inte går att läsa | En liten ändring som rättar alla sådana fel på en gång | Felsvaret får standardformatet med `title` och `detail`, inget `message`. Kontrollen "Datumet är ogiltigt" förblir då röd |
+| B | Ta emot `endTime` som text och tolka den själva med `DateTimeOffset.TryParse`. Svara 400 med `message` om det misslyckas | Svaret får samma form som övriga valideringsfel i endpointen, med `message`. Tolkningen kan flyttas till `AuctionRules` och enhetstestas | Mer kod |
 
-Förslag: alternativ B, eftersom testet kontrollerar ett eget felmeddelande. Beslutet tas av gruppen.
+Förslag: alternativ B, eftersom testet och övriga felsvar använder `message`. Beslutet tas av gruppen.
 
-**Ordning:** 1) ta bort raden med `endTime` i testet, 2) bestäm felmeddelandet och skriv in det i `regler.md`, 3) rätta koden, 4) kör testet och se det bli grönt.
+**Ordning:** 1) ~~ta bort raden med `endTime` i testet~~ klart 7/12, 2) ~~kontrollera bara att ett meddelande finns~~ klart 7/12, 3) rätta koden, 4) kör testet och se det bli grönt.
+
+#### TF-C4a4 Sluttid i det förflutna (C4a-04)
+
+**Testfall:** `POST /api/auctions` med en sluttid som redan har passerat:
+
+```json
+{ "name": "Test", "endTime": "2026-12-02T15:45:00+01:00" }
+```
+
+**Kontroller:** samma två som TF-C4a3: statuskoden är 400, och svaret har ett felmeddelande (`message`).
+
+**Förväntat resultat:** grönt. Koden nekar redan en sluttid i det förflutna med 400 och meddelandet "Name (1–200 characters) and a future endTime are required.". Det stämmer med den utforskande sessionen 2/12. Testet är alltså ett regressionstest: det ska fånga om regeln går sönder senare. Resultatet av körningen är inte sparat i Postman, så det är inte bekräftat här.
+
+**Bra val:** sluttiden är ett fast datum som redan har passerat. Det kommer alltid att ligga i det förflutna, så testet ger samma resultat varje gång. Ett datum som ligger nära i tiden hade kunnat ge olika resultat beroende på när testet körs.
+
+#### TF-C4a5 `"name": null` (C4a-05)
+
+**Testfall enligt planen:** `POST /api/auctions` med `"name": null`, för att återskapa fyndet C4a-2 (500 i stället för 400).
+
+**Läget i den sparade samlingen 7/12:**
+
+```json
+{ "name": "null", "endTime": "{{futureTime}}" }
+```
+
+**Fel i testet:** `"null"` med citattecken är **texten** null, fyra bokstäver, inte värdet `null`. Det är ett giltigt namn, så API:et skapar en auktion som heter "null" och svarar 201. Testet testar alltså inte C4a-2. Det är samma slags fel i testet som C4a-6, där enkla citattecken gjorde JSON:en ogiltig.
+
+Rätt body, utan citattecken runt `null`:
+
+```json
+{ "name": null, "endTime": "{{futureTime}}" }
+```
+
+**Övrigt:** testfallet saknar kontroller och har kvar raden som sparar `auctionId` från `Location`. Den raden kraschar när auktionen inte skapas. Ta bort den och lägg till samma två kontroller som i TF-C4a3: statuskod 400 och ett felmeddelande. Testet blir då rött tills C4a-2 är rättat, eller tills vi har bekräftat att `null` redan ger 400.
 
 ---
 
