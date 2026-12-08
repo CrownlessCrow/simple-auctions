@@ -5,7 +5,7 @@ Här skriver vi in vad vi har testat, vad vi hittade och vad som är kvar.
 - Alla regler finns i [regler.md](regler.md).
 - Alla manuella testfall för bud finns i [testmanus.md](testmanus.md).
 
-Senast uppdaterad: 2026-12-02
+Senast uppdaterad: 2026-12-08
 
 ---
 
@@ -17,28 +17,30 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 |---|---|---|
 | OK | 30 | Inloggning, behörighet, namnregler, tidszoner med offset, tom body, fel Content-Type, SQL-injektion |
 | Buggar | 2 | **Fynd 8:** ogiltigt datum kraschar med 500 (6 tester). **Fynd 9:** `"name": null` kraschar med 500 (ska bekräftas) |
-| Frågor till gruppen | 4 | Tid utan tidszon, minsta och största längd på en auktion, längd på namn |
+| Frågor till gruppen | 4 | Tid utan tidszon, minsta och största längd på en auktion, längd på namn. Minsta och största längd beslutades 2026-12-08 |
 | Fel i testet | 3 | Fel metod (405), ogiltig JSON med enkla citattecken, ett 500-fel som inte gick att återskapa |
 
 **Viktigaste fynden:**
 1. Ogiltig input kraschar programmet (500) i stället för att ge ett tydligt fel (400). Troligen en och samma fix för fynd 8 och 9.
 2. Tid utan tidszon tolkas som serverns lokala tid, så resultatet skiljer sig lokalt och i molnet (fynd 12).
-3. Det saknas regler för hur kort och hur lång en auktion får vara (fynd 10 och 11).
+3. Det saknades regler för hur kort och hur lång en auktion får vara (fynd 10 och 11). Beslutat 2026-12-08: minst 1 dag och högst 1 månad, regel A3 och A4 i [regler.md](regler.md).
 
 **Att automatisera:**
 
-| Test | Nivå | Varför |
-|---|---|---|
-| `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen |
-| Skapa auktion utan inloggning ger 401 | API-test | Behörighet kan bara testas genom ett riktigt anrop |
-| Ogiltigt datum ger 400 (fynd 8) | API-test | Regressionstest när buggen är rättad. Alla 6 varianterna som `[Theory]` |
-| `"name": null` ger 400 (fynd 9) | API-test | Regressionstest när buggen är rättad |
-| Tidszoner sparas som samma UTC-tid | API-test | Kontrollerar sparat värde, inte bara statuskod |
-| Gränsvärden för namn: tomt, bara mellanslag, 1, 200, 201 tecken | Enhetstest | Snabbt och isolerat. Kräver att valideringen flyttas till `AuctionRules` |
-| Sluttid före år 1000 nekas | Enhetstest | Går inte att nå via API:et |
-| Minsta och största längd på en auktion (fynd 10, 11) | Enhetstest | Byggs med TDD när gruppen har beslutat gränserna |
+| Test | Nivå | Varför | Status |
+|---|---|---|---|
+| `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen | Ej skrivet |
+| Skapa auktion utan inloggning ger 401 | API-test | Behörighet kan bara testas genom ett riktigt anrop | Ej skrivet |
+| Ogiltigt datum ger 400 (fynd 8) | API-test | Regressionstest när buggen är rättad. Alla 6 varianterna som `[Theory]`. Kan inte enhetstestas, eftersom felet uppstår när JSON:en läses in, innan någon valideringskod körs | Ej skrivet |
+| `"name": null` ger 400 (fynd 9) | API-test | Regressionstest när buggen är rättad | Ej skrivet |
+| Tidszoner sparas som samma UTC-tid | API-test | Kontrollerar sparat värde, inte bara statuskod | Ej skrivet |
+| Gränsvärden för namn: tomt, bara mellanslag, `null`, 1, 199, 200, 201 tecken, 200 tecken med mellanslag runt om | Enhetstest | Snabbt och isolerat | Skrivet 2026-12-08 i `AuctionRulesTest` |
+| Sluttid i framtiden: precis nu och 1 sekund sedan nekas | Enhetstest | Testet bestämmer själv vad "nu" är, så resultatet blir samma varje gång | Skrivet 2026-12-08 i `AuctionRulesTest` |
+| Sluttid före år 1000 nekas | Enhetstest | Går inte att nå via API:et. Regeln är numera överflödig, se lärdomar | Skrivet 2026-12-08 i `AuctionRulesTest` |
+| Minsta och största längd på en auktion (fynd 10, 11) | Enhetstest | Byggs med TDD nu när gruppen har beslutat gränserna | Skrivet 2026-12-08 i `AuctionRulesTest` |
+| Sluttid om 1 sekund och om 100 år ger 400 | API-test | Visar att endpointen faktiskt använder `AuctionRules`, jämför fynd 3 | Ej skrivet |
 
-Endast `sellerId` är markerat för automatisering hittills. Resten är förslag som gruppen behöver godkänna.
+Enhetstesterna är skrivna. API-testerna är förslag som gruppen behöver godkänna, utom `sellerId` som är beslutat.
 
 ---
 
@@ -57,12 +59,19 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 
 - **Bakgrund:** fynd 10. En auktion som slutar om 1 sekund godkänns.
 - **Förslag:** till exempel 1 minut, 1 timme eller 1 dag.
-- **Beslut:** *Ej beslutat*
+- **Beslut (2026-12-08):** minst **1 dag**. Exakt 1 dag godkänns, 1 dag minus 1 sekund nekas. Regel A3 i [regler.md](regler.md).
 
 ### Fråga 3: Vad ska största längd på en auktion vara?
 
 - **Bakgrund:** fynd 11. Auktioner som slutar om 100 år, eller år 9999, godkänns.
 - **Förslag:** till exempel 7, 30 eller 90 dagar.
+- **Beslut (2026-12-08):** högst **1 månad**, räknat som en kalendermånad (från 1 januari till 1 februari). Exakt 1 månad godkänns, 1 månad plus 1 sekund nekas. Regel A4 i [regler.md](regler.md).
+
+### Fråga 5: Ska årsregeln tas bort?
+
+- **Bakgrund:** koden nekar sluttider före år 1000. Med regel A2 (sluttiden ska ligga i framtiden) och A4 (högst 1 månad) kan en sluttid aldrig hamna före år 1000, så årsregeln kan aldrig vara den som nekar. Enhetstestet för år 999 blir grönt ändå, eftersom någon av de andra reglerna slår till.
+- **Alternativ A:** ta bort årsregeln och dess test. Mindre kod och inga tester som ser ut att testa något de inte testar.
+- **Alternativ B:** behåll den som ett extra skydd.
 - **Beslut:** *Ej beslutat*
 
 ### Fråga 4: Vilken längd ska namnet på en auktion ha?
@@ -108,6 +117,24 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 
 **Hur vi testade:** integrationstester i `AuctionRepositoryTest.cs` mot en testdatabas.
 Testet skapar en egen användare och auktion och tar bort dem efteråt, så att databasen blir som förut.
+
+### Regler för att skapa auktioner (enhetstester, C4a)
+
+Skrivna 2026-12-08 med TDD, som uppföljning av C4a. Valideringen låg tidigare direkt i endpointen i `AuctionEndpoints.cs` och kunde därför inte enhetstestas. Den har flyttats till en egen klass, `AuctionRules`, på samma sätt som `BidRules` och `UserRules`. Testerna ligger i `AuctionRulesTest.cs`.
+
+| Regel | Exempel som nekas | Exempel som godkänns | Testtyp |
+|---|---|---|---|
+| A1: Namn 1–200 tecken efter trimning | tomt, bara mellanslag, `null`, 201 tecken | 1, 199, 200 tecken, 200 tecken med mellanslag runt om | `[Theory]` + `[Fact]` |
+| A2: Sluttiden ska ligga i framtiden | precis nu, 1 sekund sedan | – | `[Theory]` |
+| A3: Minst 1 dag (fynd 10) | 1 sekund, 1 timme, 1 dag minus 1 sekund | exakt 1 dag | `[Theory]` + `[Fact]` |
+| A4: Högst 1 månad (fynd 11) | 1 månad plus 1 sekund, om 100 år, år 9999 | exakt 1 månad | `[Fact]` |
+| A5: Inte före år 1000 | år 999 | – | `[Fact]`, se fråga 5 |
+
+**Hur vi testade:**
+- **Fast "nu":** `Validate` får tiden "nu" som parameter i stället för att läsa datorns klocka. Testerna använder en fast tidpunkt (2030-01-01 12:00 UTC), så att de ger samma resultat varje gång, på varje dator och i pipelinen.
+- **Rött (2026-12-08):** testerna skrevs först. Bygget misslyckades med *"The name 'AuctionRules' does not exist in the current context"*.
+- **Grönt (2026-12-08):** `AuctionRules.Validate` skrevs med reglerna A1, A2 och A5 från endpointen, och A3 och A4 lades till efter beslutet. Alla 19 testfall i `AuctionRulesTest` godkända.
+- **Ändrat test:** testet som godkände en sluttid om 1 sekund togs bort när regel A3 beslutades. Ett test som stämde med den gamla regeln blir fel när regeln ändras, så testet ändras först.
 
 ### Utforskande test C4a – skapa auktioner
 
@@ -255,8 +282,8 @@ Integrationstesterna kördes inte då, eftersom de behöver testdatabasen.
 | 7 | regler.md säger att R4 inte är klar, men den är klar | Ska uppdateras i regler.md |
 | 8 | Ett felaktigt datumformat i `endTime` får `POST /api/auctions` att krascha. Hittat med sex varianter: datum med ett mellanslag, `20261201` utan bindestreck, tid och tidszon, texten `"imorgon"`, månad 13, 30 februari och timme 25. Båda ger 500 Internal Server Error (hittat i C4a) | **Ej åtgärdat.** Felet ligger i koden: felaktig input från användaren ska ge 400 Bad Request med ett meddelande om ogiltigt datum, inte krascha programmet. Med ett korrekt datum fungerar det (201) |
 | 9 | `"name": null` får `POST /api/auctions` att krascha med 500 Internal Server Error (hittat i C4a). Ett namn som saknas helt ger däremot 400, som det ska. Ett tidigare försök med bara `endTime` gav 500 men kunde inte återskapas | **Ej åtgärdat, ska bekräftas.** Testa om `"name": null` med giltig JSON. Ger det fortfarande 500 ligger felet i koden: `null` ska ge 400 Bad Request med meddelande |
-| 10 | En auktion med sluttid om 1 sekund godkänns (hittat i C4a). Ingen hinner buda innan den är slut | **Ej åtgärdat.** Ingen krasch, utan en regel som saknas: det finns ingen minsta längd på en auktion. Gruppen behöver besluta vad minsta längd ska vara, skriva in det i regler.md och sedan bygga det med TDD |
-| 11 | En auktion med sluttid om 100 år, och även år 9999, godkänns (hittat i C4a). Ingen rimlig auktion pågår så länge | **Ej åtgärdat.** Ingen krasch, utan en regel som saknas: det finns ingen största längd på en auktion. Gruppen har bestämt att längden ska begränsas, men inte hur länge. Åtgärdas tillsammans med fynd 10 |
+| 10 | En auktion med sluttid om 1 sekund godkänns (hittat i C4a). Ingen hinner buda innan den är slut | **Beslutat, under arbete.** Ingen krasch, utan en regel som saknades. Beslut 2026-12-08: minst 1 dag (regel A3). Enhetstester och regeln i `AuctionRules` klara, alla gröna. Kvar: att endpointen använder `AuctionRules` |
+| 11 | En auktion med sluttid om 100 år, och även år 9999, godkänns (hittat i C4a). Ingen rimlig auktion pågår så länge | **Beslutat, under arbete.** Ingen krasch, utan en regel som saknades. Beslut 2026-12-08: högst 1 månad (regel A4). Byggs tillsammans med fynd 10, i samma tester och samma klass |
 | 12 | En sluttid utan tidszon, `"2030-01-01T12:00:00"`, godkänns och sparas som 11:00 UTC (hittat i C4a). Tiden tolkas som serverns lokala tid. Samma anrop ger alltså olika sluttid beroende på var servern körs: lokalt i Sverige blir det 11:00 UTC, på en molnserver som går på UTC blir det 12:00 | **Ej åtgärdat.** Gruppen behöver besluta: ska tid utan tidszon nekas med 400, eller alltid tolkas som UTC? Skriv in beslutet i regler.md |
 | 13 | Ett extra fält `sellerId` i bodyn verkade få `POST /api/auctions` att krascha med 500 (hittat i C4a) | **Löst, felet låg i testet.** Bodyn hade `'name'` med enkla citattecken, som inte är giltig JSON. Med giltig JSON gav samma test 201 Created. Ingen bugg i koden. Att ogiltig JSON ger 500 i stället för 400 är däremot samma bugg som fynd 8 |
 
@@ -270,7 +297,10 @@ Integrationstesterna kördes inte då, eftersom de behöver testdatabasen.
 
 - **Grenar:** en ändring finns bara i den gren där den sparades. Vi trodde att koden försvunnit, men den låg i en annan gren.
 - **Rätt test på rätt ställe:** kontrollen av namn och sluttid sker i API:et, inte i databasdelen. Den ska därför testas med API-tester.
-- **Varje test hör hemma på en viss nivå:** en regel som inte går att nå via API:et kan bara testas med ett enhetstest, direkt på valideringen. Exempel: koden nekar sluttider före år 1000. När vi testade år 0999 via API:et nekades det redan av regeln "sluttiden måste vara i framtiden". API-testet visar därför inte att årsregeln fungerar. För att kunna enhetstesta den behöver valideringen flyttas från endpointen till en egen klass, till exempel `AuctionRules`, på samma sätt som `BidRules` och `UserRules`.
+- **Varje test hör hemma på en viss nivå:** en regel som inte går att nå via API:et kan bara testas med ett enhetstest, direkt på valideringen. Exempel: koden nekar sluttider före år 1000. När vi testade år 0999 via API:et nekades det redan av regeln "sluttiden måste vara i framtiden". API-testet visar därför inte att årsregeln fungerar. För att kunna enhetstesta den flyttade vi valideringen från endpointen till en egen klass, `AuctionRules`, på samma sätt som `BidRules` och `UserRules`.
+- **Ett test kan se ut att testa något det inte testar:** när regel A4 (högst 1 månad) kom till kan en sluttid före år 1000 aldrig nå årsregeln. Testet för år 999 blir ändå grönt, men det är framtidsregeln eller maxregeln som nekar, inte årsregeln. Ett grönt test bevisar alltså bara att *något* nekade, inte *vilken* regel. Se fråga 5.
+- **Tid i tester:** en regel som jämför med "nu" blir svår att testa om den läser datorns klocka, eftersom "nu" ändras mellan två anrop. Därför skickas "nu" in som parameter, och testerna använder en fast tidpunkt.
+- **Regler först, sedan test, sedan kod:** fynd 10 och 11 gick inte att bygga med TDD förrän gruppen hade bestämt gränserna, eftersom ett test behöver ett exakt förväntat värde. När beslutet kom (1 dag och 1 månad) blev ett gammalt test fel: det godkände en sluttid om 1 sekund. Det testet ändrades först, innan koden.
 - **Fel i testet, inte i koden:** när vi skulle hämta en auktion fick vi 405 Method Not Allowed. Vi hade glömt att byta metod från POST till GET i Postman. API:et har bara GET på `/api/auctions/{id}`, så POST nekas med 405. Med GET fungerade det. Ett misslyckat test betyder alltså inte alltid att API:et är fel. Det kan lika gärna vara testet, testdatan eller miljön.
 - **415, 400 och 500 betyder olika saker:** när vi skickade bodyn som Text i stället för JSON fick vi 415 Unsupported Media Type. Postman skickar då headern `Content-Type: text/plain`. Endpointen läser bara JSON (`application/json`), så servern nekar direkt utan att läsa innehållet. Det spelade ingen roll att texten såg ut som JSON, servern tittar på headern.
 
@@ -296,14 +326,15 @@ Fixas med TDD: skriv först ett test som visar felet (rött), rätta koden (grö
 |---|---|---|---|---|
 | 8 | Felaktigt datumformat kraschar programmet | `POST /api/auctions` med `"endTime": "20261201"`, `"endTime": "imorgon"`, `"endTime": "2030-13-01T12:00:00Z"` eller ett datum med mellanslag | 400 Bad Request med meddelande om ogiltigt datum | Nej |
 | 9 | `"name": null` kraschar programmet (ska bekräftas) | `POST /api/auctions` med `{ "name": null, "endTime": "2030-01-01T12:00:00Z" }` | 400 Bad Request med meddelande om att namn måste anges | Nej |
-
-| 10 | Ingen minsta längd på en auktion, sluttid om 1 sekund godkänns | `POST /api/auctions` med `endTime` om 1 sekund | 400 Bad Request med meddelande om minsta längd. **Minsta längd beslutas först av gruppen** | Nej |
-| 11 | Ingen största längd på en auktion, sluttid om 100 år och år 9999 godkänns | `POST /api/auctions` med `endTime` om 100 år eller `"9999-12-31T23:59:59Z"` | 400 Bad Request med meddelande om största längd. **Största längd beslutas först av gruppen** | Nej |
+| 10 | Ingen minsta längd på en auktion, sluttid om 1 sekund godkänns | `POST /api/auctions` med `endTime` om 1 sekund | 400 Bad Request med meddelande om att auktionen måste pågå i minst 1 dag (regel A3, beslutad 2026-12-08) | Nej. Klar i `AuctionRules` (grönt), men endpointen använder den inte än |
+| 11 | Ingen största längd på en auktion, sluttid om 100 år och år 9999 godkänns | `POST /api/auctions` med `endTime` om 100 år eller `"9999-12-31T23:59:59Z"` | 400 Bad Request med meddelande om att auktionen får pågå i högst 1 månad (regel A4, beslutad 2026-12-08) | Nej. Klar i `AuctionRules` (grönt), men endpointen använder den inte än |
 | 12 | Tid utan tidszon tolkas som serverns lokala tid | `POST /api/auctions` med `"endTime": "2030-01-01T12:00:00"` | Antingen 400 Bad Request med meddelande om att tidszon krävs, eller sparas som 12:00 UTC. **Beslutas först av gruppen** | Nej |
 
 Fynd 8 och 9 har samma mönster: en body som inte ser ut som förväntat ger 500 i stället för ett kontrollerat svar. Det gäller även ogiltig JSON, som enkla citattecken runt ett fältnamn. De kan troligen rättas med samma lösning.
 
-Fynd 10, 11 och 12 är av en annan typ: koden gör som den är skriven, men en regel saknas. Därför ska reglerna först beslutas och skrivas in i regler.md. Fynd 10 och 11 kan byggas tillsammans som en regel om tillåten längd på en auktion.
+Fynd 10, 11 och 12 är av en annan typ: koden gör som den är skriven, men en regel saknas. Därför ska reglerna först beslutas och skrivas in i regler.md. Fynd 10 och 11 är beslutade och byggs tillsammans som regel A3 och A4. Fynd 12 väntar fortfarande på beslut (fråga 1).
+
+**Påverkan på Postman-testerna:** när A3 och A4 är på plats i API:et kommer flera anrop i C4a att ge 400 i stället för 201: sluttid om 1 sekund, om 100 år och år 9999. Det gäller även anrop som använder en fast sluttid långt fram, till exempel `"2030-01-01T12:00:00Z"` i tidszonstesterna. De behöver en sluttid mellan 1 dag och 1 månad från nu, till exempel räknad fram i ett pre-request script.
 
 ### Dokumentation att uppdatera
 
@@ -312,7 +343,10 @@ Fynd 10, 11 och 12 är av en annan typ: koden gör som den är skriven, men en r
 
 ### Tester att skriva
 
-- [ ] Enhetstest i koden (inte Postman) för att sluttider före år 1000 nekas. Kräver att valideringen först flyttas till en egen klass, till exempel `AuctionRules`
+- [x] Enhetstester för reglerna A1–A5 i `AuctionRulesTest.cs`. Valideringen flyttad till klassen `AuctionRules` (2026-12-08)
+- [x] `AuctionRules`: A3 och A4 tillagda, alla 19 testfall gröna (2026-12-08)
+- [ ] Endpointen `POST /api/auctions` ska anropa `AuctionRules.Validate` i stället för sin egen kontroll (refaktorering). Kör C4a i Postman igen efteråt, jämför fynd 3
+- [ ] Uppdatera Postman-testerna med sluttider mellan 1 dag och 1 månad fram (se ovan)
 - [ ] Tester för sortering av auktionslistan
 - [ ] Utforskande test C4a: fortsätt med sluttider, tidszoner och övrigt
 - [ ] Regler och tester för R3 (startpris), R5 (säljaren får inte buda) och R6 (inga bud efter sluttid)
