@@ -43,9 +43,10 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | #3, #4, #5 GET före och efter utloggning | TF-L6, TF-L7 | `pm.test` |
 | #6 skapa auktion utloggad | TF-L8 | `pm.test` |
 | #8 trasig JSON → 500 | TF-L9 | `pm.test`, rött → grönt efter fix (`ThrowOnBadRequest = false` i Program.cs) |
-| #10 brute force | TF-L10 | rött `pm.test` när gruppen bestämt hur spärren ska fungera |
+| #10 brute force | TF-L10 | `LoginRulesTest` + `pm.test`, rött → grönt efter spärren (PR #16) |
 | #11 samma cookie | TF-L11 | rött `pm.test` som jämför cookie före och efter |
 | #9 timeout | TF-L12 | manuellt (se nedan) |
+
 
 
 
