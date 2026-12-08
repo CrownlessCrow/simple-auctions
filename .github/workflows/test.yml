@@ -215,7 +215,14 @@ jobs:
         run: dotnet restore SimpleAuctions.Tests/
 
       - name: Run unit tests
-        run: dotnet test SimpleAuctions.Tests/ --no-restore --configuration Release
+        run: dotnet test SimpleAuctions.Tests/ --no-restore --configuration Release --logger "trx;LogFileName=unit-tests.trx" --results-directory TestResults
+
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-results
+          path: TestResults/
 
   # ==========================================
   # JOB 2 - POSTMAN API TESTS
@@ -308,7 +315,15 @@ jobs:
         run: |
           newman run .github/tests/SimpleAuctions.postman_collection.json \
             --env-var "baseUrl=http://127.0.0.1:5000" \
-            --reporters cli
+            --reporters cli,json \
+            --reporter-json-export newman-results/newman.json
+
+      - name: Upload Postman test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: postman-test-results
+          path: newman-results/
 
       - name: Print API logs on failure
         if: failure()
