@@ -132,4 +132,22 @@ public class UserRepositoryTest
         }
     }
 
+    [Fact]
+    public async Task Create_Email255Characters_IsRejectedByDatabase()
+    {
+        // Arrange: 255 tecken, ett tecken för långt (kolumnen är VARCHAR(254))
+        // 32 tecken unik del + 211 'a' + "@testmail.se" (12 tecken) = 255
+        var repository = new UserRepository(CreateConfiguration());
+        string email = Guid.NewGuid().ToString("N") + new string('a', 211) + "@testmail.se";
+        Assert.Equal(255, email.Length);
+
+        // Act + Assert: databasen ska neka (felkod 1406 = "Data too long")
+        var exception = await Assert.ThrowsAsync<MySqlException>(
+            () => repository.Create(email, "hash-som-testvärde"));
+        Assert.Equal(1406, exception.Number);
+
+        // Kontroll: ingen rad sparades, och ingen avkortad version heller
+        var saved = await repository.GetByEmail(email);
+        Assert.Null(saved);
+    }
 }
