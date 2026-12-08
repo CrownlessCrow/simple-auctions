@@ -57,4 +57,25 @@ public class UserRepositoryTest
         }
     }
 
+    [Fact]
+    public async Task Create_SameEmailTwice_ThrowsDuplicateError()
+    {
+        // Arrange
+        var repository = new UserRepository(CreateConfiguration());
+        string email = $"{Guid.NewGuid()}@testmail.se";
+        var user = await repository.Create(email, "hash1");
+
+        try
+        {
+            // Act + Assert: andra gången ska databasen neka (felkod 1062 = dubblett)
+            var exception = await Assert.ThrowsAsync<MySqlException>(
+                () => repository.Create(email, "hash2"));
+            Assert.Equal(1062, exception.Number);
+        }
+        finally
+        {
+            await DeleteTestUser(user.Id);
+        }
+    }
+
 }
