@@ -78,4 +78,18 @@ public class UserRepositoryTest
         }
     }
 
+    [Fact]
+    public async Task GetByEmail_UnknownEmail_ReturnsNull()
+    {
+        // Arrange
+        var repository = new UserRepository(CreateConfiguration());
+        string email = $"{Guid.NewGuid()}@testmail.se";   // unik, så den finns inte i databasen
+
+        // Act
+        var user = await repository.GetByEmail(email);
+
+        // Assert
+        Assert.Null(user);
+    }
+
 }
