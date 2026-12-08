@@ -92,4 +92,17 @@ public class UserRepositoryTest
         Assert.Null(user);
     }
 
+    [Fact]
+    public async Task GetById_UnknownId_ReturnsNull()
+    {
+        // Arrange
+        var repository = new UserRepository(CreateConfiguration());
+
+        // Act
+        var user = await repository.GetById(-1);   // ett negativt id kan aldrig finnas (AUTO_INCREMENT börjar på 1)
+
+        // Assert
+        Assert.Null(user);
+    }
+
 }
