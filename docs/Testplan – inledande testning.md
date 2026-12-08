@@ -17,7 +17,7 @@ Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det g�
 
 ## Inventering
 
-API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRules` (enhet), `UserRules` (enhet) och ett integrationstest för `AuctionRepository` (`GetById` med okänt id). Kolumnen *Validering i koden* är vad som står i koden på `main`, inte vad som är verifierat. Fyll i *Utforskad* när ni har testat.
+API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRules` (enhet), `UserRules` (enhet) och tre integrationstester för `AuctionRepository` (`GetById` med okänt id, `Create` sparar auktionen, sluttid med tidszon läses tillbaka som samma tidpunkt i UTC). Kolumnen *Validering i koden* är vad som står i koden på `main`, inte vad som är verifierat. Fyll i *Utforskad* när ni har testat.
 
 | Metod | URL | Inloggning | Validering i koden | Automatiska tester nu | Utforskad |
 | --- | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRul
 | DELETE | /api/auth/login | Nej | Rensar session och cookie, alltid 204 | – | Bara som förberedelse (C4a) |
 | GET | /api/auctions | Nej | – (sorteras på `id`) | – | Nej, C7 ej påbörjad |
 | GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended` (`>=` sluttid), `currentPrice`, `winnerId` (bara när avslutad); buden sorteras högst först | – | Ja: C4b |
-| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden, år ≥ 1000 | – | Ja: C4a |
+| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden, år ≥ 1000 | Integration: `AuctionRepository.Create` (sparar, UTC), inte endpointen | Ja: C4a |
 | GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – | Delvis: C4b (felaktigt id), C5 |
 | POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1. Saknar: sluttid, säljare, startpris (se nedan) | `BidRulesTest` (enhet) | Delvis: C4b, C5 |
 

@@ -6,7 +6,7 @@ Tester och fynd från före de utforskande sessionerna, och sådant som gäller 
 - Alla manuella testfall för bud finns i [testmanus.md](../testmanus.md).
 - Utforskande sessioner: [C4a – skapa auktioner](C4a.md), [C4b – visa auktioner](C4b.md), [C5 – samtidiga bud](C5.md), [C7 – lista auktioner](C7.md) (ej påbörjad).
 
-Senast uppdaterad: 2026-12-03
+Senast uppdaterad: 2026-12-08
 
 ---
 
@@ -39,12 +39,15 @@ Senast uppdaterad: 2026-12-03
 |---|---|---|
 | `GetById_UnknownId_ReturnsNull` | En auktion som inte finns ger inget svar | Ja |
 | `Create_NewAuction_NewAuctionCreated` | En ny auktion sparas i databasen | Ja |
+| `Create_EndTimeWithOffset_ReturnsSameInstantInUtc` | En sluttid med tidszon (`11:00+01:00`) läses tillbaka som samma tidpunkt, i UTC | Ja |
 
 **Hur vi testade:** integrationstester i `AuctionRepositoryTest.cs` mot en testdatabas. Testet skapar en egen användare och auktion och tar bort dem efteråt, så att databasen blir som förut.
 
 ### Senaste körningen
 
-2026-12-01: alla 19 enhetstester godkända. Integrationstesterna kördes inte då, eftersom de behöver testdatabasen.
+2026-12-08: alla 22 tester godkända (19 enhetstester och 3 integrationstester mot testdatabasen).
+
+**Varför sluttiden testas med integrationstest:** databasen sparar tiden utan tidszon, så omvandlingen till och från UTC syns först när värdet skrivs och läses på riktigt. Testet går direkt mot `AuctionRepository`. Det visar därför inte hur API:et tolkar tiden i JSON, och inte heller vad som händer med en tid utan tidszon (C4a-5).
 
 ---
 

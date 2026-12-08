@@ -38,6 +38,8 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 | Sluttid före år 1000 nekas | Enhetstest | Går inte att nå via API:et |
 | Minsta och största längd på en auktion (C4a-3, C4a-4) | Enhetstest | Byggs med TDD när gruppen har beslutat gränserna |
 
+**Delvis automatiserat (2026-12-08):** att en sluttid med tidszon sparas som samma tidpunkt i UTC testas nu i `Create_EndTimeWithOffset_ReturnsSameInstantInUtc` (integrationstest, `+01:00`). API-testet i tabellen återstår, eftersom integrationstestet inte går via JSON och endpointen.
+
 Endast `sellerId` är markerat för automatisering hittills. Resten är förslag som gruppen behöver godkänna.
 
 ---
