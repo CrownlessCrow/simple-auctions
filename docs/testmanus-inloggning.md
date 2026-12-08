@@ -27,7 +27,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-L7 | Utloggning | Beh | inloggad → DELETE login → GET login | 204, sedan 401 | 204, 401 | ✅ | API |
 | TF-L8 | Nekad åtkomst utloggad | Beh | utloggad → POST /api/auctions | 401 | 401 | ✅ | API |
 | TF-L9 | Trasig JSON | Neg | POST login, `{ "email": luffy, ... }` | 400 | **500** (3/12, 7/12) | ❌ Bugg | API, rött `pm.test` (7/12) |
-| TF-L10 | Inloggningsbegränsning | Säk | 5 fel lösenord (Pre-request), sedan ett 6:e | 429 | **401** (7/12), ingen spärr | ❌ Säkerhetsrisk | API, rött `pm.test` (7/12) |
+| TF-L10 | Inloggningsbegränsning | Säk | 5 fel lösenord (Pre-request), sedan ett 6:e | 429 | 401 (7/12) → **429 efter fix** (8/12) | ✅ Fixad | Enhet (`LoginRulesTest`) + API (rött → grönt) |
 | TF-L11 | Sessionsrotation | Säk | logga in två gånger, jämför cookie-värdet | nytt värde | **samma värde** | ❌ Säkerhetsrisk | API (rött först) |
 | TF-L12 | Timeout | Beh | logga in, vänta 31 min utan aktivitet, GET login | 401 | 401 efter 38 min | ✅ | Manuellt |
 
