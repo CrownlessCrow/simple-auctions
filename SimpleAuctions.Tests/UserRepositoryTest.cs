@@ -105,4 +105,31 @@ public class UserRepositoryTest
         Assert.Null(user);
     }
 
+    [Fact]
+    public async Task Create_Email254Characters_IsSavedAndReadBackUnchanged()
+    {
+        // Arrange: exakt 254 tecken, längsta tillåtna (kolumnen är VARCHAR(254))
+        // 32 tecken unik del + 210 'a' + "@testmail.se" (12 tecken) = 254
+        var repository = new UserRepository(CreateConfiguration());
+        string email = Guid.NewGuid().ToString("N") + new string('a', 210) + "@testmail.se";
+        Assert.Equal(254, email.Length);
+
+        // Act
+        var user = await repository.Create(email, "hash-som-testvärde");
+
+        try
+        {
+            var savedUser = await repository.GetByEmail(email);
+
+            // Assert: sparad och oförkortad
+            Assert.NotNull(savedUser);
+            Assert.Equal(email, savedUser.Email);
+            Assert.Equal(254, savedUser.Email.Length);
+        }
+        finally
+        {
+            await DeleteTestUser(user.Id);
+        }
+    }
+
 }
