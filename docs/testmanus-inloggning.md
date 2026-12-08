@@ -26,7 +26,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-L6 | Vem är inloggad | Beh | inloggad → GET login | 200, `authenticated: true` | 200 | ✅ | API |
 | TF-L7 | Utloggning | Beh | inloggad → DELETE login → GET login | 204, sedan 401 | 204, 401 | ✅ | API |
 | TF-L8 | Nekad åtkomst utloggad | Beh | utloggad → POST /api/auctions | 401 | 401 | ✅ | API |
-| TF-L9 | Trasig JSON | Neg | POST login, `{ "email": luffy, ... }` | 400 | **500** (3/12, 7/12) | ❌ Bugg | API, rött `pm.test` (7/12) |
+| TF-L9 | Trasig JSON | Neg | POST login, `{ "email": luffy, ... }` | 400 | 500 (3/12, 7/12) → **400 efter fix** (8/12) | ✅ Fixad | API (rött → grönt) |
 | TF-L10 | Inloggningsbegränsning | Säk | 5 fel lösenord (Pre-request), sedan ett 6:e | 429 | 401 (7/12) → **429 efter fix** (8/12) | ✅ Fixad | Enhet (`LoginRulesTest`) + API (rött → grönt) |
 | TF-L11 | Sessionsrotation | Säk | logga in två gånger, jämför cookie-värdet | nytt värde | **samma värde** | ❌ Säkerhetsrisk | API (rött först) |
 | TF-L12 | Timeout | Beh | logga in, vänta 31 min utan aktivitet, GET login | 401 | 401 efter 38 min | ✅ | Manuellt |
@@ -42,7 +42,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | #13 stora bokstäver | TF-L5 | `pm.test` |
 | #3, #4, #5 GET före och efter utloggning | TF-L6, TF-L7 | `pm.test` |
 | #6 skapa auktion utloggad | TF-L8 | `pm.test` |
-| #8 trasig JSON → 500 | TF-L9 | `pm.test`, rött tills buggen fixas (samma bugg som TF-B12) |
+| #8 trasig JSON → 500 | TF-L9 | `pm.test`, rött → grönt efter fix (`ThrowOnBadRequest = false` i Program.cs) |
 | #10 brute force | TF-L10 | rött `pm.test` när gruppen bestämt hur spärren ska fungera |
 | #11 samma cookie | TF-L11 | rött `pm.test` som jämför cookie före och efter |
 | #9 timeout | TF-L12 | manuellt (se nedan) |
