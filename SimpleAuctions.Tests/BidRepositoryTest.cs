@@ -66,6 +66,19 @@ public class BidRepositoryTest
         }
     }
 
+    // Gör en auktion avslutad genom att flytta sluttiden bakåt (AuctionRepository.Create vill ha en framtida tid)
+    private static async Task EndAuction(int auctionId)
+    {
+        var connectionString = CreateConfiguration().GetConnectionString("AuctionDatabase");
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            "UPDATE auctions SET end_time = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 HOUR) WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("@id", auctionId);
+        await command.ExecuteNonQueryAsync();
+    }
+
     [Fact]
     public async Task GetByAuction_AuctionWithoutBids_ReturnsEmptyList()
     {
@@ -133,5 +146,33 @@ public class BidRepositoryTest
         Assert.False(result.Found);
         Assert.Null(result.Bid);
         Assert.Equal("Auction not found.", result.Error);
+    }
+
+    [Fact]
+    public async Task Create_EndedAuction_IsRejected()
+    {
+        // Arrange
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            await EndAuction(auction.Id);
+
+            // Act
+            var result = await repository.Create(auction.Id, 100m, buyer.Id);
+
+            // Assert: auktionen finns, men budet nekas
+            Assert.True(result.Found);
+            Assert.Null(result.Bid);
+            Assert.Equal("Auction has ended.", result.Error);
+
+            // Assert: inget bud sparades
+            Assert.Empty(await repository.GetByAuction(auction.Id));
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
     }
 }
