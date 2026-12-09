@@ -339,9 +339,14 @@ Kvar att besluta: fråga 14 (standardordningen), 17 (fälten i listan), detaljer
 | C7-15 Tomt värde | id-ordning (L8) | Grönt. Skyddar mot att tomt börjar ge 400 när L7 byggs |
 | C7-17 Tabellen finns kvar | Dubblett av sista testet i C7-16, kvar som spår | Grönt |
 | C7-19 `order=desc` | Aldrig fallande ordning (L9) | Rött på `main`, grönt i `feature-listning` |
-| C7-20 Skapa auktion med Å, Ä eller Ö | 201, namnet sparas exakt, och svensk ordning med `?sort=name` (L4). Pre-request loggar in och räknar fram sluttiden | **Uppmätt:** 201. Testet för ordningen saknades på grund av ett scriptfel, rättat. Förväntat rött med avsikt (C7-3) |
+| C7-20 Skapa auktion med Å, Ä eller Ö | 201, namnet sparas exakt, och svensk ordning med `?sort=name` (L4). Pre-request loggar in och räknar fram sluttiden | **Uppmätt:** grönt, alla tre testerna, efter att scriptfelet rättats. Testet för ordningen är **grönt av fel skäl**, se nedan |
 
-Den första körningen med Run folder, 9/12, gav 12 tester: 8 gröna och 4 röda. Tre av de röda var röda med avsikt (C7-02, C7-03, C7-04). Det fjärde var ett fel i testet (C7-01). Resten av resultaten är **förväntade**, inte uppmätta. Mappen ska köras om efter rättningarna.
+**Två körningar med Run folder, 9/12.** Den första visade 8 gröna och 4 röda tester. Tre av de röda var röda med avsikt (C7-02, C7-03, C7-04), och det fjärde var ett fel i testet (C7-01). Efter rättningarna av C7-01, C7-05, C7-08 och C7-20 gav den andra körningen 49 tester. Exakt **12 requester är röda, alla med avsikt**:
+- **Sortering:** C7-02, C7-09, C7-10, C7-11, C7-12 och C7-19, eftersom API:et kör koden från `main`, där `sort` ignoreras.
+- **Okända värden:** C7-13, C7-14, C7-16 och C7-18 ger 200 i stället för 400 (L7).
+- **Filter:** C7-03 (status) och C7-04 (kategori).
+
+Alla andra är gröna. Det betyder att alla röda tester nu är röda av rätt skäl, och att de beskriver kod som inte är byggd. **C7-01b saknas i Postman.** Mappen har bara C7-03 för listan med aktiva, så C7-01b behöver läggas till.
 
 ### Vad som var lärorikt
 
@@ -352,7 +357,8 @@ Den första körningen med Run folder, 9/12, gav 12 tester: 8 gröna och 4 röda
 - **Beslutat men inte byggt:** testet är **rött med avsikt**, till exempel C7-01b och C7-11. Det beskriver vad koden ska göra, och blir grönt när den byggs. Det är TDD på API-nivå.
 - **Inte beslutat:** testet godtar flera svar, eller är bortkommenterat, till exempel C7-19 för `order` och fram till beslutet C7-04 för kategori. Det skyddar bara mot krasch.
 
-**Ett test kan vara grönt av fel skäl.** Det hände tre gånger:
+**Ett test kan vara grönt av fel skäl.** Det hände fyra gånger:
+- C7-20 kontrollerar att den nya auktionen med Å, Ä eller Ö hamnar rätt med `?sort=name`. Testet är grönt på `main`, fast `sort` ignoreras. Den nya auktionen får högst id och hamnar sist, och i svensk ordning kommer Å, Ä och Ö efter Z. Testet kontrollerar bara den nya auktionens plats, inte hela listan. Det är C7-09 som visar buggen C7-3.
 - Kontrollen av samma sluttid i id-ordning är grön i dag, men bara för att databasen råkar ge id-ordning (C7-4).
 - Ett test som går igenom en tom lista med `forEach` kontrollerar ingenting. C7-04 har därför också en kontroll av att listan inte är tom.
 - C7-06 kontrollerar att användaren verkligen är utloggad. Annars kunde testet bli grönt fast det testade en inloggad användare.
