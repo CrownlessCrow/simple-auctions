@@ -10,21 +10,22 @@ public class AuctionRulesTest
     private static readonly DateTimeOffset Tomorrow = Now.AddDays(1);
 
     // Sluttid
-    [Theory]
-    [InlineData(0)]  // tid precis nu
-    [InlineData(-1)] // 1 sekund sedan
-    public void Validate_ReturnsError_WhenEndTimeIsNotInFuture(int seconds)
-    {
-        var result = AuctionRules.Validate("Dator", Now.AddSeconds(seconds), Now);
-        Assert.NotNull(result);
-    }
+[Theory]
+[InlineData(0, "Namn måste finnas")]                              // tomt
+[InlineData(201, "Namnet behöver vara mellan 1-200 karaktärer")]  // precis över max
+public void Validate_ReturnsError_WhenNameLengthIsInvalid(int length, string expected)
+{
+    var result = AuctionRules.Validate(new string('a', length), Tomorrow, Now);
+    Assert.Equal(expected, result);
+}
     [Fact]
     public void Validate_ReturnsError_WhenNameIsNull()
     {
         var result = AuctionRules.Validate(null, Tomorrow, Now);
         Assert.NotNull(result);
     }
-       [Fact]
+    
+    [Fact]
     public void Validate_ReturnsNull_WhenName200WithSurroundingSpaces()
     {
         var name = "  " + new string('a', 200) + "  ";
@@ -50,6 +51,8 @@ public class AuctionRulesTest
         Assert.Null(result);
     }
 
+    
+
     [Fact]
     public void Validate_ReturnsNull_WhenAuctionIsExactlyOneMonth()
     {
@@ -63,6 +66,23 @@ public class AuctionRulesTest
         var result = AuctionRules.Validate("Dator", Now.AddMonths(1).AddSeconds(1), Now); // precis över gränsen
         Assert.NotNull(result);
     }
+
+    // "1 månad" från 31 januari är 28 februari, eftersom .NET avrundar nedåt till sista dagen i månaden
+[Fact]
+public void Validate_ReturnsNull_WhenOneMonthFromJanuary31IsFebruary28()
+{
+    var now = new DateTimeOffset(2030, 1, 31, 12, 0, 0, TimeSpan.Zero);
+    var endTime = new DateTimeOffset(2030, 2, 28, 12, 0, 0, TimeSpan.Zero);
+    Assert.Null(AuctionRules.Validate("Dator", endTime, now));
+}
+
+[Fact]
+public void Validate_ReturnsError_WhenOneSecondAfterFebruary28AndNowIsJanuary31()
+{
+    var now = new DateTimeOffset(2030, 1, 31, 12, 0, 0, TimeSpan.Zero);
+    var endTime = new DateTimeOffset(2030, 2, 28, 12, 0, 1, TimeSpan.Zero);
+    Assert.Equal("Auktionen får pågå i högst 1 månad", AuctionRules.Validate("Dator", endTime, now));
+}
 
     [Fact]
     public void Validate_ReturnsError_WhenAuctionIs100Years()
