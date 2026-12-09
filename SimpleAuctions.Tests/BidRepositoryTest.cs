@@ -86,4 +86,37 @@ public class BidRepositoryTest
             await DeleteTestData(auction, seller, buyer);
         }
     }
+
+    [Fact]
+    public async Task Create_ValidBid_IsSavedAndCanBeListed()
+    {
+        // Arrange
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            // Act
+            var result = await repository.Create(auction.Id, 100m, buyer.Id);
+
+            // Assert: svaret från Create
+            Assert.True(result.Found);
+            Assert.Null(result.Error);
+            Assert.NotNull(result.Bid);
+            Assert.Equal(100m, result.Bid.Amount);
+            Assert.Equal(buyer.Id, result.Bid.BuyerId);
+            Assert.Equal(auction.Id, result.Bid.AuctionId);
+
+            // Assert: budet finns på riktigt i databasen
+            var bids = await repository.GetByAuction(auction.Id);
+            var saved = Assert.Single(bids);
+            Assert.Equal(result.Bid.Id, saved.Id);
+            Assert.Equal(100m, saved.Amount);
+            Assert.Equal(buyer.Id, saved.BuyerId);
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
 }
