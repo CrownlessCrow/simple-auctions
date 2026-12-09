@@ -42,4 +42,5 @@ Bud tillåts bara när auktionen är **Aktiv**.
 
 ## Behörighet
 - Man måste vara inloggad för att skapa auktioner och lägga bud (annars 401).
+- Svaret 401 ska ha ett felmeddelande, ett icke-tomt `message`-fält i JSON-svaret (gruppens beslut). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud).
 - Bara admin får avbryta en auktion (annars 403).
