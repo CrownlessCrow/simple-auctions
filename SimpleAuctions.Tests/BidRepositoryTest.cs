@@ -236,4 +236,29 @@ public class BidRepositoryTest
             await DeleteTestData(auction, seller, buyer);
         }
     }
+
+    [Fact]
+    public async Task GetByAuction_SeveralBids_ReturnsHighestFirst()
+    {
+        // Arrange: tre stigande bud (varje bud måste vara minst 1 kr högre än det förra)
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            await repository.Create(auction.Id, 100m, buyer.Id);
+            await repository.Create(auction.Id, 120m, buyer.Id);
+            await repository.Create(auction.Id, 150m, buyer.Id);
+
+            // Act
+            var bids = await repository.GetByAuction(auction.Id);
+
+            // Assert: högsta budet först
+            Assert.Equal(new[] { 150m, 120m, 100m }, bids.Select(b => b.Amount).ToArray());
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
 }
