@@ -10,21 +10,22 @@ public class AuctionRulesTest
     private static readonly DateTimeOffset Tomorrow = Now.AddDays(1);
 
     // Sluttid
-[Theory]
-[InlineData(0, "Namn måste finnas")]                              // tomt
-[InlineData(201, "Namnet behöver vara mellan 1-200 karaktärer")]  // precis över max
-public void Validate_ReturnsError_WhenNameLengthIsInvalid(int length, string expected)
-{
-    var result = AuctionRules.Validate(new string('a', length), Tomorrow, Now);
-    Assert.Equal(expected, result);
-}
+    [Theory]
+    [InlineData(0)]  // tid precis nu
+    [InlineData(-1)] // 1 sekund sedan
+    public void Validate_ReturnsError_WhenEndTimeIsNotInFuture(int seconds)
+    {
+        var result = AuctionRules.Validate("Dator", Now.AddSeconds(seconds), Now);
+        Assert.Equal("Sluttiden måste ligga i framtiden", result);
+    }
+
     [Fact]
     public void Validate_ReturnsError_WhenNameIsNull()
     {
         var result = AuctionRules.Validate(null, Tomorrow, Now);
-        Assert.NotNull(result);
+        Assert.Equal("Namn måste finnas", result);
     }
-    
+
     [Fact]
     public void Validate_ReturnsNull_WhenName200WithSurroundingSpaces()
     {
@@ -33,15 +34,15 @@ public void Validate_ReturnsError_WhenNameLengthIsInvalid(int length, string exp
         Assert.Null(result);
     }
 
-    // Längd på auktionen: minst 1 dag, högst 1 månad (fynd 10 och 11)
+    // Längd på auktionen: minst 1 dag, högst 1 månad (C4a-3 och C4a-4)
     [Theory]
-    [InlineData(1)]     // 1 sekund, fynd 10
+    [InlineData(1)]     // 1 sekund, C4a-3
     [InlineData(3600)]  // 1 timme
     [InlineData(86399)] // 1 dag minus 1 sekund, precis under gränsen
     public void Validate_ReturnsError_WhenAuctionIsShorterThanOneDay(int seconds)
     {
         var result = AuctionRules.Validate("Dator", Now.AddSeconds(seconds), Now);
-        Assert.NotNull(result);
+        Assert.Equal("Auktionen måste pågå i minst 1 dag", result);
     }
 
     [Fact]
@@ -50,8 +51,6 @@ public void Validate_ReturnsError_WhenNameLengthIsInvalid(int length, string exp
         var result = AuctionRules.Validate("Dator", Now.AddDays(1), Now); // undre gränsen
         Assert.Null(result);
     }
-
-    
 
     [Fact]
     public void Validate_ReturnsNull_WhenAuctionIsExactlyOneMonth()
@@ -64,59 +63,59 @@ public void Validate_ReturnsError_WhenNameLengthIsInvalid(int length, string exp
     public void Validate_ReturnsError_WhenAuctionIsOneMonthPlusOneSecond()
     {
         var result = AuctionRules.Validate("Dator", Now.AddMonths(1).AddSeconds(1), Now); // precis över gränsen
-        Assert.NotNull(result);
+        Assert.Equal("Auktionen får pågå i högst 1 månad", result);
     }
 
     // "1 månad" från 31 januari är 28 februari, eftersom .NET avrundar nedåt till sista dagen i månaden
-[Fact]
-public void Validate_ReturnsNull_WhenOneMonthFromJanuary31IsFebruary28()
-{
-    var now = new DateTimeOffset(2030, 1, 31, 12, 0, 0, TimeSpan.Zero);
-    var endTime = new DateTimeOffset(2030, 2, 28, 12, 0, 0, TimeSpan.Zero);
-    Assert.Null(AuctionRules.Validate("Dator", endTime, now));
-}
+    [Fact]
+    public void Validate_ReturnsNull_WhenOneMonthFromJanuary31IsFebruary28()
+    {
+        var now = new DateTimeOffset(2030, 1, 31, 12, 0, 0, TimeSpan.Zero);
+        var endTime = new DateTimeOffset(2030, 2, 28, 12, 0, 0, TimeSpan.Zero);
+        Assert.Null(AuctionRules.Validate("Dator", endTime, now));
+    }
 
-[Fact]
-public void Validate_ReturnsError_WhenOneSecondAfterFebruary28AndNowIsJanuary31()
-{
-    var now = new DateTimeOffset(2030, 1, 31, 12, 0, 0, TimeSpan.Zero);
-    var endTime = new DateTimeOffset(2030, 2, 28, 12, 0, 1, TimeSpan.Zero);
-    Assert.Equal("Auktionen får pågå i högst 1 månad", AuctionRules.Validate("Dator", endTime, now));
-}
+    [Fact]
+    public void Validate_ReturnsError_WhenOneSecondAfterFebruary28AndNowIsJanuary31()
+    {
+        var now = new DateTimeOffset(2030, 1, 31, 12, 0, 0, TimeSpan.Zero);
+        var endTime = new DateTimeOffset(2030, 2, 28, 12, 0, 1, TimeSpan.Zero);
+        Assert.Equal("Auktionen får pågå i högst 1 månad", AuctionRules.Validate("Dator", endTime, now));
+    }
 
     [Fact]
     public void Validate_ReturnsError_WhenAuctionIs100Years()
     {
-        var result = AuctionRules.Validate("Dator", Now.AddYears(100), Now); // fynd 11
-        Assert.NotNull(result);
+        var result = AuctionRules.Validate("Dator", Now.AddYears(100), Now); // C4a-4
+        Assert.Equal("Auktionen får pågå i högst 1 månad", result);
     }
 
     [Fact]
     public void Validate_ReturnsError_WhenEndTimeIsYear9999()
     {
-        var endTime = new DateTimeOffset(9999, 12, 31, 23, 59, 59, TimeSpan.Zero); // fynd 11
+        var endTime = new DateTimeOffset(9999, 12, 31, 23, 59, 59, TimeSpan.Zero); // C4a-4
         var result = AuctionRules.Validate("Dator", endTime, Now);
-        Assert.NotNull(result);
+        Assert.Equal("Auktionen får pågå i högst 1 månad", result);
     }
 
     [Fact]
     public void Validate_ReturnsError_WhenEndTimeYearIsBefore1000()
     {
-        // "nu" sätts till år 500, annars nekas år 999 redan av framtidsregeln
+        // "nu" sätts till år 500, så att sluttiden ligger i framtiden och bara årsregeln kan neka
         var now = new DateTimeOffset(500, 1, 1, 0, 0, 0, TimeSpan.Zero);
         var endTime = new DateTimeOffset(999, 1, 1, 0, 0, 0, TimeSpan.Zero);
         var result = AuctionRules.Validate("Dator", endTime, now);
-        Assert.NotNull(result);
+        Assert.Equal("Sluttiden behöver vara år 1000 eller senare.", result);
     }
 
     // Namn
     [Theory]
-    [InlineData(0)]   // tomt
-    [InlineData(201)] // precis över max
-    public void Validate_ReturnsError_WhenNameLengthIsInvalid(int length)
+    [InlineData(0, "Namn måste finnas")]                              // tomt
+    [InlineData(201, "Namnet behöver vara mellan 1-200 karaktärer")]  // precis över max
+    public void Validate_ReturnsError_WhenNameLengthIsInvalid(int length, string expected)
     {
         var result = AuctionRules.Validate(new string('a', length), Tomorrow, Now);
-        Assert.NotNull(result);
+        Assert.Equal(expected, result);
     }
 
     [Theory]
@@ -133,6 +132,6 @@ public void Validate_ReturnsError_WhenOneSecondAfterFebruary28AndNowIsJanuary31(
     public void Validate_ReturnsError_WhenNameIsOnlyWhitespace()
     {
         var result = AuctionRules.Validate("   ", Tomorrow, Now);
-        Assert.NotNull(result);
+        Assert.Equal("Namn måste finnas", result);
     }
 }
