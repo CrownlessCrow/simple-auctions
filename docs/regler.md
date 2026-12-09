@@ -32,6 +32,19 @@ Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det 
 | R5 | Säljaren får inte buda på sin egen auktion | – | ⬜ |
 | R6 | Bud nekas när sluttiden är nådd | 1 sekund före godkänns, exakt sluttid nekas | ⬜ |
 
+## Regler för att skapa en auktion
+Gäller `POST /api/auctions`. Reglerna kontrolleras i `AuctionRules` och testas i `AuctionRulesTest.cs`. Bakgrund och testresultat finns i [Testloggar/C4a.md](Testloggar/C4a.md).
+
+| Id | Regel | Gränsvärden att testa | Status |
+|---|---|---|---|
+| A1 | Namnet ska vara 1–200 tecken efter att mellanslag runt om tagits bort | tomt, bara mellanslag och 201 tecken nekas. 1 och 200 tecken godkänns | ✅ Fanns redan |
+| A2 | Sluttiden ska ligga i framtiden | precis nu nekas, 1 sekund sedan nekas | ✅ Fanns redan |
+| A3 | Auktionen ska pågå i minst 1 dag | 1 dag minus 1 sekund nekas, exakt 1 dag godkänns | 🟡 Beslutad 2026-12-08 (C4a-3). Klar i `AuctionRules`, används inte av endpointen än |
+| A4 | Auktionen får pågå i högst 1 månad (kalendermånad) | exakt 1 månad godkänns, 1 månad plus 1 sekund nekas | 🟡 Beslutad 2026-12-08 (C4a-4). Klar i `AuctionRules`, används inte av endpointen än |
+| A5 | Sluttiden får inte vara före år 1000 | år 999 nekas | ✅ Fanns redan. Överflödig med A2 och A4, se fråga 19 i C4a |
+
+Man måste vara inloggad för att skapa en auktion, se Behörighet.
+
 ## Auktionens tillstånd
 Ej påbörjad → Aktiv → Avslutad. En admin kan avbryta en aktiv auktion (→ Avbruten).
 Bud tillåts bara när auktionen är **Aktiv**.
