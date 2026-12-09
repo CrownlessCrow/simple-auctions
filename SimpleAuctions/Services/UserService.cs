@@ -18,6 +18,9 @@ public class UserService(IUserRepository repository, IPasswordHasher<User> hashe
         if (passwordError is not null)
             return new RegisterResult(null, passwordError);
 
-            throw new NotImplementedException();
+                    var user = new User(0, email, "");                       // tillfällig användare (behövs för hashern)
+        string hash = hasher.HashPassword(user, password);       // be hashern hasha lösenordet
+        var savedUser = await repository.Create(email, hash);    // spara e-post + HASHEN i databasen
+        return new RegisterResult(savedUser, null);              // kvitto: användaren + inget fel
     }   
 }
