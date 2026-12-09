@@ -27,16 +27,18 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 
 **Att automatisera:**
 
-| Test | Nivå | Varför |
-|---|---|---|
-| `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen |
-| Skapa auktion utan inloggning ger 401 | API-test | Behörighet kan bara testas genom ett riktigt anrop |
-| Ogiltigt datum ger 400 (C4a-1) | API-test | Regressionstest när buggen är rättad. Alla 6 varianterna som `[Theory]` |
-| `"name": null` ger 400 (C4a-2) | API-test | Regressionstest när buggen är rättad |
-| Tidszoner sparas som samma UTC-tid | API-test | Kontrollerar sparat värde, inte bara statuskod |
-| Gränsvärden för namn: tomt, bara mellanslag, 1, 200, 201 tecken | Enhetstest | Snabbt och isolerat. Kräver att valideringen flyttas till `AuctionRules` |
-| Sluttid före år 1000 nekas | Enhetstest | Går inte att nå via API:et |
-| Minsta och största längd på en auktion (C4a-3, C4a-4) | Enhetstest | Byggs med TDD när gruppen har beslutat gränserna |
+| Testfall-id | Test | Nivå | Varför |
+|---|---|---|---|
+| TF-C4a1 | Giltig auktion skapas (201) | API-test | Grundfallet. Kontrollerar sparade värden, inte bara statuskod |
+| TF-C4a2 | `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen |
+| TF-C4a3 | Ogiltigt datum ger 400 (C4a-1) | API-test | Regressionstest när buggen är rättad. Alla 6 varianterna som `[Theory]` |
+| TF-C4a4 | Sluttid i det förflutna ger 400 | API-test | Regeln "sluttiden måste vara i framtiden" |
+| TF-C4a5 | `"name": null` ger 400 (C4a-2) | API-test | Regressionstest när buggen är rättad |
+| TF-C4a6 | Skapa auktion utan inloggning ger 401 med felmeddelande | API-test | Behörighet kan bara testas genom ett riktigt anrop. Kravet på felmeddelande står i [regler.md](../regler.md#behörighet) |
+| – | Tidszoner sparas som samma UTC-tid | API-test | Kontrollerar sparat värde, inte bara statuskod. Inget testfall-id än |
+| – | Gränsvärden för namn: tomt, bara mellanslag, 1, 200, 201 tecken | Enhetstest | Snabbt och isolerat. Kräver att valideringen flyttas till `AuctionRules` |
+| – | Sluttid före år 1000 nekas | Enhetstest | Går inte att nå via API:et |
+| – | Minsta och största längd på en auktion (C4a-3, C4a-4) | Enhetstest | Byggs med TDD när gruppen har beslutat gränserna |
 
 Endast `sellerId` är markerat för automatisering hittills. Resten är förslag som gruppen behöver godkänna.
 

@@ -30,13 +30,16 @@ Utforskande test i Postman, 2026-12-02 och 2026-12-03, Ida + Gry. 29 tester kör
 
 **Att automatisera:**
 
-| Test | Nivå | Varför |
-|---|---|---|
-| Vinnare och pris vid noll, ett och flera bud | Integrationstest | Testet skapar egen auktion och egna bud, och kontrollerar `winnerId` och `currentPrice`. Isolerat från testdatan |
-| Pågående auktion med bud visar ingen vinnare | Integrationstest | Viktig regel som lätt kan gå sönder |
-| Felaktigt id ger 404 på alla endpoints | API-test | Regressionstest för fråga 9, oavsett vilket beslut som tas |
-| Annan användares uppgifter ger 403 | API-test | Säkerhetstest som bara kan göras med riktig inloggning |
-| Tider visas i UTC | API-test | Skickar `+01:00` och kontrollerar att svaret är samma tidpunkt i UTC |
+| Testfall-id | Test | Nivå | Varför |
+|---|---|---|---|
+| TF-C4b1 | Hämta en nyskapad auktion: rätt fält, typer, säljare och sluttid | API-test | Grundfallet för att visa en auktion |
+| TF-C4b2 | Tider visas i UTC | API-test | Skickar `+01:00` och kontrollerar att svaret är samma tidpunkt i UTC |
+| TF-C4b3a, TF-C4b3b | Felaktigt id ger 404 (visa auktion, lägga bud) | API-test | Regressionstest för fråga 9, oavsett vilket beslut som tas |
+| TF-C4b4 | Annan inloggad användare kan se auktionen (200) | API-test | Auktioner är öppna för alla inloggade |
+| TF-C4b5 | Hämta auktion utan inloggning ger 200 | API-test | Auktioner är öppna att visa för alla |
+| – | Vinnare och pris vid noll, ett och flera bud | Integrationstest | Testet skapar egen auktion och egna bud, och kontrollerar `winnerId` och `currentPrice`. Isolerat från testdatan |
+| – | Pågående auktion med bud visar ingen vinnare | Integrationstest | Viktig regel som lätt kan gå sönder |
+| – | Annan användares uppgifter ger 403 | API-test | Säkerhetstest som bara kan göras med riktig inloggning. Inget testfall-id än |
 
 Alla rader är förslag som gruppen behöver godkänna.
 
