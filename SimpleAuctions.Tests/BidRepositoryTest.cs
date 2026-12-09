@@ -175,4 +175,38 @@ public class BidRepositoryTest
             await DeleteTestData(auction, seller, buyer);
         }
     }
+
+    // R4: nästa bud måste vara minst 1 kr högre än högsta budet
+    [Theory]
+    [InlineData(100)]     // lika högt som högsta budet
+    [InlineData(99)]      // lägre än högsta budet
+    [InlineData(100.99)]  // högre, men inte 1 kr högre
+    public async Task Create_BidNotOneKrHigher_IsRejected(double amount)
+    {
+        // Arrange: ett första bud på 100 kr är högsta budet
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            var first = await repository.Create(auction.Id, 100m, buyer.Id);
+            Assert.NotNull(first.Bid);
+
+            // Act
+            var result = await repository.Create(auction.Id, (decimal)amount, buyer.Id);
+
+            // Assert: nekas med R4-felet
+            Assert.True(result.Found);
+            Assert.Null(result.Bid);
+            Assert.Equal("Amount must be at least 1 higher than the current highest bid", result.Error);
+
+            // Assert: bara det första budet finns kvar
+            var bids = await repository.GetByAuction(auction.Id);
+            Assert.Single(bids);
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
 }
