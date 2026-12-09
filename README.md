@@ -7,7 +7,7 @@ En liten startpunkt för kursprojektet i **Test, integration, leverans**. C#/.NE
 Du behöver .NET 10 SDK och MySQL 8.0.16 eller senare (exempelvis MySQL 8.4).
 
 1. Klona repositoryt och gå till projektmappen.
-2. Kör `Database/script.sql` i din SQL-klient. Skriptet skapar databas och tabeller utan att radera befintlig data.
+2. Kör `Database/init.sql` i din SQL-klient. Skriptet skapar databas och tabeller utan att radera befintlig data.
 3. Skapa ett separat databaskonto. Kör med ett administratörskonto och välj ett eget lösenord:
 
 ```sql
@@ -26,6 +26,26 @@ dotnet run
 
 API:et kör på `http://localhost:5000` med den medföljande utvecklingsprofilen. Konfiguration kan också ges med miljövariabeln `ConnectionStrings__AuctionDatabase`. Inga riktiga anslutningsuppgifter ska checkas in.
 
+## Återställa testdatabasen
+
+Kör från mappen `SimpleAuctions/Database` med ett konto som får radera och skapa databasen:
+
+```bash
+mysql --default-character-set=utf8mb4 -u root -p -e "source reset.sql"
+```
+
+Det **raderar databasen `simple_auctions`** och skapar den på nytt med testdata. Seed-användarna kan inte logga in, så registrera egna testkonton via `POST /api/users`.
+
+### I DBeaver eller en annan databasklient
+
+`reset.sql` fungerar bara i `mysql`-klienten i terminalen, eftersom `SOURCE` är ett kommando där. Kör i stället dessa steg i ordning, och kör varje gång hela skriptet (i DBeaver: **Execute SQL Script**, Alt+X. I DataGrip: högerklicka på filen, välj **Run** och sedan din MySQL-anslutning. Steg 1 körs i en query console):
+
+1. `DROP DATABASE IF EXISTS simple_auctions;`
+2. `Database/init.sql`
+3. `Database/seed_testdata_simple_auctions.sql`
+
+Uppdatera sedan anslutningen (**Refresh**). Kontrollfrågan sist i seed-skriptet ska visa 10 användare, 10 auktioner och 21 bud.
+
 ## Struktur
 
 | Del | Ansvar |
@@ -36,7 +56,7 @@ API:et kör på `http://localhost:5000` med den medföljande utvecklingsprofilen
 | `Endpoints/` | HTTP, session, grundvalidering och svar |
 | `Repositories/` | Parameteriserad SQL och mappning från MySQL |
 | `Rules/BidRules.cs` | Budregler som kan testas utan databas |
-| `Database/script.sql` | Databas och tre tabeller |
+| `Database/init.sql` | Databas och tre tabeller |
 
 En budläggning går från endpoint till BidRepository, som kontrollerar att auktionen finns, anropar `BidRules.Validate(amount)` och sparar budet. Budreglerna är avsiktligt ofullständiga: studenterna ska undersöka och vidareutveckla dem.
 

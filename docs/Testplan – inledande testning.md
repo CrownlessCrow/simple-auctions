@@ -4,7 +4,7 @@ Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`)
 
 ## Syfte och arbetsordning
 
-Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa.
+Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa. Skriver lite här.
 
 **Vilken commit gäller?** `main` är på `4cd2d41`, men sedan `2422f92` (PR #1–#3 inmergade) har bara dokument tillkommit. Koden är alltså oförändrad och inventeringen nedan gäller för båda. Grenen `feature-listning` (sortering av auktionslistan) är inte mergad, så C7 testar `main` tills den är det. Byter koden på `main` igen: uppdatera inventeringen och skriv det nya commit-id:t i loggarna.
 
@@ -21,16 +21,16 @@ API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRul
 
 | Metod | URL | Inloggning | Validering i koden | Automatiska tester nu | Utforskad |
 | --- | --- | --- | --- | --- | --- |
-| POST | /api/users | Nej | E-post trimmas och görs till gemener (giltig, max 254), lösenord via `UserRules` (8–128, inte bara blanksteg), dubblett → 409. E-post kontrolleras före lösenord | `UserRulesTest` (enhet, bara lösenordet) |  |
-| GET | /api/users/{id} | Ja | Bara egen användare, annars 403 | – |  |
-| POST | /api/auth/login | Nej | E-post (trimmas, gemener) max 254, lösenord max 128, fel uppgifter → 401. Lyckad inloggning rensar gammal session | – |  |
-| GET | /api/auth/login | Ja | Session krävs; 401 även om användaren i sessionen inte längre finns | – |  |
-| DELETE | /api/auth/login | Nej | Rensar session och cookie, alltid 204 | – |  |
-| GET | /api/auctions | Nej | – (sorteras på `id`) | – |  |
-| GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended` (`>=` sluttid), `currentPrice`, `winnerId` (bara när avslutad); buden sorteras högst först | – |  |
-| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden, år ≥ 1000 | – |  |
-| GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – |  |
-| POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1. Saknar: sluttid, säljare, startpris (se nedan) | `BidRulesTest` (enhet) |  |
+| POST | /api/users | Nej | E-post trimmas och görs till gemener (giltig, max 254), lösenord via `UserRules` (8–128, inte bara blanksteg), dubblett → 409. E-post kontrolleras före lösenord | `UserRulesTest` (enhet, bara lösenordet) | Bara som förberedelse (C4a, C5) |
+| GET | /api/users/{id} | Ja | Bara egen användare, annars 403 | – | Delvis: C4b (403 för annan användare) |
+| POST | /api/auth/login | Nej | E-post (trimmas, gemener) max 254, lösenord max 128, fel uppgifter → 401. Lyckad inloggning rensar gammal session | – | Bara som förberedelse (C4a, C5) |
+| GET | /api/auth/login | Ja | Session krävs; 401 även om användaren i sessionen inte längre finns | – | Bara som förberedelse (C5) |
+| DELETE | /api/auth/login | Nej | Rensar session och cookie, alltid 204 | – | Bara som förberedelse (C4a) |
+| GET | /api/auctions | Nej | – (sorteras på `id`) | – | Nej, C7 ej påbörjad |
+| GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended` (`>=` sluttid), `currentPrice`, `winnerId` (bara när avslutad); buden sorteras högst först | – | Ja: C4b |
+| POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden, år ≥ 1000 | – | Ja: C4a |
+| GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – | Delvis: C4b (felaktigt id), C5 |
+| POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1. Saknar: sluttid, säljare, startpris (se nedan) | `BidRulesTest` (enhet) | Delvis: C4b, C5 |
 
 Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest` (den sista har en tom klass). `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`.
 
@@ -45,7 +45,7 @@ Statusen i `regler.md` stämmer inte helt med koden. Det här är läget på `ma
 | R3 minst startpris | **Nej** | – | ⬜ | Det finns inget startpris i modellen, databasen eller API:et (README: "inga startpriser"). Regeln går inte att implementera utan ett beslut och en schemaändring |
 | R4 minst +1 kr | Ja (`BidRules`) | Ja (lika, lägre, +0,99, +1, +50) | ⬜ | Dokumentet är efter, regeln är klar |
 | R5 säljaren får inte buda | **Nej** | – | ⬜ | `BidRepository.Create` hämtar aldrig säljaren. Testmanus A7 förväntar 403 |
-| R6 inga bud efter sluttid | **Nej** | – | ⬜ | Bud på avslutade auktioner (111–115) tas emot. Testmanus A8 förväntar 400 |
+| R6 inga bud efter sluttid | **Nej** | – | ⬜ | Bud på avslutade auktioner (6–10) tas emot. Testmanus A8 förväntar 400 |
 
 Mer som syns i koden och som charters bör pröva (hypoteser, inte verifierat):
 
@@ -54,7 +54,7 @@ Mer som syns i koden och som charters bör pröva (hypoteser, inte verifierat):
 - **Tester på API-nivå:** `Program.cs` saknar `public partial class Program` och testprojektet saknar `Microsoft.AspNetCore.Mvc.Testing`. xUnit med testserver kräver därför först en liten ändring. Bara `IAuctionRepository` har ett interface, så `BidRepository` och `UserRepository` går inte att ersätta med NSubstitute i endpointtester utan ett nytt interface.
 - **Död kod:** `UserEndpoints.cs` och `BidRules.cs` innehåller bortkommenterad gammal kod. Det påverkar inte beteendet, men notera det i C6.
 
-Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 101–120, pågående auktioner 101–110 och avslutade 111–115. Seed-användarna kan inte logga in, så registrera egna testkonton via `POST /api/users`.
+Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 1–10, pågående auktioner 1–5 och avslutade 6–10. Seed-användarna kan inte logga in, så registrera egna testkonton via `POST /api/users`.
 
 ## Testcharters
 
@@ -78,7 +78,7 @@ Fördelning (förslag, 2026-12-01): Ida + Gry ca 165 min (C4a, C4b, C5, C7), Mar
 - `regler.md` markerar R4 som ⬜ men den är implementerad och enhetstestad.
 - `regler.md` och `testmanus.md` talar om startpris (R3), admin och avbruten auktion, medan README säger att startpriser och adminroller inte finns. Koden har inget av dem.
 - `regler.md` är fortfarande märkt "Väntar på gruppens godkännande".
-- `testmanus.md` TF8 använder auktion 101 som "finns inte", men den finns i seed-datan. Förutsättningen "Auktion 1 finns" gäller bara om seed inte körts. Välj ett id som aldrig finns (t.ex. 999999) eller skriv vilket läge databasen ska ha.
+- `testmanus.md` TF8 använder auktion 101 som "finns inte". Det stämmer med nuvarande seed-data (id 1–10), men inte om fler än 100 auktioner skapats. Förutsättningen "Auktion 1 finns" gäller bara om seed inte körts. Välj ett id som aldrig finns (t.ex. 999999) eller skriv vilket läge databasen ska ha.
 - `testmanus.md` förväntar 403 för R5 och 400 för R6. Det är en ny specifikation som ännu inte finns i koden.
 
 **Under varje session**, skriv en kort logg direkt (inte i efterhand):
@@ -89,6 +89,21 @@ Fördelning (förslag, 2026-12-01): Ida + Gry ca 165 min (C4a, C4b, C5, C7), Mar
 - Vad som ska bli testmanus eller automatiserat test
 
 C5 och C6 är de som oftast ger stoff till VG-resonemang i rapporten: risker som är svåra att testa och paritet mellan specifikation, kod och tester.
+
+## Status och fynd
+
+Läget 2026-12-03. Detaljer, frågor och beslut finns i loggarna.
+
+| Charter | Status | Fynd | Öppna frågor |
+| --- | --- | --- | --- |
+| C1–C3 | Ingen logg ännu | – | – |
+| [C4a](Testloggar/C4a.md) | Klar, C4a-2 ska bekräftas | **C4a-1:** ogiltigt datum ger 500. **C4a-2:** `"name": null` ger 500. **C4a-3, C4a-4:** ingen minsta eller största längd på en auktion. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid. **C4a-6:** fel i testet, löst | 1–6 |
+| [C4b](Testloggar/C4b.md) | Pågår | **C4b-1:** två lika höga bud i testdatan. **C4b-2:** bud på avslutad auktion godkänns och kan byta vinnare (hög prioritet) | 7–9 |
+| [C5](Testloggar/C5.md) | Pågår | **C5-1:** samtidiga, lika höga bud godkändes båda i 3 av 12 körningar | 10 |
+| C6 | Ingen logg ännu | – | – |
+| [C7](Testloggar/C7.md) | Ej påbörjad | – | – |
+
+Inget av fynden C4a-1 till C4a-5, C4b-1, C4b-2 och C5-1 är åtgärdat.
 
 ## Mall för testmanus
 
@@ -133,9 +148,9 @@ Allt som är gruppens gemensamma underlag ska ligga i repot, så att det granska
 | Vad | Var | Varför |
 | --- | --- | --- |
 | Regler R1–R6 | `docs/regler.md` | Specifikationen som tester och kod kontrolleras mot |
-| Testplan (denna, när den är bestämd) | `docs/testplan.md` | Går att granska och versionshantera |
-| Charter-loggar | `docs/utforskande/C1.md` osv. | Rådata som visar vad utforskningen gav |
-| Testmanus | `docs/testmanus-<område>.md` | Ett manus per område: bud, användare, auth, auktioner |
+| Testplan (denna, när den är bestämd) | `docs/Testplan – inledande testning.md` | Går att granska och versionshantera |
+| Charter-loggar | `docs/Testloggar/C1.md` osv. | Rådata som visar vad utforskningen gav |
+| Testmanus | `docs/testmanus.md` | Innehåller i dag manuset för bud |
 | Avvikelser | GitHub Issues (eller Trello), länkade från manus | Spårbart från fynd → rött test → fix |
 | Egna reflektioner | Ditt rapportunderlag | Underlag till den individuella rapporten |
 
