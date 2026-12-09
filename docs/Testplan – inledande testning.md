@@ -17,7 +17,7 @@ Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det g�
 
 ## Inventering
 
-API:et har 10 endpoints, och automatiserade tester finns i dag bara för `BidRules` (enhet), `UserRules` (enhet) och tre integrationstester för `AuctionRepository` (`GetById` med okänt id, `Create` sparar auktionen, sluttid med tidszon läses tillbaka som samma tidpunkt i UTC). Kolumnen *Validering i koden* är vad som står i koden på `main`, inte vad som är verifierat. Fyll i *Utforskad* när ni har testat.
+API:et har 10 endpoints, och automatiserade tester finns i dag för `BidRules` (enhet), `UserRules` (enhet), `AuctionRules` (enhet) och tre integrationstester för `AuctionRepository` (`GetById` med okänt id, `Create` sparar auktionen, sluttid med tidszon läses tillbaka som samma tidpunkt i UTC). Kolumnen *Validering i koden* är vad som står i koden på `main`, inte vad som är verifierat. Fyll i *Utforskad* när ni har testat.
 
 | Metod | URL | Inloggning | Validering i koden | Automatiska tester nu | Utforskad |
 | --- | --- | --- | --- | --- | --- |

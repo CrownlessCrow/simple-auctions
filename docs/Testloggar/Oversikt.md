@@ -45,7 +45,7 @@ Senast uppdaterad: 2026-12-08
 
 ### Senaste körningen
 
-2026-12-08: alla 22 tester godkända (19 enhetstester och 3 integrationstester mot testdatabasen).
+2026-12-09: alla 43 tester godkända (40 enhetstester och 3 integrationstester mot testdatabasen).
 
 **Varför sluttiden testas med integrationstest:** databasen sparar tiden utan tidszon, så omvandlingen till och från UTC syns först när värdet skrivs och läses på riktigt. Testet går direkt mot `AuctionRepository`. Det visar därför inte hur API:et tolkar tiden i JSON, och inte heller vad som händer med en tid utan tidszon (C4a-5).
 
