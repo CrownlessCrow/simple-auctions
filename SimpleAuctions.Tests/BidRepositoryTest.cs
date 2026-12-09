@@ -209,4 +209,31 @@ public class BidRepositoryTest
             await DeleteTestData(auction, seller, buyer);
         }
     }
+
+    [Fact]
+    public async Task Create_BidExactlyOneKrHigher_IsAccepted()
+    {
+        // Arrange: högsta budet är 100 kr
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            var first = await repository.Create(auction.Id, 100m, buyer.Id);
+            Assert.NotNull(first.Bid);
+
+            // Act: exakt 1 kr högre är gränsen och ska godkännas
+            var result = await repository.Create(auction.Id, 101m, buyer.Id);
+
+            // Assert
+            Assert.Null(result.Error);
+            Assert.NotNull(result.Bid);
+            Assert.Equal(101m, result.Bid.Amount);
+            Assert.Equal(2, (await repository.GetByAuction(auction.Id)).Count);
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
 }
