@@ -29,7 +29,7 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 
 | Test | Nivå | Varför | Status |
 |---|---|---|---|
-| `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen | Ej skrivet |
+| `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen | **Klart 7/12** i Postman-testfallet C4a-02 |
 | Skapa auktion utan inloggning ger 401 | API-test | Behörighet kan bara testas genom ett riktigt anrop | Ej skrivet |
 | Ogiltigt datum ger 400 (C4a-1) | API-test | Regressionstest när buggen är rättad. Alla 6 varianterna som `[Theory]`. Kan inte enhetstestas, eftersom felet uppstår när JSON:en läses in, innan någon valideringskod körs | Ej skrivet |
 | `"name": null` ger 400 (C4a-2) | API-test | Regressionstest när buggen är rättad | Ej skrivet |
@@ -41,6 +41,248 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 | Sluttid om 1 sekund och om 100 år ger 400 | API-test | Visar att endpointen faktiskt använder `AuctionRules` | Ej skrivet |
 
 Enhetstesterna är skrivna. API-testerna är förslag som gruppen behöver godkänna, utom `sellerId` som är beslutat.
+
+---
+
+## Testfall i Postman
+
+Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa auktion*. C4a-06 ligger i mappen *99 Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
+
+**Obs:** testfallen har id med två siffror (C4a-01), fynden har en siffra (C4a-1). Kolumnen *Testar* visar vilket fynd ett testfall hör till.
+
+| Testfall | Anrop | Testdata | Förväntat | Testar | Kontroll i dag | Att åtgärda | Status |
+|---|---|---|---|---|---|---|---|
+| C4a-01 Giltig auktion (TF-C4a1) | `POST /api/auctions`, inloggad | `"name": "Test"`, `endTime` om 24 timmar | 201 Created, `Location` pekar på `/api/auctions/{id}` | Grundfallet | 3 kontroller: auktionen skapas, namnet stämmer, `sellerId` är den inloggade användaren. Se *Automatisering 2026-12-07* | Kontrollera också `Location` | Grönt 7/12 (3 av 3). Rött med flit i felkontrollen |
+| C4a-02 `sellerId` i bodyn ignoreras (TF-C4a2) | `POST /api/auctions`, inloggad | Som C4a-01, plus `"sellerId": 8` (en seed-användare, inte vi) | 201 Created, `sellerId` i svaret är den inloggade användarens id, inte 8 | Observation om `sellerId`, beslutad att automatisera | 2 kontroller: auktionen skapas, `sellerId` är inte 8 och är den inloggade användaren. Se *Automatisering 2026-12-07* | – | Grönt 7/12 (2 av 2). Rött med flit i felkontrollen |
+| C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"` | 400 Bad Request med ett felmeddelande | Fynd C4a-1 | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a3* nedan | Lägg till fler ogiltiga datum, t.ex. `"2030-13-01T12:00:00Z"` | **Rött 7/12, som förväntat:** 500 i stället för 400. C4a-1 är bekräftat igen |
+| C4a-04 Sluttid i det förflutna (TF-C4a4) | `POST /api/auctions`, inloggad | `"endTime": "2026-12-02T15:45:00+01:00"` | 400 Bad Request med ett felmeddelande | Validering av sluttid, som var OK i den utforskande sessionen | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a4* nedan | – | Förväntat grönt enligt koden. Körningen är inte sparad |
+| C4a-05 `"name": null` (TF-C4a5) | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a5* nedan | – (bodyn rättad 7/12, nu värdet `null` utan citattecken) | Förväntat grönt enligt koden. Körningen är inte sparad. Blir det grönt kan C4a-2 avskrivas som ej återskapad |
+| C4a-06 Skapa auktion utloggad (TF-C4a6) | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen. Har kvar raden som läser `Location` | Ta bort `Location`-raden och kontrollera 401. Se *TF-C4a6* nedan | Saknar kontroll |
+
+Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. C4a-01 är det första som har kontroller.
+
+### Automatisering 2026-12-07
+
+Ida + Gry. Ida körde API:et och databasen på sin dator. Vi bestämde tillsammans vad som skulle kontrolleras, och jag dokumenterade.
+
+| Testfall | Skrevs av |
+|---|---|
+| TF-C4a1 (C4a-01) | Ida |
+| TF-C4a2 (C4a-02) | Ida och Gry tillsammans, i en live-session i Postman |
+
+**Nya namn i Postman:** testfallen döptes om under dagen, från `C4a-01` till `TF-C4a1` och så vidare, i samma stil som `TF-B1` för bud. Då krockar de inte med fyndens id (C4a-1). Loggen använder de gamla id:na i tabellerna, med det nya namnet inom parentes. Mellanslaget i `TF -C4a3` och `TF -C4a4` är borttaget (rättat 7/12), så nu går alla namn att söka på.
+
+#### TF-C4a1 Giltig auktion (C4a-01)
+
+**Testfall:** C4a-01 Giltig auktion, `POST /api/auctions` som inloggad användare.
+
+**Vad vi kontrollerar:** inloggning, användare och namn.
+
+| Kontroll (`pm.test`) | Vad den visar | Resultat |
+|---|---|---|
+| Auktionen skapades korrekt | En inloggad användare kan skapa en auktion | Godkänd |
+| Auktionens namn är korrekt | Namnet i svaret är samma som namnet vi skickade | Godkänd |
+| SellerId är samma som userId | Säljaren är den inloggade användaren | Godkänd |
+
+**Sparad version (Post-response i Postman):**
+
+```javascript
+pm.environment.set("auctionId", pm.response.headers.get("Location").split("/").pop());
+
+pm.test("Auktionen skapades korrekt", function () {
+    pm.response.to.have.status(201)});
+pm.test("Auktionens namn är korrekt", function () {
+    pm.expect(pm.response.json().name).to.eql("Test")});
+pm.test("SellerId är samma som userId", function() {
+    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get("userId"))});
+```
+
+**Kontroll av att testet kan bli rött:** efter den gröna körningen ändrade vi med flit namnet i bodyn till `"Test2"`, medan kontrollen fortfarande väntade sig `"Test"`. Resultatet:
+
+| Kontroll | Resultat |
+|---|---|
+| Auktionen skapades korrekt | Godkänd |
+| Auktionens namn är korrekt | **Underkänd:** `AssertionError: expected 'Test2' to deeply equal 'Test'` |
+| SellerId är samma som userId | Godkänd |
+
+Bara namnkontrollen blev röd, och felmeddelandet visar både vad som kom tillbaka (`Test2`) och vad som förväntades (`Test`). Testet upptäcker alltså ett fel namn, och de andra kontrollerna påverkas inte. Efter kontrollen ändrade vi tillbaka.
+
+**Varför vi gjorde så:** ett test som aldrig kan bli rött bevisar ingenting. Det var just problemet med testfallen före i dag: de godkändes alltid. Genom att framkalla felet med flit vet vi att kontrollen faktiskt kontrollerar något.
+
+**Begränsning:** vi ändrade testdatan, inte koden. Testet visar att det upptäcker ett namn som inte stämmer med det vi skickade. Ett test där koden ändras med flit, till exempel så att namnet inte trimmas, återstår.
+
+#### TF-C4a2 SellerId i bodyn ignoreras (C4a-02)
+
+**Testfall:** `POST /api/auctions` som inloggad användare, med ett `sellerId` i bodyn som inte är vårt eget:
+
+```json
+{ "name": "Test", "endTime": "{{futureTime}}", "sellerId": 8 }
+```
+
+Användare 8 är en seed-användare. Vi valde ett id som säkert inte är vårt, annars kan testet bli grönt av fel anledning. Vår inloggade användare hade id 15 (`userId` i Postman-miljön).
+
+**Hur testet växte fram:**
+
+| Steg | Kontroll | Resultat | Vad vi lärde oss |
+|---|---|---|---|
+| 1 | `sellerId` i svaret ska vara `null` | Fungerade inte. Svaret hade `sellerId` 15, inte `null` | Testet var fel, inte koden. Servern tar inte bort `sellerId`, den sätter det till den inloggade användaren. Det vi ville bevisa är att säljaren blir **den inloggade**, inte 8 |
+| 2 | Ett test som vi ville skulle misslyckas | Underkänt, som vi trodde. Felmeddelandet visade att det stod 8 men att testet ville ha 15 | Testet kan bli rött, och felmeddelandet visar båda värdena |
+| 3 | `sellerId` är inte 8 (`to.not.eql(8)`), och `sellerId` är samma som `userId` (`to.eql(...)`) | Godkänt | Servern ignorerar `sellerId` i bodyn och använder sessionen |
+
+**Slutlig version (Post-response i Postman):**
+
+```javascript
+pm.environment.set("auctionId", pm.response.headers.get("Location").split("/").pop());
+
+pm.test("Auktionen skapades korrekt", function () {
+    pm.response.to.have.status(201);
+});
+pm.test("SäljarId i bodyn ignoreras", function () {
+    pm.expect(pm.response.json().sellerId).to.not.eql(8);
+    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get("userId"));
+});
+```
+
+| Kontroll (`pm.test`) | Resultat |
+|---|---|
+| Auktionen skapades korrekt | Godkänd, 201 Created |
+| SäljarId i bodyn ignoreras | Godkänd |
+
+**Varför två rader i samma kontroll:** `to.not.eql(8)` visar att servern inte använde bodyns värde. `to.eql(userId)` visar att den använde sessionen. Den första raden ensam hade godkänts även om säljaren blev någon helt annan.
+
+**Kvarvarande risk:** testet förutsätter att den inloggade användaren aldrig har id 8. Mot CI:s databas och efter `reset.sql` får egna användare id över 10, så det håller där.
+
+#### TF-C4a3 Ogiltigt datum (C4a-03)
+
+**Testfall:** `POST /api/auctions` med texten `"imorgon"` som sluttid:
+
+```json
+{ "name": "Test", "endTime": "imorgon" }
+```
+
+**Resultat:** programmet kraschar och svarar **500 Internal Server Error**:
+
+```json
+{
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+    "title": "An error occurred while processing your request.",
+    "status": 500,
+    "traceId": "00-88f2445b1984124c398504c0363b8843-d525452670f07fa1-00"
+}
+```
+
+**Det här är fyndet C4a-1, bekräftat igen.** Vi hittade det först i den utforskande sessionen 2/12, med sex olika ogiltiga datum. Nu har vi återskapat det med ett testfall i Postman, och testet är **rött**, som det ska vara. Koden är inte rättad. När den rättas och svarar 400 blir testet grönt och fungerar sedan som regressionstest. Det är rött test först, enligt testplanen.
+
+**Bra att se:** svaret avslöjar ingen intern information, som en stackspårning eller sökvägar i koden. Det är bara ett allmänt felmeddelande. Felet är alltså att API:et kraschar på felaktig input, inte att det läcker information.
+
+**Kontrollerna, sparad version (Post-response):**
+
+```javascript
+pm.test("Auktionen skapades inte", function () {
+    pm.expect(pm.response.code).to.eql(400)});
+pm.test("Datumet är ogiltigt", function() {
+    pm.expect(pm.response.json().message).to.be.a("string").and.not.to.be.empty;
+});
+```
+
+| Kontroll | Resultat i dag | Varför |
+|---|---|---|
+| Auktionen skapades inte | Underkänd | Svaret är 500, inte 400 |
+| Datumet är ogiltigt | Underkänd | Felsvaret har inget `message` |
+
+**Så ändrades kontrollen under dagen.** Den första versionen, som syns på skärmbilden, såg ut så här:
+
+```javascript
+pm.test("Datumet är ogiltigt", function() {
+    pm.expect(pm.response.json().endTime).to.include("Datumet är ogiltigt");
+    pm.expect(pm.response.json().message).to.equal("Datumet måste ha formatet YYYY-MM-DDT00:00:00");
+});
+```
+
+Den hade två problem, och båda är rättade i den sparade versionen:
+
+- **Raden med `endTime` kontrollerade fel sak.** Ett felsvar innehåller ingen auktion, så `endTime` finns aldrig där. Raden hade blivit röd även när koden var rättad, och då hade vi inte vetat om ett rött test berodde på koden eller på testet. Raden är borttagen.
+- **Kontrollen krävde en exakt text som inte är bestämd.** Det finns inget sådant felmeddelande i koden, och texten är inte beslutad i `regler.md`. Formatet i texten saknade dessutom tidszon, som fråga 1 (C4a-5) handlar om. Nu kontrollerar testet bara att det finns ett felmeddelande (`message` är en text som inte är tom). Testet blir grönt oavsett hur meddelandet formuleras.
+
+Raden som sparade `auctionId` från `Location` är också borttagen. Den hade kraschat, eftersom ett felsvar inte har någon `Location`-header.
+
+**Varför det blir 500 (hypotes, inte testad):** `endTime` är en `DateTimeOffset` i `CreateAuctionDto`. Texten `"imorgon"` går inte att läsa in som ett datum, så felet uppstår redan när bodyn läses, innan koden i endpointen körs. Valideringen som ger 400 nås aldrig. API:et körs i Development-läge, både lokalt och i CI. Där kastas sådana fel vidare och fångas av `UseExceptionHandler()` i `Program.cs`, som svarar 500.
+
+Så prövar vi hypotesen: kör API:et med `ASPNETCORE_ENVIRONMENT=Production` och skicka samma anrop. Blir svaret 400 stämmer den.
+
+**Två sätt att rätta koden:**
+| Alternativ | Hur | Fördel | Nackdel |
+|---|---|---|---|
+| A | Låt felhanteraren i `Program.cs` svara 400 när bodyn inte går att läsa | En liten ändring som rättar alla sådana fel på en gång | Felsvaret får standardformatet med `title` och `detail`, inget `message`. Kontrollen "Datumet är ogiltigt" förblir då röd |
+| B | Ta emot `endTime` som text och tolka den själva med `DateTimeOffset.TryParse`. Svara 400 med `message` om det misslyckas | Svaret får samma form som övriga valideringsfel i endpointen, med `message`. Tolkningen kan flyttas till `AuctionRules` och enhetstestas | Mer kod |
+
+Förslag: alternativ B, eftersom testet och övriga felsvar använder `message`. Beslutet tas av gruppen.
+
+**Ordning:** 1) ~~ta bort raden med `endTime` i testet~~ klart 7/12, 2) ~~kontrollera bara att ett meddelande finns~~ klart 7/12, 3) rätta koden, 4) kör testet och se det bli grönt.
+
+#### TF-C4a4 Sluttid i det förflutna (C4a-04)
+
+**Testfall:** `POST /api/auctions` med en sluttid som redan har passerat:
+
+```json
+{ "name": "Test", "endTime": "2026-12-02T15:45:00+01:00" }
+```
+
+**Kontroller:** samma två som TF-C4a3: statuskoden är 400, och svaret har ett felmeddelande (`message`).
+
+**Förväntat resultat:** grönt. Koden nekar redan en sluttid i det förflutna med 400 och meddelandet "Name (1–200 characters) and a future endTime are required.". Det stämmer med den utforskande sessionen 2/12. Testet är alltså ett regressionstest: det ska fånga om regeln går sönder senare. Resultatet av körningen är inte sparat i Postman, så det är inte bekräftat här.
+
+**Bra val:** sluttiden är ett fast datum som redan har passerat. Det kommer alltid att ligga i det förflutna, så testet ger samma resultat varje gång. Ett datum som ligger nära i tiden hade kunnat ge olika resultat beroende på när testet körs.
+
+#### TF-C4a5 `"name": null` (C4a-05)
+
+**Testfall enligt planen:** `POST /api/auctions` med `"name": null`, för att återskapa fyndet C4a-2 (500 i stället för 400).
+
+**Läget i den sparade samlingen 7/12:**
+
+```json
+{ "name": "null", "endTime": "{{futureTime}}" }
+```
+
+**Fel i testet:** `"null"` med citattecken är **texten** null, fyra bokstäver, inte värdet `null`. Det är ett giltigt namn, så API:et skapar en auktion som heter "null" och svarar 201. Testet testar alltså inte C4a-2. Det är samma slags fel i testet som C4a-6, där enkla citattecken gjorde JSON:en ogiltig.
+
+Rätt body, utan citattecken runt `null`:
+
+```json
+{ "name": null, "endTime": "{{futureTime}}" }
+```
+
+**Övrigt:** testfallet saknar kontroller och har kvar raden som sparar `auctionId` från `Location`. Den raden kraschar när auktionen inte skapas. Ta bort den och lägg till samma två kontroller som i TF-C4a3: statuskod 400 och ett felmeddelande. Testet blir då rött tills C4a-2 är rättat, eller tills vi har bekräftat att `null` redan ger 400.
+
+**Rättat 7/12.** Den sparade samlingen har nu rätt body och två kontroller, samma som TF-C4a3. `Location`-raden är borttagen.
+
+```json
+{ "name": null, "endTime": "{{futureTime}}" }
+```
+
+```javascript
+pm.test("Auktionen skapades inte", function () {
+    pm.expect(pm.response.code).to.eql(400)});
+pm.test("Saknar namn", function() {
+    pm.expect(pm.response.json().message).to.be.a("string").and.not.to.be.empty;
+});
+```
+
+**Förväntat resultat:** grönt, enligt koden. Endpointen kontrollerar `string.IsNullOrWhiteSpace(data.Name)` och svarar 400 med meddelandet "Name (1–200 characters) and a future endTime are required." när namnet är `null`. Ett `null` i bodyn borde alltså inte krascha. Det stämmer med att 500-felet i den utforskande sessionen inte gick att återskapa. Om testet blir grönt kan C4a-2 avskrivas som ej återskapad, och testet blir kvar som regressionstest. Om det blir rött med 500 är C4a-2 bekräftad. Resultatet av körningen är inte sparat i Postman.
+
+#### TF-C4a6 Skapa auktion utloggad (C4a-06)
+
+**Testfall:** mappen *99 Utloggad*. Först körs *Logga ut* (`DELETE /api/auth/login`), sedan `POST /api/auctions` med en giltig body.
+
+**Läget i den sparade samlingen 7/12:** testfallet har bytt namn från C4a-06 till TF-C4a6 men har inga kontroller. Det har kvar raden `pm.environment.set("auctionId", pm.response.headers.get("Location")...)`. Som utloggad får man 401 utan `Location`, så raden kraschar med ett skriptfel i stället för att testa något.
+
+**Förslag:** ta bort `Location`-raden och lägg till:
+
+```javascript
+pm.test("Utloggad får inte skapa auktion", function () {
+    pm.response.to.have.status(401);
+});
+```
 
 ---
 

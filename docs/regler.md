@@ -45,6 +45,23 @@ Gäller `POST /api/auctions`. Reglerna kontrolleras i `AuctionRules` och testas 
 
 Man måste vara inloggad för att skapa en auktion, se Behörighet.
 
+## Lista auktioner
+Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md](Testloggar/C7.md).
+
+| Id | Regel | Att testa | Status |
+|---|---|---|---|
+| L1 | Listan utan parameter visar alla auktioner, även avslutade | Både pågående och avslutade finns med | ✅ Fanns redan |
+| L2 | Det finns en lista med bara aktiva auktioner, `?status=active`. Aktiv betyder att sluttiden ligger efter nu | En auktion som slutade för 1 sekund sedan, eller slutar exakt nu, är inte med. En som slutar om 1 sekund är med | ⬜ Beslutad 2026-12-09 (fråga 11, fynd C7-1). Rött test i Postman, C7-01b |
+| L3 | Auktioner har en kategori, och listan kan filtreras på kategori, `?category=` | Bara auktioner i den valda kategorin visas | ⬜ Delvis beslutad 2026-12-09 (fråga 16, C7-5). Fast lista eller fri text, fältnamn, om kategori är obligatorisk och hur stora och små bokstäver hanteras är inte beslutat. Rött test i Postman, C7-04 |
+| L4 | Sortering på namn, `?sort=name`, följer svenskt alfabet: Å, Ä och Ö kommer efter Z, i den ordningen | Namn som börjar på Å, Ä och Ö kommer sist | ⬜ Beslutad 2026-12-09 (bugg C7-3). Rött test i Postman, C7-09 |
+| L5 | Auktioner med samma sluttid sorteras på id, lägst först, när listan sorteras på sluttid | Auktion 6, 7 och 9 i seed-datan har samma sluttid och ska komma i ordningen 6, 7, 9 | ⬜ Beslutad 2026-12-09 (C7-4). Test i Postman, C7-10 |
+| L6 | Stora och små bokstäver spelar ingen roll i `sort`: `Name` och `NAME` sorterar som `name`, och `endtime` som `endTime` | `?sort=Name` ger samma ordning som `?sort=name` | ⬜ Beslutad 2026-12-09 (fråga 15, C7-2). Rött test i Postman, C7-11 |
+| L7 | Ett okänt värde i `sort` ger 400 Bad Request med ett meddelande om vilka värden som är tillåtna. Gäller till exempel `hack`, `end_time` och två `sort`-värden | `?sort=hack` ger 400 och ett `message`, aldrig 500 | ⬜ Beslutad 2026-12-09 (fråga 15, C7-2). Röda tester i Postman, C7-13 och C7-14 |
+| L8 | Ett tomt eller saknat `sort` betyder ingen sortering, och listan kommer i id-ordning | `?sort=` ger 200 och samma ordning som utan `sort` | ✅ Fungerar redan. Beslutad 2026-12-09 (fråga 15). Test i Postman, C7-15 |
+| L9 | Sortering på sluttid är bara stigande: den auktion som går ut först kommer överst. Det finns ingen fallande ordning | `?sort=endTime` ger tidigaste sluttid först | ✅ Fungerar i `feature-listning`. Beslutad 2026-12-09 (fråga 18). Test i Postman, C7-10 och C7-19 |
+
+Listan är öppen för alla, även utan inloggning.
+
 ## Auktionens tillstånd
 Ej påbörjad → Aktiv → Avslutad. En admin kan avbryta en aktiv auktion (→ Avbruten).
 Bud tillåts bara när auktionen är **Aktiv**.
