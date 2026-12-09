@@ -119,4 +119,19 @@ public class BidRepositoryTest
             await DeleteTestData(auction, seller, buyer);
         }
     }
+
+    [Fact]
+    public async Task Create_AuctionDoesNotExist_ReturnsNotFound()
+    {
+        // Arrange: ett negativt id kan aldrig finnas (AUTO_INCREMENT börjar på 1)
+        var repository = new BidRepository(CreateConfiguration());
+
+        // Act
+        var result = await repository.Create(-1, 100m, 1);
+
+        // Assert
+        Assert.False(result.Found);
+        Assert.Null(result.Bid);
+        Assert.Equal("Auction not found.", result.Error);
+    }
 }
