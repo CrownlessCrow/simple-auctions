@@ -47,7 +47,7 @@ Alla rader är förslag som gruppen behöver godkänna.
 
 ## Testfall i Postman
 
-Testfallen ligger i mappen *Testfall Visa auktion*. *TF-C4b4 Hämta auktion utloggad* ligger i mappen *99 Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
+Testfallen ligger i mappen *Testfall Visa auktion*. *TF-C4b4 Hämta auktion utloggad* ligger i mappen *Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
 
 **Obs:** testfallen har id med två siffror (C4b-01), fynden har en siffra (C4b-1). Kolumnen *Testar* visar vad ett testfall hör till.
 

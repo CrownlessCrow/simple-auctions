@@ -50,7 +50,7 @@ API-testerna TF-C4a1–TF-C4a6 och enhetstesterna är skrivna. Övriga API-teste
 
 ## Testfall i Postman
 
-Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa auktion*. C4a-06 ligger i mappen *99 Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller efter Postman-städningen 2026-12-09 (PR #23).
+Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa auktion*. C4a-06 ligger i mappen *Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller efter Postman-städningen 2026-12-09 (PR #23).
 
 **Obs:** testfallen har id med två siffror (C4a-01), fynden har en siffra (C4a-1). Kolumnen *Testar* visar vilket fynd ett testfall hör till.
 
@@ -276,7 +276,7 @@ pm.test("Saknar namn", function() {
 
 #### TF-C4a6 Skapa auktion utloggad (C4a-06)
 
-**Testfall:** mappen *99 Utloggad*. Först körs *Logga ut* (`DELETE /api/auth/login`), sedan `POST /api/auctions` med en giltig body.
+**Testfall:** mappen *Utloggad*. Först körs *Logga ut* (`DELETE /api/auth/login`), sedan `POST /api/auctions` med en giltig body.
 
 **Kontroller:** två, och ingen rad som läser `Location`.
 
