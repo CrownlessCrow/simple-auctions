@@ -41,7 +41,7 @@ Gäller `POST /api/auctions`. Reglerna kontrolleras i `AuctionRules` och testas 
 | A2 | Sluttiden ska ligga i framtiden | precis nu nekas, 1 sekund sedan nekas | ✅ Fanns redan |
 | A3 | Auktionen ska pågå i minst 1 dag | 1 dag minus 1 sekund nekas, exakt 1 dag godkänns | 🟡 Beslutad 2026-12-08 (C4a-3). Klar i `AuctionRules`, används inte av endpointen än |
 | A4 | Auktionen får pågå i högst 1 månad (kalendermånad) | exakt 1 månad godkänns, 1 månad plus 1 sekund nekas | 🟡 Beslutad 2026-12-08 (C4a-4). Klar i `AuctionRules`, används inte av endpointen än |
-| A5 | Sluttiden får inte vara före år 1000 | år 999 nekas | ✅ Fanns redan. Överflödig med A2 och A4, se fråga 19 i C4a |
+| A5 | Sluttiden får inte vara före år 1000 | år 999 nekas | ✅ Fanns redan. Kontrolleras före A2. Om regeln behövs är en öppen fråga, se fråga 19 i C4a |
 
 Man måste vara inloggad för att skapa en auktion, se Behörighet.
 
