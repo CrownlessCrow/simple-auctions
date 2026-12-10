@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "d9096d29-0bfe-40f0-a254-75d18e12654f",
+    "_postman_id": "155da8a0-f858-4295-a06a-300c551cba74",
     "name": "Testfall Auction API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60688781",
-    "_collection_link": "https://go.postman.co/collection/60688781-d9096d29-0bfe-40f0-a254-75d18e12654f?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60688781-155da8a0-f858-4295-a06a-300c551cba74?source=collection_link"
   },
   "item": [
     {
@@ -679,47 +679,6 @@
             "body": {
               "mode": "raw",
               "raw": "{\r\n  \"email\": \"c2e04.test.se\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "users"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "C2-E05 Saknar domän",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"C2-E05 Saknar domän: svarar 400\", () => {",
-                  "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"email\": \"c2e05@\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3610,6 +3569,243 @@
           "response": []
         },
         {
+          "name": "TF-C4b5 Hämta auktion utloggad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();\r",
+                  "pm.test(\"TF-C4b5: Auktionen hämtades med 200\", () => pm.response.to.have.status(200));\r",
+                  "\r",
+                  "pm.test(\"TF-C4b5: Auction Id stämmer med variabeln auctionId\", () => pm.expect(String(json.id)).to.eql(String(pm.environment.get(\"auctionId\"))));\r",
+                  "\r",
+                  "pm.test(\"TF-C4b5: Har förväntade fält\", () => pm.expect(json).to.include.all.keys(\"id\",\"name\",\"endTime\",\"sellerId\",\"ended\",\"currentPrice\",\"winnerId\",\"bids\"));\r",
+                  "\r",
+                  "pm.test(\"TF-C4b5: Fälttyperna är korrekta\", () => { pm.expect(json.id).to.be.a(\"number\"); pm.expect(json.name).to.be.a(\"string\"); pm.expect(json.sellerId).to.be.a(\"number\"); pm.expect(json.ended).to.be.a(\"boolean\"); pm.expect(json.bids).to.be.an(\"array\"); });\r",
+                  "\r",
+                  "pm.test(\"TF-C4b5: Sluttiden har ett giltigt framtida datum\", () => { const t = new Date(json.endTime); pm.expect(t.toString()).to.not.eql(\"Invalid Date\"); pm.expect(t.getTime()).to.be.above(Date.now()); });\r",
+                  "\r",
+                  "pm.test(\"TF-C4b5: Ny auktion har inte slutat och har inga bud\", () => { pm.expect(json.ended).to.be.false; pm.expect(json.bids).to.have.lengthOf(0); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{auctionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{auctionId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Viktigt att den här mappen ligger sist. TF-L7 loggar ut och resten av mappen testar vad som händer utan inloggning.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kända fel",
+      "item": [
+        {
+          "name": "TF-L10 Spärr efter 5 fel i lössenord",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "for (let i = 0; i < 5; i++) {\r",
+                  "    pm.sendRequest({\r",
+                  "        url: pm.variables.replaceIn(\"{{baseUrl}}/api/auth/login\"),\r",
+                  "        method: \"POST\",\r",
+                  "        header: { \"Content-Type\": \"application/json\" },\r",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ email: \"tf-l10@test.se\", password: \"fel-losenord\" }) }\r",
+                  "    });\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L10: Efter 5 fel lösenord spärras inloggningen (429)\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(429);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"email\": \"tf-l10@test.se\", \"password\": \"fel-losenord\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L9 Trasig JSON ger 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L9: Trasig JSON vid login ger 400, inte 500\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n     \"email\": luffy, \"password\": \"MonkeyD123\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C2-E05 Saknar domän",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C2-E05 Saknar domän: svarar 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"c2e05@\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "TF-B8 Lägga bud ej inloggad",
           "event": [
             {
@@ -3726,93 +3922,6 @@
             "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
           },
           "response": []
-        },
-        {
-          "name": "TF-C4b5 Hämta auktion utloggad",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const json = pm.response.json();\r",
-                  "pm.test(\"TF-C4b5: Auktionen hämtades med 200\", () => pm.response.to.have.status(200));\r",
-                  "\r",
-                  "pm.test(\"TF-C4b5: Auction Id stämmer med variabeln auctionId\", () => pm.expect(String(json.id)).to.eql(String(pm.environment.get(\"auctionId\"))));\r",
-                  "\r",
-                  "pm.test(\"TF-C4b5: Har förväntade fält\", () => pm.expect(json).to.include.all.keys(\"id\",\"name\",\"endTime\",\"sellerId\",\"ended\",\"currentPrice\",\"winnerId\",\"bids\"));\r",
-                  "\r",
-                  "pm.test(\"TF-C4b5: Fälttyperna är korrekta\", () => { pm.expect(json.id).to.be.a(\"number\"); pm.expect(json.name).to.be.a(\"string\"); pm.expect(json.sellerId).to.be.a(\"number\"); pm.expect(json.ended).to.be.a(\"boolean\"); pm.expect(json.bids).to.be.an(\"array\"); });\r",
-                  "\r",
-                  "pm.test(\"TF-C4b5: Sluttiden har ett giltigt framtida datum\", () => { const t = new Date(json.endTime); pm.expect(t.toString()).to.not.eql(\"Invalid Date\"); pm.expect(t.getTime()).to.be.above(Date.now()); });\r",
-                  "\r",
-                  "pm.test(\"TF-C4b5: Ny auktion har inte slutat och har inga bud\", () => { pm.expect(json.ended).to.be.false; pm.expect(json.bids).to.have.lengthOf(0); });"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
-            "method": "GET",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions/{{auctionId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions",
-                "{{auctionId}}"
-              ]
-            }
-          },
-          "response": []
-        }
-      ],
-      "description": "Viktigt att den här mappen ligger sist. TF-L7 loggar ut och resten av mappen testar vad som händer utan inloggning.",
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {},
-            "exec": [
-              ""
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {},
-            "exec": [
-              ""
-            ]
-          }
         }
       ]
     }
@@ -3844,7 +3953,7 @@
   "variable": [
     {
       "key": "userPassword",
-      "value": "MonkeyD123"
+      "value": ""
     },
     {
       "key": "c2DupTs",
