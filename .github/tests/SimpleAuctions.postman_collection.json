@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "f29617d5-bb73-468d-9aaf-d2138be2e792",
-    "name": "Testfall Auction API Copy",
+    "_postman_id": "155da8a0-f858-4295-a06a-300c551cba74",
+    "name": "Testfall Auction API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60358923",
-    "_collection_link": "https://go.postman.co/collection/60358923-f29617d5-bb73-468d-9aaf-d2138be2e792?source=collection_link"
+    "_exporter_id": "60688781",
+    "_collection_link": "https://go.postman.co/collection/60688781-155da8a0-f858-4295-a06a-300c551cba74?source=collection_link"
   },
   "item": [
     {
@@ -1573,7 +1573,12 @@
                 "exec": [
                   "pm.test(\"TF-L10: Efter 5 fel lösenord spärras inloggningen (429)\", () => {\r",
                   "    pm.expect(pm.response.code).to.equal(429);\r",
-                  "});"
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TF-L10: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
+                  "    });"
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -1608,7 +1613,7 @@
           "response": []
         },
         {
-          "name": "TF-L11 Räknaren nollställs vid rätt lösenord Copy",
+          "name": "TF-L11 Räknaren nollställs vid rätt lösenord",
           "event": [
             {
               "listen": "prerequest",
@@ -1694,7 +1699,7 @@
           "response": []
         },
         {
-          "name": "Förberedelse: Setup-användaren inloggad igen Copy",
+          "name": "Förberedelse: Setup-användaren inloggad igen",
           "event": [
             {
               "listen": "test",
@@ -4014,6 +4019,73 @@
           "response": []
         },
         {
+          "name": "Förberedelse: skapa auktion",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Auktionen skapades korrekt (201)\", function () {\r",
+                  "    pm.response.to.have.status(201)});\r",
+                  "pm.test(\"SellerId är samma som userId\", function() {\r",
+                  "    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get(\"userId\"))});\r",
+                  "\r",
+                  "if(pm.response.code === 201)\r",
+                  "{\r",
+                  "    pm.environment.set(\"bidAuctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());\r",
+                  "}\r",
+                  "else\r",
+                  "{\r",
+                  "    pm.environment.unset(\"bidAuctionId\")\r",
+                  "}\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"BidTest\", \"endTime\": \"{{futureTime}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                ""
+              ]
+            },
+            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+          },
+          "response": []
+        },
+        {
           "name": "Förberedelse: Logga ut användare",
           "event": [
             {
@@ -4055,7 +4127,7 @@
           "response": []
         },
         {
-          "name": "TF-B8 Lägga bud ej inloggad",
+          "name": "Fixad i koden: TF-B8 Lägga bud ej inloggad",
           "event": [
             {
               "listen": "test",
@@ -4100,14 +4172,14 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auctions/{{auctionId}}/bids",
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "auctions",
-                "{{auctionId}}",
+                "{{bidAuctionId}}",
                 "bids"
               ]
             }
@@ -4115,7 +4187,7 @@
           "response": []
         },
         {
-          "name": "TF-C4a6 Skapa auktion utloggad",
+          "name": "Fixad i koden: TF-C4a6 Skapa auktion utloggad",
           "event": [
             {
               "listen": "prerequest",
