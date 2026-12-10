@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "155da8a0-f858-4295-a06a-300c551cba74",
-    "name": "Testfall Auction API",
+    "_postman_id": "f29617d5-bb73-468d-9aaf-d2138be2e792",
+    "name": "Testfall Auction API Copy",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60688781",
-    "_collection_link": "https://go.postman.co/collection/60688781-155da8a0-f858-4295-a06a-300c551cba74?source=collection_link"
+    "_exporter_id": "60358923",
+    "_collection_link": "https://go.postman.co/collection/60358923-f29617d5-bb73-468d-9aaf-d2138be2e792?source=collection_link"
   },
   "item": [
     {
@@ -1526,6 +1526,215 @@
             "body": {
               "mode": "raw",
               "raw": "{ \r\n    \"email\": \"\", \"password\": \"MonkeyD123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L10 Spärr efter 5 fel i lössenord",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "for (let i = 0; i < 5; i++) {\r",
+                  "    pm.sendRequest({\r",
+                  "        url: pm.variables.replaceIn(\"{{baseUrl}}/api/auth/login\"),\r",
+                  "        method: \"POST\",\r",
+                  "        header: { \"Content-Type\": \"application/json\" },\r",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ email: \"tf-l10@test.se\", password: \"fel-losenord\" }) }\r",
+                  "    });\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L10: Efter 5 fel lösenord spärras inloggningen (429)\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(429);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"email\": \"tf-l10@test.se\", \"password\": \"fel-losenord\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L11 Räknaren nollställs vid rätt lösenord Copy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// TF-L11: räknaren ska nollställas vid rätt lösenord\r",
+                  "// Egen användare (unik e-post varje körning) så att andra tester inte påverkas\r",
+                  "const base = pm.variables.replaceIn(\"{{baseUrl}}\");\r",
+                  "const email = `tf-l11-${Date.now()}@test.se`;\r",
+                  "const rattLosenord = pm.variables.get(\"userPassword\");\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"tfL11Email\", email);\r",
+                  "\r",
+                  "const steg = [\r",
+                  "    [\"/api/users\",      { email, password: rattLosenord }],   // skapa egen användare\r",
+                  "    [\"/api/auth/login\", { email, password: \"fel-losenord\" }], // fel 1\r",
+                  "    [\"/api/auth/login\", { email, password: \"fel-losenord\" }], // fel 2\r",
+                  "    [\"/api/auth/login\", { email, password: \"fel-losenord\" }], // fel 3\r",
+                  "    [\"/api/auth/login\", { email, password: \"fel-losenord\" }], // fel 4\r",
+                  "    [\"/api/auth/login\", { email, password: rattLosenord }],   // rätt → räknaren ska bli 0\r",
+                  "    [\"/api/auth/login\", { email, password: \"fel-losenord\" }]  // fel 1 efter nollställning\r",
+                  "];\r",
+                  "\r",
+                  "// Kör stegen ETT I TAGET, i ordning\r",
+                  "function kor(i) {\r",
+                  "    if (i >= steg.length) return;\r",
+                  "    const [url, body] = steg[i];\r",
+                  "    pm.sendRequest({\r",
+                  "        url: base + url,\r",
+                  "        method: \"POST\",\r",
+                  "        header: { \"Content-Type\": \"application/json\" },\r",
+                  "        body: { mode: \"raw\", raw: JSON.stringify(body) }\r",
+                  "    }, (err, res) => {\r",
+                  "        console.log(`TF-L11 steg ${i}: ${url} → ${err ? err : res.code}`);\r",
+                  "        kor(i + 1);\r",
+                  "    });\r",
+                  "}\r",
+                  "kor(0);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L11: Rätt lösenord efter 4 fel + rätt + 1 fel ger 200 (räknaren nollställdes)\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{tfL11Email}}\", \"password\": \"{{userPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Förberedelse: Setup-användaren inloggad igen Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Vakt: Setup-användare inloggad (200)\", () => {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.environment.set(\"currentUserId\", pm.response.json().user.id);\r",
+                  "}\r",
+                  "\r",
+                  "console.log(pm.info.requestName, \"currentUserId =\", pm.environment.get(\"currentUserId\"));\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"{{userPassword}}\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3706,67 +3915,6 @@
           "response": []
         },
         {
-          "name": "TF-L10 Spärr efter 5 fel i lössenord",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  "for (let i = 0; i < 5; i++) {\r",
-                  "    pm.sendRequest({\r",
-                  "        url: pm.variables.replaceIn(\"{{baseUrl}}/api/auth/login\"),\r",
-                  "        method: \"POST\",\r",
-                  "        header: { \"Content-Type\": \"application/json\" },\r",
-                  "        body: { mode: \"raw\", raw: JSON.stringify({ email: \"tf-l10@test.se\", password: \"fel-losenord\" }) }\r",
-                  "    });\r",
-                  "}"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"TF-L10: Efter 5 fel lösenord spärras inloggningen (429)\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(429);\r",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"email\": \"tf-l10@test.se\", \"password\": \"fel-losenord\" \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "TF-L9 Trasig JSON ger 400",
           "event": [
             {
@@ -4062,6 +4210,10 @@
     },
     {
       "key": "bidAmount",
+      "value": ""
+    },
+    {
+      "key": "tfL11Email",
       "value": ""
     }
   ]
