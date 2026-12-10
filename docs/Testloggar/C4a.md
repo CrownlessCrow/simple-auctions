@@ -26,6 +26,7 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 3. Det saknades regler för hur kort och hur lång en auktion får vara (C4a-3 och C4a-4). Beslutat 2026-12-08: minst 1 dag och högst 1 månad, regel A3 och A4 i [regler.md](../regler.md).
 
 **Att automatisera:**
+
 | Testfall-id | Test | Nivå | Varför | Status |
 |---|---|---|---|---|
 | TF-C4a1 | Giltig auktion skapas (201) | API-test | Grundfallet. Kontrollerar sparade värden, inte bara statuskod | Klart 7/12 |
@@ -34,12 +35,14 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 | TF-C4a4 | Sluttid i det förflutna ger 400 | API-test | Regeln "sluttiden måste vara i framtiden" | Skrivet 7/12 |
 | TF-C4a5 | `"name": null` ger 400 (C4a-2) | API-test | Regressionstest när buggen är rättad | Skrivet 7/12 |
 | TF-C4a6 | Skapa auktion utan inloggning ger 401 med felmeddelande | API-test | Behörighet kan bara testas genom ett riktigt anrop. Kravet på felmeddelande står i [regler.md](../regler.md#behörighet) | Skrivet 9/12, rött 9/12 tills 401 har felmeddelande |
-| – | Tidszoner sparas som samma UTC-tid | API-test | Kontrollerar sparat värde, inte bara statuskod. Inget testfall-id än | Ej skrivet |
+| – | Tidszoner sparas som samma UTC-tid | API-test | Kontrollerar sparat värde, inte bara statuskod. Inget testfall-id än | Delvis: integrationstest 8/12 |
 | – | Gränsvärden för namn: tomt, bara mellanslag, `null`, 1, 199, 200, 201 tecken, 200 tecken med mellanslag runt om | Enhetstest | Snabbt och isolerat | Skrivet 2026-12-08 i `AuctionRulesTest` |
 | – | Sluttid i framtiden: precis nu och 1 sekund sedan nekas | Enhetstest | Testet bestämmer själv vad "nu" är, så resultatet blir samma varje gång | Skrivet 2026-12-08 i `AuctionRulesTest` |
 | – | Sluttid före år 1000 nekas | Enhetstest | Går inte att nå via API:et. Regeln är numera överflödig, se fråga 19 | Skrivet 2026-12-08 i `AuctionRulesTest` |
 | – | Minsta och största längd på en auktion (C4a-3, C4a-4) | Enhetstest | Byggs med TDD nu när gruppen har beslutat gränserna | Skrivet 2026-12-08 i `AuctionRulesTest` |
 | – | Sluttid om 1 sekund och om 100 år ger 400 | API-test | Visar att endpointen faktiskt använder `AuctionRules` | Ej skrivet |
+
+**Delvis automatiserat (2026-12-08):** att en sluttid med tidszon sparas som samma tidpunkt i UTC testas nu i `Create_EndTimeWithOffset_ReturnsSameInstantInUtc` (integrationstest, `+01:00`). API-testet i tabellen återstår, eftersom integrationstestet inte går via JSON och endpointen.
 
 API-testerna TF-C4a1–TF-C4a6 och enhetstesterna är skrivna. Övriga API-tester är förslag som gruppen behöver godkänna.
 
