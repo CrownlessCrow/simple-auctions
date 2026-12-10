@@ -24,20 +24,19 @@ public static class AuthEndpoints
 
             // Spärrad? Kolla innan lösenordet ens testas
             if (LoginRules.IsBlocked(FailedAttempts.GetValueOrDefault(email)))
-                return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+                return Results.Json(
+                    new { message = "Too many failed login attempts." },
+                    statusCode: StatusCodes.Status429TooManyRequests);
 
-
-          var user = await repository.GetByEmail(email);
+            var user = await repository.GetByEmail(email);
             if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, data.Password)
                 == PasswordVerificationResult.Failed)
-
             {
-                FailedAttempts.AddOrUpdate(email, 1, (_, antal) => antal + 1); // NYTT: +1 fel försök
+                FailedAttempts.AddOrUpdate(email, 1, (_, antal) => antal + 1); // räkna ett fel försök till för e-posten
                 return Results.Unauthorized();
             }
 
-            FailedAttempts.TryRemove(email, out _); 
-
+            FailedAttempts.TryRemove(email, out _);// rätt lösenord: nollställ räknaren
 
             context.Session.Clear();
             context.Session.SetInt32("UserId", user.Id);
