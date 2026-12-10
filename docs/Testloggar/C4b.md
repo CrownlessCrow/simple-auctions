@@ -47,7 +47,7 @@ Alla rader är förslag som gruppen behöver godkänna.
 
 ## Testfall i Postman
 
-Testfallen ligger i mappen *Testfall Visa auktion*. *TF-C4b4 Hämta auktion utloggad* ligger i mappen *Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
+Testfallen ligger i mappen *Testfall Visa auktion*. *TF-C4b5 Hämta auktion utloggad* ligger i mappen *Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
 
 **Obs:** testfallen har id med två siffror (C4b-01), fynden har en siffra (C4b-1). Kolumnen *Testar* visar vad ett testfall hör till.
 
@@ -59,11 +59,11 @@ Testfallen ligger i mappen *Testfall Visa auktion*. *TF-C4b4 Hämta auktion utlo
 | C4b-03b Lista bud, auktions-id som inte finns (TF-C4b03b) | `GET /api/auctions/100/bids` | Id 100 | 404 Not Found | Felaktigt id, fråga 9 | Ingen | Kontrollera 404. Använd 9999 som i TF-C4b3a. Namnet bör vara TF-C4b3b, utan nolla, som de andra | Saknar kontroll |
 | C4b-03c Lägga bud, auktions-id som inte finns | – | – | – | – | – | **Borttaget ur samlingen 7/12.** Att lägga bud på en auktion som inte finns testas av TF-B9 | – |
 | C4b-04 Annan användare kan se auktionen (TF-C4b04) | `GET /api/users/1` | Användare 1 | Se *Att åtgärda* | Personuppgifter skyddas | Ingen | Det nya namnet säger att en annan användare ska kunna se en **auktion**, men anropet hämtar en **användare**. Bestäm vad testfallet ska testa och ändra namnet eller anropet. Om det ska vara användare: förvänta 403, och logga in som någon annan än användare 1 (`luffy` i CI) | Saknar kontroll |
-| C4b-05 Hämta auktion utloggad (TF-C4b4) | `GET /api/auctions/{auctionId}`, efter utloggning | Senast skapade auktion (ändrat från auktion 1 den 7/12) | 200 OK, alla kan visa en auktion | Behörighet | 6 kontroller, samma som TF-C4b1 | Döp om till TF-C4b5, eftersom TF-C4b04 redan finns. Se kommentar nedan | Kontroller tillagda 7/12. Förväntat grönt, körningen är inte sparad |
+| C4b-05 Hämta auktion utloggad (TF-C4b5) | `GET /api/auctions/{auctionId}`, efter utloggning | Senast skapade auktion (ändrat från auktion 1 den 7/12) | 200 OK, alla kan visa en auktion | Behörighet | 6 kontroller, samma som TF-C4b1 | Se kommentar nedan | Kontroller tillagda 7/12. Förväntat grönt, körningen är inte sparad |
 
-Fram till 7/12 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. Under dagen fick TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b4 kontroller, och testfallen bytte namn till TF-C4b-stilen, som för C4a.
+Fram till 7/12 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. Under dagen fick TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b5 kontroller, och testfallen bytte namn till TF-C4b-stilen, som för C4a.
 
-**TF-C4b4 beror på ordningen i samlingen.** Testfallet läser `auctionId`, som sätts av den senaste förfrågan som skapat en auktion. Körs hela samlingen i CI är det inte en C4-auktion utan *Skapa auktion* i C5-mappen, eftersom den kommer senare. Kontrollen "har inga bud" håller bara så länge ingen lägger bud på just den auktionen. Säkrare är att testfallet skapar sin egen auktion, eller sparar id:t i en egen variabel, till exempel `c4AuctionId`.
+**TF-C4b5 beror på ordningen i samlingen.** Testfallet läser `auctionId`, som sätts av den senaste förfrågan som skapat en auktion. Körs hela samlingen i CI är det inte en C4-auktion utan *Skapa auktion* i C5-mappen, eftersom den kommer senare. Kontrollen "har inga bud" håller bara så länge ingen lägger bud på just den auktionen. Säkrare är att testfallet skapar sin egen auktion, eller sparar id:t i en egen variabel, till exempel `c4AuctionId`.
 
 ---
 
