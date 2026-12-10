@@ -4,7 +4,7 @@
 - Nästa session: [C4b – visa auktioner](C4b.md).
 - Tester och fynd från före sessionerna: [Översikt](Oversikt.md).
 
-Senast uppdaterad: 2026-12-09
+Senast uppdaterad: 2026-12-10
 
 ---
 
@@ -18,7 +18,7 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 | Buggar | 2 | **C4a-1:** ogiltigt datum kraschar med 500 (6 tester). **C4a-2:** `"name": null` kraschar med 500 (ska bekräftas) |
 | Saknade regler | 3 | **C4a-3** och **C4a-4:** ingen minsta eller största längd på en auktion. Beslutat 2026-12-08: minst 1 dag och högst 1 månad. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid |
 | Fel i testet | 3 | Fel metod (405), ogiltig JSON med enkla citattecken (C4a-6), ett 500-fel som inte gick att återskapa |
-| Frågor till gruppen | 7 | Fråga 1–6 och 19. Fråga 2 och 3 beslutades 2026-12-08 |
+| Frågor till gruppen | 8 | Fråga 1–6, 19 och 20. Fråga 2 och 3 beslutades 2026-12-08 |
 
 **Viktigaste fynden:**
 1. Ogiltig input kraschar programmet (500) i stället för att ge ett tydligt fel (400). Troligen en och samma fix för C4a-1 och C4a-2.
@@ -27,28 +27,30 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 
 **Att automatisera:**
 
-| Test | Nivå | Varför | Status |
-|---|---|---|---|
-| `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen | **Klart 7/12** i Postman-testfallet C4a-02 |
-| Skapa auktion utan inloggning ger 401 | API-test | Behörighet kan bara testas genom ett riktigt anrop | Ej skrivet |
-| Ogiltigt datum ger 400 (C4a-1) | API-test | Regressionstest när buggen är rättad. Alla 6 varianterna som `[Theory]`. Kan inte enhetstestas, eftersom felet uppstår när JSON:en läses in, innan någon valideringskod körs | Ej skrivet |
-| `"name": null` ger 400 (C4a-2) | API-test | Regressionstest när buggen är rättad | Ej skrivet |
-| Tidszoner sparas som samma UTC-tid | API-test | Kontrollerar sparat värde, inte bara statuskod | Delvis: integrationstest 8/12 |
-| Gränsvärden för namn: tomt, bara mellanslag, `null`, 1, 199, 200, 201 tecken, 200 tecken med mellanslag runt om | Enhetstest | Snabbt och isolerat | Skrivet 2026-12-08 i `AuctionRulesTest` |
-| Sluttid i framtiden: precis nu och 1 sekund sedan nekas | Enhetstest | Testet bestämmer själv vad "nu" är, så resultatet blir samma varje gång | Skrivet 2026-12-08 i `AuctionRulesTest` |
-| Sluttid före år 1000 nekas | Enhetstest | Går inte att nå via API:et. Regeln är numera överflödig, se fråga 19 | Skrivet 2026-12-08 i `AuctionRulesTest` |
-| Minsta och största längd på en auktion (C4a-3, C4a-4) | Enhetstest | Byggs med TDD nu när gruppen har beslutat gränserna | Skrivet 2026-12-08 i `AuctionRulesTest` |
-| Sluttid om 1 sekund och om 100 år ger 400 | API-test | Visar att endpointen faktiskt använder `AuctionRules` | Ej skrivet |
+| Testfall-id | Test | Nivå | Varför | Status |
+|---|---|---|---|---|
+| TF-C4a1 | Giltig auktion skapas (201) | API-test | Grundfallet. Kontrollerar sparade värden, inte bara statuskod | Klart 7/12 |
+| TF-C4a2 | `sellerId` i bodyn ignoreras, säljaren tas från sessionen | API-test | Beslutat. Kräver inloggning och sessionen | Klart 7/12 |
+| TF-C4a3 | Ogiltigt datum ger 400 (C4a-1) | API-test | Regressionstest när buggen är rättad. Kan inte enhetstestas, eftersom felet uppstår när JSON:en läses in, innan någon valideringskod körs | Skrivet 7/12, rött tills C4a-1 är rättad |
+| TF-C4a4 | Sluttid i det förflutna ger 400 | API-test | Regeln "sluttiden måste vara i framtiden" | Skrivet 7/12 |
+| TF-C4a5 | `"name": null` ger 400 (C4a-2) | API-test | Regressionstest när buggen är rättad | Skrivet 7/12 |
+| TF-C4a6 | Skapa auktion utan inloggning ger 401 med felmeddelande | API-test | Behörighet kan bara testas genom ett riktigt anrop. Kravet på felmeddelande står i [regler.md](../regler.md#behörighet) | Skrivet 9/12, rött 9/12 tills 401 har felmeddelande |
+| – | Tidszoner sparas som samma UTC-tid | API-test | Kontrollerar sparat värde, inte bara statuskod. Inget testfall-id än | Delvis: integrationstest 8/12 |
+| – | Gränsvärden för namn: tomt, bara mellanslag, `null`, 1, 199, 200, 201 tecken, 200 tecken med mellanslag runt om | Enhetstest | Snabbt och isolerat | Skrivet 2026-12-08 i `AuctionRulesTest` |
+| – | Sluttid i framtiden: precis nu och 1 sekund sedan nekas | Enhetstest | Testet bestämmer själv vad "nu" är, så resultatet blir samma varje gång | Skrivet 2026-12-08 i `AuctionRulesTest` |
+| – | Sluttid före år 1000 nekas | Enhetstest | Kan bara nås i ett enhetstest där "nu" sätts långt bak i tiden. Se fråga 19 | Skrivet 2026-12-08 i `AuctionRulesTest` |
+| – | Minsta och största längd på en auktion (C4a-3, C4a-4) | Enhetstest | Byggs med TDD nu när gruppen har beslutat gränserna | Skrivet 2026-12-08 i `AuctionRulesTest` |
+| – | Sluttid om 1 sekund och om 100 år ger 400 | API-test | Visar att endpointen faktiskt använder `AuctionRules` | Ej skrivet |
 
 **Delvis automatiserat (2026-12-08):** att en sluttid med tidszon sparas som samma tidpunkt i UTC testas nu i `Create_EndTimeWithOffset_ReturnsSameInstantInUtc` (integrationstest, `+01:00`). API-testet i tabellen återstår, eftersom integrationstestet inte går via JSON och endpointen.
 
-Enhetstesterna är skrivna. API-testerna är förslag som gruppen behöver godkänna, utom `sellerId` som är beslutat.
+API-testerna TF-C4a1–TF-C4a6 och enhetstesterna är skrivna. Övriga API-tester är förslag som gruppen behöver godkänna.
 
 ---
 
 ## Testfall i Postman
 
-Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa auktion*. C4a-06 ligger i mappen *99 Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
+Testfallen ligger i mappen *Testfall Skapa auktion*. C4a-03 (TF-C4a3) och C4a-06 (TF-C4a6) är röda med flit och ligger i mappen *Kända fel*, som körs i ett eget steg i CI som får misslyckas. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller efter Postman-städningen 2026-12-10 (PR #23).
 
 **Obs:** testfallen har id med två siffror (C4a-01), fynden har en siffra (C4a-1). Kolumnen *Testar* visar vilket fynd ett testfall hör till.
 
@@ -59,7 +61,7 @@ Testfallen ligger i mappen *Auctions → C4a_Create auctions → Testfall Skapa 
 | C4a-03 Ogiltigt datum (TF-C4a3) | `POST /api/auctions`, inloggad | `"endTime": "imorgon"` | 400 Bad Request med ett felmeddelande | Fynd C4a-1 | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a3* nedan | Lägg till fler ogiltiga datum, t.ex. `"2030-13-01T12:00:00Z"` | **Rött 7/12, som förväntat:** 500 i stället för 400. C4a-1 är bekräftat igen |
 | C4a-04 Sluttid i det förflutna (TF-C4a4) | `POST /api/auctions`, inloggad | `"endTime": "2026-12-02T15:45:00+01:00"` | 400 Bad Request med ett felmeddelande | Validering av sluttid, som var OK i den utforskande sessionen | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a4* nedan | – | Förväntat grönt enligt koden. Körningen är inte sparad |
 | C4a-05 `"name": null` (TF-C4a5) | `POST /api/auctions`, inloggad | `"name": null`, giltig `endTime` | 400 Bad Request med meddelande om att namn måste anges | Fynd C4a-2 | 2 kontroller: statuskod 400, och att `message` finns. Se *TF-C4a5* nedan | – (bodyn rättad 7/12, nu värdet `null` utan citattecken) | Förväntat grönt enligt koden. Körningen är inte sparad. Blir det grönt kan C4a-2 avskrivas som ej återskapad |
-| C4a-06 Skapa auktion utloggad (TF-C4a6) | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | Ingen. Har kvar raden som läser `Location` | Ta bort `Location`-raden och kontrollera 401. Se *TF-C4a6* nedan | Saknar kontroll |
+| C4a-06 Skapa auktion utloggad (TF-C4a6) | `POST /api/auctions`, efter utloggning | Som C4a-01 | 401 Unauthorized, ingen auktion skapas | Behörighet | 2 kontroller: statuskod 401, och att `message` finns och inte är tom. Se *TF-C4a6* nedan | Koden: 401 ska ge ett felmeddelande (gruppens beslut 9/12) | Rött 9/12, som förväntat: 401 utan felmeddelande. Grönt när koden ändras (TDD) |
 
 Fram till 2026-12-07 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. C4a-01 är det första som har kontroller.
 
@@ -274,17 +276,30 @@ pm.test("Saknar namn", function() {
 
 #### TF-C4a6 Skapa auktion utloggad (C4a-06)
 
-**Testfall:** mappen *99 Utloggad*. Först körs *Logga ut* (`DELETE /api/auth/login`), sedan `POST /api/auctions` med en giltig body.
+**Testfall:** mappen *Kända fel*. `POST /api/auctions` med en giltig body, utloggad (efter `DELETE /api/auth/login`).
 
-**Läget i den sparade samlingen 7/12:** testfallet har bytt namn från C4a-06 till TF-C4a6 men har inga kontroller. Det har kvar raden `pm.environment.set("auctionId", pm.response.headers.get("Location")...)`. Som utloggad får man 401 utan `Location`, så raden kraschar med ett skriptfel i stället för att testa något.
+**Kontroller:** två, och ingen rad som läser `Location`.
 
-**Förslag:** ta bort `Location`-raden och lägg till:
+| Kontroll (`pm.test`) | Vad den visar |
+|---|---|
+| Auktionen skapas inte ger 401 | Utloggad får inte skapa en auktion |
+| Felmeddelande | Svaret har ett `message` som är en text som inte är tom. Kravet står i [regler.md](../regler.md#behörighet) |
+
+**Sparad version (Post-response i Postman):**
 
 ```javascript
-pm.test("Utloggad får inte skapa auktion", function () {
-    pm.response.to.have.status(401);
-});
+pm.test("TF-C4a6: Auktionen skapas inte ger 401", () =>
+    {pm.response.to.have.status(401)});
+
+pm.test("TF-C4a6: Felmeddelande", () => {
+    const json = pm.response.json();
+    pm.expect(json.message).to.be.a("string").and.not.to.be.empty
+    });
 ```
+
+**Resultat 9/12, som förväntat:** kontroll 1 grön, kontroll 2 röd. API:et svarar i dag 401 utan body. Då kan `pm.response.json()` inte läsa något, och kontrollen faller med ett fel om JSON i stället för ett vanligt assert-fel. Det är ändå rött av rätt anledning: felmeddelandet saknas.
+
+**Avsiktligt rött test enligt TDD:** testet skrevs före koden, efter gruppens beslut 9/12 att ett 401-svar ska ha ett felmeddelande. Det blir grönt när koden ändras, och är sedan ett regressionstest.
 
 ---
 
@@ -334,9 +349,14 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 
 ### Fråga 19: Ska årsregeln tas bort?
 
-- **Bakgrund:** koden nekar sluttider före år 1000 (regel A5). Med regel A2 (sluttiden ska ligga i framtiden) och A4 (högst 1 månad) kan en sluttid aldrig hamna före år 1000, så årsregeln kan aldrig vara den som nekar. Enhetstestet för år 999 blir grönt ändå, eftersom någon av de andra reglerna slår till.
-- **Alternativ A:** ta bort årsregeln och dess test. Mindre kod och inga tester som ser ut att testa något de inte testar.
+- **Bakgrund:** i PR #24 flyttades årsregeln (A5) före framtidsregeln (A2) i `AuctionRules`, så den nås nu och enhetstestet för år 999 kontrollerar rätt felmeddelande. I API:et är "nu" alltid i dag, så en sluttid före år 1000 skulle ändå nekas av A2. Regeln påverkar alltså bara vilket felmeddelande som visas.
+- **Alternativ A:** ta bort årsregeln och dess test. Mindre kod.
 - **Alternativ B:** behåll den som ett extra skydd.
+- **Beslut:** *Ej beslutat*
+
+### Fråga 20: Vilket språk ska felmeddelandena ha?
+
+- **Bakgrund:** `AuctionRules` har felmeddelanden på svenska, medan resten av API:et svarar på engelska. Det märks när endpointen börjar använda `AuctionRules`.
 - **Beslut:** *Ej beslutat*
 
 ### Beslut som är tagna
@@ -502,13 +522,14 @@ Skrivna med TDD, som uppföljning av sessionen. Valideringen låg tidigare direk
 | A1: Namn 1–200 tecken efter trimning | tomt, bara mellanslag, `null`, 201 tecken | 1, 199, 200 tecken, 200 tecken med mellanslag runt om | `[Theory]` + `[Fact]` |
 | A2: Sluttiden ska ligga i framtiden | precis nu, 1 sekund sedan | – | `[Theory]` |
 | A3: Minst 1 dag (C4a-3) | 1 sekund, 1 timme, 1 dag minus 1 sekund | exakt 1 dag | `[Theory]` + `[Fact]` |
-| A4: Högst 1 månad (C4a-4) | 1 månad plus 1 sekund, om 100 år, år 9999 | exakt 1 månad | `[Fact]` |
+| A4: Högst 1 månad (C4a-4) | 1 månad plus 1 sekund, om 100 år, år 9999, 31 januari till 28 februari plus 1 sekund | exakt 1 månad, 31 januari till 28 februari | `[Fact]` |
 | A5: Inte före år 1000 | år 999 | – | `[Fact]`, se fråga 19 |
 
 **Hur vi testade:**
 - **Fast "nu":** `Validate` får tiden "nu" som parameter i stället för att läsa datorns klocka. Testerna använder en fast tidpunkt (2030-01-01 12:00 UTC), så att de ger samma resultat varje gång, på varje dator och i pipelinen.
 - **Rött (2026-12-08):** testerna skrevs först. Bygget misslyckades med *"The name 'AuctionRules' does not exist in the current context"*.
 - **Grönt (2026-12-08):** `AuctionRules.Validate` skrevs med reglerna A1, A2 och A5 från endpointen, och A3 och A4 lades till efter beslutet. Alla 19 testfall i `AuctionRulesTest` godkända.
+- **Efter granskning (2026-12-09, PR #24):** alla feltester kontrollerar nu exakt felmeddelande med `Assert.Equal` i stället för `Assert.NotNull`, och två gränsfallstester för 31 januari lades till för regel A4. Nu 21 testfall.
 - **Ändrat test:** testet som godkände en sluttid om 1 sekund togs bort när regel A3 beslutades. Ett test som stämde med den gamla regeln blir fel när regeln ändras, så testet ändras först.
 
 ---
@@ -534,7 +555,7 @@ C4a-3, C4a-4 och C4a-5 är av en annan typ: koden gör som den är skriven, men 
 
 - **Rätt test på rätt ställe:** kontrollen av namn och sluttid sker i endpointen, inte i databasdelen. Den ska därför testas med API-tester.
 - **Varje test hör hemma på en viss nivå:** en regel som inte går att nå via API:et kan bara testas med ett enhetstest, direkt på valideringen. Exempel: koden nekar sluttider före år 1000. När vi testade år 0999 via API:et nekades det redan av regeln "sluttiden måste vara i framtiden". API-testet visar därför inte att årsregeln fungerar. För att kunna enhetstesta den flyttade vi valideringen från endpointen till en egen klass, `AuctionRules`, på samma sätt som `BidRules` och `UserRules`.
-- **Ett test kan se ut att testa något det inte testar:** när regel A4 (högst 1 månad) kom till kan en sluttid före år 1000 aldrig nå årsregeln. Testet för år 999 blir ändå grönt, men det är framtidsregeln eller maxregeln som nekar, inte årsregeln. Ett grönt test bevisar alltså bara att *något* nekade, inte *vilken* regel. Se fråga 19.
+- **Ett test kan se ut att testa något det inte testar:** årsregeln låg tidigare sist i `AuctionRules`, så en sluttid före år 1000 nådde den aldrig. Testet för år 999 satte "nu" till år 500 och blev grönt, men det var regeln om högst 1 månad som nekade, inte årsregeln. Ett grönt test bevisade alltså bara att *något* nekade, inte *vilken* regel. Det upptäcktes vid granskning och rättades i PR #24: årsregeln flyttades före framtidsregeln, och testet kontrollerar nu med `Assert.Equal` exakt vilket felmeddelande som kommer tillbaka. Se fråga 19.
 - **Tid i tester:** en regel som jämför med "nu" blir svår att testa om den läser datorns klocka, eftersom "nu" ändras mellan två anrop. Därför skickas "nu" in som parameter, och testerna använder en fast tidpunkt.
 - **Regler först, sedan test, sedan kod:** C4a-3 och C4a-4 gick inte att bygga med TDD förrän gruppen hade bestämt gränserna, eftersom ett test behöver ett exakt förväntat värde. När beslutet kom (1 dag och 1 månad) blev ett gammalt test fel: det godkände en sluttid om 1 sekund. Det testet ändrades först, innan koden.
 - **Fel i testet, inte i koden:** när vi skulle hämta en auktion fick vi 405 Method Not Allowed. Vi hade glömt att byta metod från POST till GET i Postman. API:et har bara GET på `/api/auctions/{id}`, så POST nekas med 405. Ett misslyckat test betyder alltså inte alltid att API:et är fel. Det kan lika gärna vara testet, testdatan eller miljön.
@@ -570,7 +591,7 @@ Fixas med TDD: skriv först ett test som visar felet (rött), rätta koden (grö
 ### Tester att skriva
 
 - [x] Enhetstester för reglerna A1–A5 i `AuctionRulesTest.cs`. Valideringen flyttad till klassen `AuctionRules` (2026-12-08)
-- [x] `AuctionRules`: A3 och A4 tillagda, alla 19 testfall gröna (2026-12-08)
+- [x] `AuctionRules`: A3 och A4 tillagda, alla 19 testfall gröna (2026-12-08), 21 efter PR #24 (2026-12-09)
 - [ ] Endpointen `POST /api/auctions` ska anropa `AuctionRules.Validate` i stället för sin egen kontroll (refaktorering). Kör C4a i Postman igen efteråt
 - [ ] Uppdatera Postman-testerna med sluttider mellan 1 dag och 1 månad fram (se ovan)
 - [ ] Automatiserade API-tester enligt tabellen **Att automatisera** i sammanfattningen

@@ -107,7 +107,7 @@ C4b-2 (bud efter sluttid, R6) och C5-1 (samtidiga bud, R4) är åtgärdade i kod
 
 ### Automatisering av C4a (7/12)
 
-Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. Detaljer och kod finns i [C4a](Testloggar/C4a.md).
+Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. TF-C4a3 och TF-C4a6 ligger i mappen *Kända fel*. Detaljer och kod finns i [C4a](Testloggar/C4a.md).
 
 | Testfall | Testar | Kontroller | Status |
 | --- | --- | --- | --- |
