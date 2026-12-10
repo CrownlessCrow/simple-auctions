@@ -4,7 +4,7 @@
 - Föregående session: [C4a – skapa auktioner](C4a.md).
 - Tester och fynd från före sessionerna: [Översikt](Oversikt.md).
 
-Senast uppdaterad: 2026-12-03
+Senast uppdaterad: 2026-12-07
 
 ---
 
@@ -30,15 +30,40 @@ Utforskande test i Postman, 2026-12-02 och 2026-12-03, Ida + Gry. 29 tester kör
 
 **Att automatisera:**
 
-| Test | Nivå | Varför |
-|---|---|---|
-| Vinnare och pris vid noll, ett och flera bud | Integrationstest | Testet skapar egen auktion och egna bud, och kontrollerar `winnerId` och `currentPrice`. Isolerat från testdatan |
-| Pågående auktion med bud visar ingen vinnare | Integrationstest | Viktig regel som lätt kan gå sönder |
-| Felaktigt id ger 404 på alla endpoints | API-test | Regressionstest för fråga 9, oavsett vilket beslut som tas |
-| Annan användares uppgifter ger 403 | API-test | Säkerhetstest som bara kan göras med riktig inloggning |
-| Tider visas i UTC | API-test | Skickar `+01:00` och kontrollerar att svaret är samma tidpunkt i UTC |
+| Testfall-id | Test | Nivå | Varför |
+|---|---|---|---|
+| TF-C4b1 | Hämta en nyskapad auktion: rätt fält, typer, säljare och sluttid | API-test | Grundfallet för att visa en auktion |
+| TF-C4b2 | Tider visas i UTC | API-test | Skickar `+01:00` och kontrollerar att svaret är samma tidpunkt i UTC |
+| TF-C4b3a, TF-C4b3b | Felaktigt id ger 404 (visa auktion, lägga bud) | API-test | Regressionstest för fråga 9, oavsett vilket beslut som tas |
+| TF-C4b4 | Annan inloggad användare kan se auktionen (200) | API-test | Auktioner är öppna för alla inloggade |
+| TF-C4b5 | Hämta auktion utan inloggning ger 200 | API-test | Auktioner är öppna att visa för alla |
+| – | Vinnare och pris vid noll, ett och flera bud | Integrationstest | Testet skapar egen auktion och egna bud, och kontrollerar `winnerId` och `currentPrice`. Isolerat från testdatan |
+| – | Pågående auktion med bud visar ingen vinnare | Integrationstest | Viktig regel som lätt kan gå sönder |
+| – | Annan användares uppgifter ger 403 | API-test | Säkerhetstest som bara kan göras med riktig inloggning. Inget testfall-id än |
 
 Alla rader är förslag som gruppen behöver godkänna.
+
+---
+
+## Testfall i Postman
+
+Testfallen ligger i mappen *Testfall Visa auktion*. *TF-C4b5 Hämta auktion utloggad* ligger i mappen *Utloggad*. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller `main` på `2ee49da`.
+
+**Obs:** testfallen har id med två siffror (C4b-01), fynden har en siffra (C4b-1). Kolumnen *Testar* visar vad ett testfall hör till.
+
+| Testfall | Anrop | Testdata | Förväntat | Testar | Kontroll i dag | Att åtgärda | Status |
+|---|---|---|---|---|---|---|---|
+| C4b-01 Hämta auktionen från C4a-01 (TF-C4b1) | `GET /api/auctions/{auctionId}` | Auktionen som skapades i C4a-01 | 200 OK. `name` är `"Test"`, `sellerId` är den inloggade, `ended: false`, `currentPrice: null`, `winnerId: null` | Visa auktion utan bud | 6 kontroller: statuskod 200, id stämmer med `auctionId`, alla fält finns, fälttyperna, sluttiden är ett giltigt datum i framtiden, auktionen har inte slutat och har inga bud | Kontrollera också `name` och `sellerId` | Kontroller tillagda 7/12. Förväntat grönt, körningen är inte sparad |
+| C4b-02 Tider i UTC (TF-C4b2) | `GET /api/auctions/{auctionId}` | Samma auktion som C4b-01 | `endTime` visas i UTC (`+00:00`) och är samma ögonblick som skickades | Beslutet att tider visas i UTC | 2 kontroller: statuskod 200, `endTime` innehåller `+00:00` | Testet visar formatet men inte omräkningen, eftersom C4a-01 redan skickar tiden i UTC (`Z`). Skapa en egen auktion med `+01:00` och kontrollera att svaret är en timme tidigare i UTC | Kontroller tillagda 7/12. Förväntat grönt, körningen är inte sparad |
+| C4b-03a Auktions-id som inte finns (TF-C4b3a) | `GET /api/auctions/9999` | Id 9999 (ändrat från 100 den 7/12) | 404 Not Found | Felaktigt id, fråga 9 | 1 kontroll: statuskod 404 | – | Kontroll tillagd 7/12. Förväntat grönt, körningen är inte sparad |
+| C4b-03b Lista bud, auktions-id som inte finns (TF-C4b03b) | `GET /api/auctions/100/bids` | Id 100 | 404 Not Found | Felaktigt id, fråga 9 | Ingen | Kontrollera 404. Använd 9999 som i TF-C4b3a. Namnet bör vara TF-C4b3b, utan nolla, som de andra | Saknar kontroll |
+| C4b-03c Lägga bud, auktions-id som inte finns | – | – | – | – | – | **Borttaget ur samlingen 7/12.** Att lägga bud på en auktion som inte finns testas av TF-B9 | – |
+| C4b-04 Annan användare kan se auktionen (TF-C4b04) | `GET /api/users/1` | Användare 1 | Se *Att åtgärda* | Personuppgifter skyddas | Ingen | Det nya namnet säger att en annan användare ska kunna se en **auktion**, men anropet hämtar en **användare**. Bestäm vad testfallet ska testa och ändra namnet eller anropet. Om det ska vara användare: förvänta 403, och logga in som någon annan än användare 1 (`luffy` i CI) | Saknar kontroll |
+| C4b-05 Hämta auktion utloggad (TF-C4b5) | `GET /api/auctions/{auctionId}`, efter utloggning | Senast skapade auktion (ändrat från auktion 1 den 7/12) | 200 OK, alla kan visa en auktion | Behörighet | 6 kontroller, samma som TF-C4b1 | Se kommentar nedan | Kontroller tillagda 7/12. Förväntat grönt, körningen är inte sparad |
+
+Fram till 7/12 hade inget testfall en `pm.test`, så Newman räknade alla som godkända oavsett svar. Under dagen fick TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b5 kontroller, och testfallen bytte namn till TF-C4b-stilen, som för C4a.
+
+**TF-C4b5 beror på ordningen i samlingen.** Testfallet läser `auctionId`, som sätts av den senaste förfrågan som skapat en auktion. Körs hela samlingen i CI är det inte en C4-auktion utan *Skapa auktion* i C5-mappen, eftersom den kommer senare. Kontrollen "har inga bud" håller bara så länge ingen lägger bud på just den auktionen. Säkrare är att testfallet skapar sin egen auktion, eller sparar id:t i en egen variabel, till exempel `c4AuctionId`.
 
 ---
 
@@ -92,7 +117,7 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 |---|---|
 | **Datum** | 2026-12-02 och 2026-12-03 |
 | **Testat av** | Ida + Gry |
-| **Verktyg** | Postman, mappen `C4b_ShowAuctions` |
+| **Verktyg** | Postman, mappen `Testfall Visa auktion` |
 | **Status** | Pågår |
 
 ### Förväntningar
