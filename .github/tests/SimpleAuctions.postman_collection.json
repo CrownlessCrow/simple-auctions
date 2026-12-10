@@ -699,6 +699,47 @@
           "response": []
         },
         {
+          "name": "C2-E05 Saknar domän",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C2-E05 Saknar domän: svarar 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"c2e05@\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "C2-E06 Saknar lokal del",
           "event": [
             {
@@ -884,56 +925,6 @@
             "body": {
               "mode": "raw",
               "raw": "{\r\n  \"email\": \"\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "users"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "C2-E11 Domän utan punkt (a@localhost)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"C2-E11 Domän utan punkt (a@localhost): svarar 400\", () => {",
-                  "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"email\": \"c2e11-{{$timestamp}}@localhost\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1690,62 +1681,6 @@
             "body": {
               "mode": "raw",
               "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\", \"sellerId\": 8\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions"
-              ]
-            },
-            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
-          },
-          "response": []
-        },
-        {
-          "name": "TF-C4a3 Ogiltigt datum",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  ""
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"TF-C4a3: Auktionen skapades inte (400)\", function () {\r",
-                  "    pm.expect(pm.response.code).to.eql(400)});\r",
-                  "pm.test(\"TF-C4a3: Datumet är ogiltigt\", function() {\r",
-                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.to.be.empty;\r",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"imorgon\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3661,6 +3596,56 @@
       "name": "Kända fel",
       "item": [
         {
+          "name": "C2-E11 Domän utan punkt (a@localhost)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C2-E11 Domän utan punkt (a@localhost): svarar 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"c2e11-{{$timestamp}}@localhost\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "TF-L10 Spärr efter 5 fel i lössenord",
           "event": [
             {
@@ -3765,18 +3750,32 @@
           "response": []
         },
         {
-          "name": "C2-E05 Saknar domän",
+          "name": "TF-C4a3 Ogiltigt datum",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"C2-E05 Saknar domän: svarar 400\", () => {",
-                  "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "pm.test(\"TF-C4a3: Auktionen skapades inte (400)\", function () {\r",
+                  "    pm.expect(pm.response.code).to.eql(400)});\r",
+                  "pm.test(\"TF-C4a3: Datumet är ogiltigt\", function() {\r",
+                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.to.be.empty;\r",
                   "});"
                 ],
-                "type": "text/javascript"
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -3785,7 +3784,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"c2e05@\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
+              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"imorgon\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3793,15 +3792,16 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/users",
+              "raw": "{{baseUrl}}/api/auctions",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "users"
+                "auctions"
               ]
-            }
+            },
+            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
           },
           "response": []
         },
