@@ -18,8 +18,9 @@ public static class UserEndpoints
             string email = data.Email?.Trim().ToLowerInvariant() ?? "";
 
 
-            if (email.Length > 254 || !MailAddress.TryCreate(email, out var address) || address.Address != email)
-                return Results.BadRequest(new { message = "A valid email is required." });
+            string? emailError = UserRules.ValidateEmail(email);
+            if (emailError is not null)
+                return Results.BadRequest(new { message = emailError });
 
             string? passwordError = UserRules.ValidatePassword(data.Password);                 // ← lösenord kollas HÄR
             if (passwordError is not null)
