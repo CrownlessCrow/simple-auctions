@@ -134,4 +134,33 @@ public class AuctionRulesTest
         var result = AuctionRules.Validate("   ", Tomorrow, Now);
         Assert.Equal("Namn måste finnas", result);
     }
+
+    // Sortering av listan (regel L6, L7 och L8)
+    [Theory]
+    [InlineData("name", AuctionSort.Name)]
+    [InlineData("Name", AuctionSort.Name)]       // L6
+    [InlineData("NAME", AuctionSort.Name)]       // L6
+    [InlineData("endTime", AuctionSort.EndTime)]
+    [InlineData("endtime", AuctionSort.EndTime)] // L6
+    [InlineData("ENDTIME", AuctionSort.EndTime)] // L6
+    [InlineData("", AuctionSort.Id)]             // L8, ?sort=
+    [InlineData(null, AuctionSort.Id)]           // L8, ingen sort alls
+    public void TryParseSort_ReturnsTrue_WhenSortIsAllowed(string? sort, AuctionSort expected)
+    {
+        var ok = AuctionRules.TryParseSort(sort, out var result);
+        Assert.True(ok);
+        Assert.Equal(expected, result);
+    }
+
+    [Theory]
+    [InlineData("hack")]
+    [InlineData("end_time")]                     // databasens kolumnnamn, C7-13
+    [InlineData("id")]
+    [InlineData(" name")]                        // mellanslag före
+    [InlineData("name;DROP TABLE auctions")]     // SQL-injektion, C7-16
+    public void TryParseSort_ReturnsFalse_WhenSortIsUnknown(string sort)
+    {
+        var ok = AuctionRules.TryParseSort(sort, out _);
+        Assert.False(ok); // L7, endpointen svarar 400
+    }
 }

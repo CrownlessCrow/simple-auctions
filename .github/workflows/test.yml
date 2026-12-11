@@ -315,6 +315,7 @@ jobs:
             --folder "Testfall Visa auktion" \
             --folder "Testfall samtidighet" \
             --folder "Testfall bud" \
+            --folder "Testfall lista auktioner" \
             --folder "Utloggad" \
             --reporters cli
 

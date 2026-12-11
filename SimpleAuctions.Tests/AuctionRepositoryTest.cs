@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using SimpleAuctions.Repositories;
+using SimpleAuctions.Rules;
 using MySqlConnector;
 
 namespace SimpleAuctions.Tests;
@@ -117,4 +118,98 @@ public class AuctionRepositoryTest
         }
     }
 
+    // Tar bort alla auktioner för en säljare och sedan säljaren
+    private static async Task DeleteSellerAndAuctions(int userId)
+    {
+        var connectionString = CreateConfiguration().GetConnectionString("AuctionDatabase");
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+
+        await using var deleteAuctions = new MySqlCommand(
+            "DELETE FROM auctions WHERE seller_id = @userId;", connection);
+        deleteAuctions.Parameters.AddWithValue("@userId", userId);
+        await deleteAuctions.ExecuteNonQueryAsync();
+
+        await using var deleteUser = new MySqlCommand(
+            "DELETE FROM users WHERE id = @userId;", connection);
+        deleteUser.Parameters.AddWithValue("@userId", userId);
+        await deleteUser.ExecuteNonQueryAsync();
+    }
+
+    [Fact]
+    public async Task GetAll_SortByName_FollowsSwedishAlphabet()
+    {
+        // Arrange: skapas i fel ordning med flit (regel L4, bugg C7-3)
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var user = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        string tag = Guid.NewGuid().ToString("N");
+        var endTime = DateTimeOffset.UtcNow.AddDays(3);
+        string[] created = { "Örn", "Zebra", "Åsna", "Apa", "Älg" };
+
+        try
+        {
+            foreach (var name in created)
+                await repository.Create($"{name} {tag}", endTime, user.Id);
+
+            // Act
+            var auctions = await repository.GetAll(AuctionSort.Name);
+
+            // Assert: bara testets egna auktioner, i svensk ordning
+            var names = auctions.Where(a => a.Name.EndsWith(tag)).Select(a => a.Name.Split(' ')[0]).ToList();
+            Assert.Equal(new[] { "Apa", "Zebra", "Åsna", "Älg", "Örn" }, names);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(user.Id);
+        }
+    }
+
+    [Fact]
+    public async Task GetAll_SortByEndTime_EarliestFirstAndSameEndTimeById()
+    {
+        // Arrange: två auktioner med samma sluttid (regel L5 och L9)
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var user = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var sameTime = new DateTimeOffset(2031, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+        try
+        {
+            var late = await repository.Create("Sen", sameTime.AddDays(1), user.Id);
+            var first = await repository.Create("Samma tid 1", sameTime, user.Id);
+            var second = await repository.Create("Samma tid 2", sameTime, user.Id);
+            var early = await repository.Create("Tidig", sameTime.AddDays(-1), user.Id);
+
+            // Act
+            var auctions = await repository.GetAll(AuctionSort.EndTime);
+
+            // Assert: hela listan är stigande på sluttid
+            for (int i = 1; i < auctions.Count; i++)
+                Assert.True(auctions[i - 1].EndTime <= auctions[i].EndTime,
+                    $"Auktion {auctions[i].Id} har tidigare sluttid än auktion {auctions[i - 1].Id}");
+
+            // och testets auktioner kommer i rätt ordning, lägst id först vid samma tid
+            var ids = auctions.Where(a => a.SellerId == user.Id).Select(a => a.Id).ToList();
+            Assert.Equal(new[] { early.Id, first.Id, second.Id, late.Id }, ids);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(user.Id);
+        }
+    }
+
+    [Fact]
+    public async Task GetAll_WithoutSort_OrderedById()
+    {
+        // Arrange (regel L8)
+        var repository = CreateRepository();
+
+        // Act
+        var auctions = await repository.GetAll();
+
+        // Assert
+        Assert.NotEmpty(auctions);
+        Assert.Equal(auctions.Select(a => a.Id).Order(), auctions.Select(a => a.Id));
+    }
 }
