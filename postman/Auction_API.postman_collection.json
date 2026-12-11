@@ -1,0 +1,1525 @@
+{
+  "info": {
+    "_postman_id": "c33ef3c9-0193-42c4-a8e3-90c8d5dab94a",
+    "name": "Auction API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60358923",
+    "_collection_link": "https://go.postman.co/collection/60358923-c33ef3c9-0193-42c4-a8e3-90c8d5dab94a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auctions",
+      "item": [
+        {
+          "name": "C4a_Create auctions",
+          "item": [
+            {
+              "name": "Create User",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"userEmail\", pm.variables.replaceIn(\"{{$randomEmail}}\"));"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"MonkeyD123\"\r\n}\r\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete login",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Auction",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "/*\r",
+                      "pm.variables.set(\"name199\", \"C4a-\" + \"x\".repeat(195));\r",
+                      "pm.variables.set(\"name200\", \"C4a-\" + \"x\".repeat(196));\r",
+                      "pm.variables.set(\"name201\", \"C4a-\" + \"x\".repeat(197));\r",
+                      "pm.variables.set(\"name200whitespace\", \"  C4a-\" + \"x\".repeat(196) + \"  \");\r",
+                      "\r",
+                      "console.log(pm.variables.get(\"name199\").length);\r",
+                      "console.log(pm.variables.get(\"name200\").length);\r",
+                      "console.log(pm.variables.get(\"name201\").length);\r",
+                      "console.log(pm.variables.get(\"name200whitespace\").length);\r",
+                      "*/\r",
+                      "\r",
+                      "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());\r",
+                      "\r",
+                      "/*\r",
+                      "pm.variables.set(\"in1s\", new Date(Date.now() + 1000).toISOString());\r",
+                      "pm.variables.set(\"in0s\", new Date(Date.now() + 0).toISOString());\r",
+                      "const d = new Date();\r",
+                      "d.setFullYear(d.getFullYear() + 100);\r",
+                      "pm.variables.set(\"in100y\", d.toISOString());\r",
+                      "*/"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions"
+                  ]
+                },
+                "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+              },
+              "response": []
+            },
+            {
+              "name": "Create Auction C4a-tz-Z",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.variables.set(\"name199\", \"C4a-\" + \"x\".repeat(195));\r",
+                      "pm.variables.set(\"name200\", \"C4a-\" + \"x\".repeat(196));\r",
+                      "pm.variables.set(\"name201\", \"C4a-\" + \"x\".repeat(197));\r",
+                      "pm.variables.set(\"name200whitespace\", \"  C4a-\" + \"x\".repeat(196) + \"  \");\r",
+                      "\r",
+                      "console.log(pm.variables.get(\"name199\").length);\r",
+                      "console.log(pm.variables.get(\"name200\").length);\r",
+                      "console.log(pm.variables.get(\"name201\").length);\r",
+                      "console.log(pm.variables.get(\"name200whitespace\").length);\r",
+                      "\r",
+                      "//pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"C4a-tz-Z\", \"endTime\": \"2030-01-01T12:00:00Z\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions"
+                  ]
+                },
+                "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+              },
+              "response": []
+            },
+            {
+              "name": "Create Auction C4a-tz-plus1",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.variables.set(\"name199\", \"C4a-\" + \"x\".repeat(195));\r",
+                      "pm.variables.set(\"name200\", \"C4a-\" + \"x\".repeat(196));\r",
+                      "pm.variables.set(\"name201\", \"C4a-\" + \"x\".repeat(197));\r",
+                      "pm.variables.set(\"name200whitespace\", \"  C4a-\" + \"x\".repeat(196) + \"  \");\r",
+                      "\r",
+                      "console.log(pm.variables.get(\"name199\").length);\r",
+                      "console.log(pm.variables.get(\"name200\").length);\r",
+                      "console.log(pm.variables.get(\"name201\").length);\r",
+                      "console.log(pm.variables.get(\"name200whitespace\").length);\r",
+                      "\r",
+                      "//pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"C4a-tz-plus1\", \"endTime\": \"2030-01-01T13:00:00+01:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions"
+                  ]
+                },
+                "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+              },
+              "response": []
+            },
+            {
+              "name": "Create Auction C4a-tz-minus5",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.variables.set(\"name199\", \"C4a-\" + \"x\".repeat(195));\r",
+                      "pm.variables.set(\"name200\", \"C4a-\" + \"x\".repeat(196));\r",
+                      "pm.variables.set(\"name201\", \"C4a-\" + \"x\".repeat(197));\r",
+                      "pm.variables.set(\"name200whitespace\", \"  C4a-\" + \"x\".repeat(196) + \"  \");\r",
+                      "\r",
+                      "console.log(pm.variables.get(\"name199\").length);\r",
+                      "console.log(pm.variables.get(\"name200\").length);\r",
+                      "console.log(pm.variables.get(\"name201\").length);\r",
+                      "console.log(pm.variables.get(\"name200whitespace\").length);\r",
+                      "\r",
+                      "//pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"C4a-tz-minus5\", \"endTime\": \"2030-01-01T07:00:00-05:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions"
+                  ]
+                },
+                "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+              },
+              "response": []
+            },
+            {
+              "name": "Create Auction C4a-tz-ingen",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.variables.set(\"name199\", \"C4a-\" + \"x\".repeat(195));\r",
+                      "pm.variables.set(\"name200\", \"C4a-\" + \"x\".repeat(196));\r",
+                      "pm.variables.set(\"name201\", \"C4a-\" + \"x\".repeat(197));\r",
+                      "pm.variables.set(\"name200whitespace\", \"  C4a-\" + \"x\".repeat(196) + \"  \");\r",
+                      "\r",
+                      "console.log(pm.variables.get(\"name199\").length);\r",
+                      "console.log(pm.variables.get(\"name200\").length);\r",
+                      "console.log(pm.variables.get(\"name201\").length);\r",
+                      "console.log(pm.variables.get(\"name200whitespace\").length);\r",
+                      "\r",
+                      "//pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"auctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"C4a-tz-ingen\", \"endTime\": \"2030-01-01T12:00:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions"
+                  ]
+                },
+                "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Auction",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/{{auctionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "{{auctionId}}"
+                  ]
+                },
+                "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+              },
+              "response": []
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C4b_ShowAuctions",
+          "item": [
+            {
+              "name": "Show auctions",
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Show auction by id",
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/114",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "114"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "ett bud:104",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auctions/104",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auctions",
+                        "104"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": null,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json; charset=utf-8"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Wed, 02 Dec 2026 14:42:21 GMT"
+                    },
+                    {
+                      "key": "Server",
+                      "value": "Kestrel"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 104,\n    \"name\": \"Kaffekvarn\",\n    \"endTime\": \"2026-12-12T14:29:26+00:00\",\n    \"sellerId\": 104,\n    \"ended\": false,\n    \"currentPrice\": 80,\n    \"winnerId\": null,\n    \"bids\": [\n        {\n            \"id\": 1006,\n            \"amount\": 80,\n            \"time\": \"2026-12-02T09:29:26+00:00\",\n            \"buyerId\": 105,\n            \"auctionId\": 104\n        }\n    ]\n}"
+                },
+                {
+                  "name": "ett bud 115",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auctions/115",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auctions",
+                        "115"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": null,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json; charset=utf-8"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Wed, 02 Dec 2026 14:42:53 GMT"
+                    },
+                    {
+                      "key": "Server",
+                      "value": "Kestrel"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 115,\n    \"name\": \"Armbandsur\",\n    \"endTime\": \"2026-11-30T14:29:26+00:00\",\n    \"sellerId\": 115,\n    \"ended\": true,\n    \"currentPrice\": 750,\n    \"winnerId\": 120,\n    \"bids\": [\n        {\n            \"id\": 1031,\n            \"amount\": 750,\n            \"time\": \"2026-11-28T14:29:26+00:00\",\n            \"buyerId\": 120,\n            \"auctionId\": 115\n        }\n    ]\n}"
+                },
+                {
+                  "name": "flera bud 101",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auctions/101",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auctions",
+                        "101"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": null,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json; charset=utf-8"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Wed, 02 Dec 2026 14:50:43 GMT"
+                    },
+                    {
+                      "key": "Server",
+                      "value": "Kestrel"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 101,\n    \"name\": \"Vintage synthesizer\",\n    \"endTime\": \"2026-12-04T14:29:26+00:00\",\n    \"sellerId\": 101,\n    \"ended\": false,\n    \"currentPrice\": 150.5,\n    \"winnerId\": null,\n    \"bids\": [\n        {\n            \"id\": 1003,\n            \"amount\": 150.5,\n            \"time\": \"2026-12-02T11:29:26+00:00\",\n            \"buyerId\": 113,\n            \"auctionId\": 101\n        },\n        {\n            \"id\": 1002,\n            \"amount\": 120,\n            \"time\": \"2026-12-02T02:29:26+00:00\",\n            \"buyerId\": 112,\n            \"auctionId\": 101\n        },\n        {\n            \"id\": 1001,\n            \"amount\": 100,\n            \"time\": \"2026-12-01T18:29:26+00:00\",\n            \"buyerId\": 111,\n            \"auctionId\": 101\n        }\n    ]\n}"
+                },
+                {
+                  "name": "flera bud 111 avslutad",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auctions/111",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auctions",
+                        "111"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": null,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json; charset=utf-8"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Wed, 02 Dec 2026 14:51:33 GMT"
+                    },
+                    {
+                      "key": "Server",
+                      "value": "Kestrel"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 111,\n    \"name\": \"Två mattor\",\n    \"endTime\": \"2026-12-01T14:29:26+00:00\",\n    \"sellerId\": 111,\n    \"ended\": true,\n    \"currentPrice\": 70,\n    \"winnerId\": 112,\n    \"bids\": [\n        {\n            \"id\": 1024,\n            \"amount\": 70,\n            \"time\": \"2026-12-01T08:29:26+00:00\",\n            \"buyerId\": 112,\n            \"auctionId\": 111\n        },\n        {\n            \"id\": 1023,\n            \"amount\": 55,\n            \"time\": \"2026-11-30T14:29:26+00:00\",\n            \"buyerId\": 113,\n            \"auctionId\": 111\n        },\n        {\n            \"id\": 1022,\n            \"amount\": 40,\n            \"time\": \"2026-11-29T14:29:26+00:00\",\n            \"buyerId\": 112,\n            \"auctionId\": 111\n        }\n    ]\n}"
+                },
+                {
+                  "name": "flera bud 113 avslutad",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auctions/113",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auctions",
+                        "113"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": null,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json; charset=utf-8"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Wed, 02 Dec 2026 14:52:09 GMT"
+                    },
+                    {
+                      "key": "Server",
+                      "value": "Kestrel"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 113,\n    \"name\": \"Vinylskivor\",\n    \"endTime\": \"2026-11-25T14:29:26+00:00\",\n    \"sellerId\": 113,\n    \"ended\": true,\n    \"currentPrice\": 30,\n    \"winnerId\": 117,\n    \"bids\": [\n        {\n            \"id\": 1030,\n            \"amount\": 30,\n            \"time\": \"2026-11-25T12:29:26+00:00\",\n            \"buyerId\": 117,\n            \"auctionId\": 113\n        },\n        {\n            \"id\": 1029,\n            \"amount\": 22.5,\n            \"time\": \"2026-11-24T14:29:26+00:00\",\n            \"buyerId\": 118,\n            \"auctionId\": 113\n        },\n        {\n            \"id\": 1028,\n            \"amount\": 18,\n            \"time\": \"2026-11-23T14:29:26+00:00\",\n            \"buyerId\": 117,\n            \"auctionId\": 113\n        },\n        {\n            \"id\": 1027,\n            \"amount\": 15,\n            \"time\": \"2026-11-22T14:29:26+00:00\",\n            \"buyerId\": 116,\n            \"auctionId\": 113\n        }\n    ]\n}"
+                },
+                {
+                  "name": "Lika bud 110",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auctions/110",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auctions",
+                        "110"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": null,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json; charset=utf-8"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Wed, 02 Dec 2026 14:55:03 GMT"
+                    },
+                    {
+                      "key": "Server",
+                      "value": "Kestrel"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 110,\n    \"name\": \"Lampa från 60-talet\",\n    \"endTime\": \"2026-12-06T14:29:26+00:00\",\n    \"sellerId\": 110,\n    \"ended\": false,\n    \"currentPrice\": 99,\n    \"winnerId\": null,\n    \"bids\": [\n        {\n            \"id\": 1020,\n            \"amount\": 99,\n            \"time\": \"2026-12-02T08:29:26+00:00\",\n            \"buyerId\": 118,\n            \"auctionId\": 110\n        },\n        {\n            \"id\": 1021,\n            \"amount\": 99,\n            \"time\": \"2026-12-02T10:29:26+00:00\",\n            \"buyerId\": 119,\n            \"auctionId\": 110\n        }\n    ]\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"luffy@onepiece.test\",\r\n    \"password\": \"MonkeyD123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check Login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bids",
+      "item": [
+        {
+          "name": "Testfall bud",
+          "item": [
+            {
+              "name": "TF-B1 Giltigt bud",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/auctions/1/bids\"), (err, res) => {\r",
+                      "    const bids = res.json();\r",
+                      "    const highest = bids.length > 0 ? Math.max(...bids.map(b => b.amount)) : 0;\r",
+                      "    pm.collectionVariables.set(\"bidAmount\", highest + 1);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B1: Giltigt bud skapas med 201\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(201);\r",
+                      "    pm.expect(pm.response.json().amount).to.equal(Number(pm.collectionVariables.get(\"bidAmount\")));\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{ \"amount\": {{bidAmount}} }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/1/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "1",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TF-B2 Bud 0 kr",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B2: Bud 0 kr nekas med 400\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(400);\r",
+                      "    pm.expect(pm.response.json().message).to.equal(\"Amount must be greater than zero.\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 0\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/1/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "1",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TF-B3 Bud 100kr",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B3: Bud -100 kr nekas med 400\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(400);\r",
+                      "    pm.expect(pm.response.json().message).to.equal(\"Amount must be greater than zero.\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": -100\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/1/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "1",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TF-B4 Tre decimaler",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B4: Tre decimaler nekas med 400\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(400);\r",
+                      "    pm.expect(pm.response.json().message).to.equal(\"Amount must have at most two decimal places.\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 10.555\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/1/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "1",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TF-B5 Lika med högsta",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/auctions/1/bids\"), (err, res) => {\r",
+                      "    const bids = res.json();\r",
+                      "    const highest = bids.length > 0 ? Math.max(...bids.map(b => b.amount)) : 0;\r",
+                      "    pm.collectionVariables.set(\"bidAmount\", highest);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B5: Bud lika med högsta nekas med 400\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(400);\r",
+                      "    pm.expect(pm.response.json().message).to.equal(\"Amount must be at least 1 higher than the current highest bid\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{ \"amount\": {{bidAmount}} }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/1/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "1",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TF-B6: högsta + 0,99",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/auctions/1/bids\"), (err, res) => {\r",
+                      "    const bids = res.json();\r",
+                      "    const highest = bids.length > 0 ? Math.max(...bids.map(b => b.amount)) : 0;\r",
+                      "    pm.collectionVariables.set(\"bidAmount\", highest + 0.99);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B6: Bud högsta + 0,99 nekas med 400\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(400);\r",
+                      "    pm.expect(pm.response.json().message).to.equal(\"Amount must be at least 1 higher than the current highest bid\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{ \"amount\": {{bidAmount}} }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/1/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "1",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TF-B7 Exakt plus 1",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/auctions/1/bids\"), (err, res) => {\r",
+                      "    const bids = res.json();\r",
+                      "    const highest = bids.length > 0 ? Math.max(...bids.map(b => b.amount)) : 0;\r",
+                      "    pm.collectionVariables.set(\"bidAmount\", highest + 1);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B7: Bud exakt högsta + 1 godkänns med 201\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(201);\r",
+                      "    pm.expect(pm.response.json().amount).to.equal(Number(pm.collectionVariables.get(\"bidAmount\")));\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{ \"amount\": {{bidAmount}} }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/1/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "1",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TF-B9 Auktion finns inte",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B9: Bud på auktion som inte finns ger 404\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(404);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "packages": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 100\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/9999/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "9999",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TF-B8 ej inloggad",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TF-B8: Bud utan inloggning ger 401\", () => {\r",
+                      "    pm.expect(pm.response.code).to.equal(401);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.sendRequest({\r",
+                      "    url: pm.variables.replaceIn(\"{{baseUrl}}/api/auth/login\"),\r",
+                      "    method: \"DELETE\"\r",
+                      "}, (err, res) => {});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"amount\": 6000\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auctions/1/bids",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "1",
+                    "bids"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Place Bid",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"amount\": 100\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/1/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "1",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"luffy@onepiece.test\",\r\n  \"password\": \"MonkeyD123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Auction",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auctions/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auctions",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "bidAmount",
+      "value": ""
+    }
+  ]
+}
