@@ -325,8 +325,8 @@ jobs:
             --folder "Testfall samtidighet" \
             --folder "Testfall bud" \
             --folder "Utloggad" \
-            --reporters cli,json \
-            --reporter-json-export newman-results/api-tests.json
+            --reporters cli,junit \
+            --reporter-junit-export newman-results/api-tests.xml
 
       - name: Run known failures (får faila)
         continue-on-error: true
@@ -335,8 +335,8 @@ jobs:
             --env-var "baseUrl=http://127.0.0.1:5000" \
             --folder "Setup" \
             --folder "Kända fel" \
-            --reporters cli,json \
-            --reporter-json-export newman-results/known-failures.json
+            --reporters cli,junit \
+            --reporter-junit-export newman-results/known-failures.xml
 
       - name: Upload Postman test results
         if: always()
