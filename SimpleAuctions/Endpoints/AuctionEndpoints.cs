@@ -27,7 +27,7 @@ public static class AuctionEndpoints
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
             int? sellerId = context.Session.GetInt32("UserId");
-            if (sellerId is null) return Results.Unauthorized();
+            if (sellerId is null) return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
             if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
