@@ -11,11 +11,13 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
 
     public async Task<List<Auction>> GetAll(AuctionSort sort = AuctionSort.Id)
     {
-        // Bara fasta kolumnnamn kommer in i SQL-frågan, aldrig text från användaren
+        // Bara fasta kolumnnamn kommer in i SQL-frågan, aldrig text från användaren.
+        // Namn sorteras i svensk ordning, Å, Ä och Ö efter Z (regel L4).
+        // Vid lika namn eller sluttid kommer lägst id först (regel L5).
         string orderBy = sort switch
         {
-            AuctionSort.Name => "name",
-            AuctionSort.EndTime => "end_time",
+            AuctionSort.Name => "name COLLATE utf8mb4_sv_0900_ai_ci, id",
+            AuctionSort.EndTime => "end_time, id",
             _ => "id"
         };
         await using var connection = new MySqlConnection(connectionString);
