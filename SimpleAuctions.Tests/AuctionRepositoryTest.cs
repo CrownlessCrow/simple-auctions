@@ -87,4 +87,34 @@ public class AuctionRepositoryTest
             await DeleteTestData(auction.Id, user.Id);
         }
     }
+
+    [Fact]
+    public async Task Create_EndTimeWithOffset_ReturnsSameInstantInUtc()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        string email = $"{Guid.NewGuid()}@testmail.se";
+        var user = await userRepository.Create(email, "12345678");
+        var name = "Treväxlad cykel";
+        var endTime = new DateTimeOffset(2030, 12, 12, 11, 00, 00, TimeSpan.FromHours(1));
+
+        // Act
+        var auction = await repository.Create(name, endTime, user.Id);
+
+        try
+        {
+            var savedAuction = await repository.GetById(auction.Id);
+
+            // Assert 
+            Assert.NotNull(savedAuction);
+            Assert.Equal(endTime, savedAuction.EndTime);
+            Assert.Equal(TimeSpan.Zero, savedAuction.EndTime.Offset);
+        }
+        finally
+        {
+            await DeleteTestData(auction.Id, user.Id);
+        }
+    }
+
 }
