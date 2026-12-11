@@ -3763,6 +3763,573 @@
       ]
     },
     {
+      "name": "Testfall lista auktioner",
+      "description": "C7: sortering av GET /api/auctions, regel L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
+      "item": [
+        {
+          "name": "C7-08 Utan sortering",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "function arStigandeId(lista) {",
+                  "    for (let i = 1; i < lista.length; i++) {",
+                  "        pm.expect(lista[i].id, `auktion ${lista[i].id} kommer efter ${lista[i - 1].id}`).to.be.above(lista[i - 1].id);",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test(\"C7-08: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-08: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-08: Id-ordning (regel L8)\", () => {",
+                  "    arStigandeId(pm.response.json());",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-09 Sortera på namn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "function arSorteradPaNamn(lista) {",
+                  "    // Svensk bokstavsordning, Å, Ä och Ö efter Z (regel L4)",
+                  "    for (let i = 1; i < lista.length; i++) {",
+                  "        const fore = lista[i - 1], nu = lista[i];",
+                  "        pm.expect(fore.name.localeCompare(nu.name, \"sv\", { sensitivity: \"base\" }),",
+                  "            `\"${nu.name}\" (id ${nu.id}) kommer efter \"${fore.name}\" (id ${fore.id})`).to.be.at.most(0);",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test(\"C7-09: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-09: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-09: Sorterad på namn i svensk ordning (regel L4)\", () => {",
+                  "    arSorteradPaNamn(pm.response.json());",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-10 Sortera på sluttid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "function arSorteradPaSluttid(lista) {",
+                  "    // Stigande sluttid (L9), och lägst id först vid samma sluttid (L5)",
+                  "    for (let i = 1; i < lista.length; i++) {",
+                  "        const fore = lista[i - 1], nu = lista[i];",
+                  "        const t0 = new Date(fore.endTime).getTime(), t1 = new Date(nu.endTime).getTime();",
+                  "        pm.expect(t1, `auktion ${nu.id} har tidigare sluttid än auktion ${fore.id}`).to.be.at.least(t0);",
+                  "        if (t0 === t1) {",
+                  "            pm.expect(nu.id, `samma sluttid: auktion ${nu.id} ska komma efter ${fore.id}`).to.be.above(fore.id);",
+                  "        }",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test(\"C7-10: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-10: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-10: Sorterad på sluttid, id vid lika (regel L5, L9)\", () => {",
+                  "    arSorteradPaSluttid(pm.response.json());",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=endTime",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "endTime"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-11 Namn med stort N",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "function arSorteradPaNamn(lista) {",
+                  "    // Svensk bokstavsordning, Å, Ä och Ö efter Z (regel L4)",
+                  "    for (let i = 1; i < lista.length; i++) {",
+                  "        const fore = lista[i - 1], nu = lista[i];",
+                  "        pm.expect(fore.name.localeCompare(nu.name, \"sv\", { sensitivity: \"base\" }),",
+                  "            `\"${nu.name}\" (id ${nu.id}) kommer efter \"${fore.name}\" (id ${fore.id})`).to.be.at.most(0);",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test(\"C7-11: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-11: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-11: Sorterad på namn (regel L6)\", () => {",
+                  "    arSorteradPaNamn(pm.response.json());",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=Name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "Name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-12 Sluttid med litet t",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "function arSorteradPaSluttid(lista) {",
+                  "    // Stigande sluttid (L9), och lägst id först vid samma sluttid (L5)",
+                  "    for (let i = 1; i < lista.length; i++) {",
+                  "        const fore = lista[i - 1], nu = lista[i];",
+                  "        const t0 = new Date(fore.endTime).getTime(), t1 = new Date(nu.endTime).getTime();",
+                  "        pm.expect(t1, `auktion ${nu.id} har tidigare sluttid än auktion ${fore.id}`).to.be.at.least(t0);",
+                  "        if (t0 === t1) {",
+                  "            pm.expect(nu.id, `samma sluttid: auktion ${nu.id} ska komma efter ${fore.id}`).to.be.above(fore.id);",
+                  "        }",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test(\"C7-12: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-12: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-12: Sorterad på sluttid (regel L6)\", () => {",
+                  "    arSorteradPaSluttid(pm.response.json());",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=endtime",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "endtime"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-13 Kolumnnamn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-13: Aldrig 500\", () => {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-13: 400 Bad Request (regel L7)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-13: Svaret har ett message\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.be.a(\"string\").that.is.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=end_time",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "end_time"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-14 Okänt värde",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-14: Aldrig 500\", () => {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-14: 400 Bad Request (regel L7)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-14: Svaret har ett message\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.be.a(\"string\").that.is.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=hack",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "hack"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-15 Tomt värde",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "function arStigandeId(lista) {",
+                  "    for (let i = 1; i < lista.length; i++) {",
+                  "        pm.expect(lista[i].id, `auktion ${lista[i].id} kommer efter ${lista[i - 1].id}`).to.be.above(lista[i - 1].id);",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test(\"C7-15: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-15: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-15: Id-ordning (regel L8)\", () => {",
+                  "    arStigandeId(pm.response.json());",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-16 SQL-injektion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-16: Aldrig 500\", () => {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-16: 400 Bad Request (regel L7)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-16: Svaret har ett message\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.be.a(\"string\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// Eget anrop efter injektionsförsöket. pm.test ligger inne i callbacken,",
+                  "// så att ett misslyckat anrop blir ett rött test och inte ett scriptfel (se C7.md).",
+                  "pm.sendRequest(pm.variables.get(\"baseUrl\") + \"/api/auctions\", (err, res) => {",
+                  "    pm.test(\"C7-16: Tabellen auctions finns kvar\", () => {",
+                  "        pm.expect(err, \"anropet misslyckades\").to.be.null;",
+                  "        pm.expect(res, \"inget svar\").to.not.be.undefined;",
+                  "        pm.expect(res.code).to.eql(200);",
+                  "        pm.expect(res.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=name;DROP TABLE auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "name;DROP TABLE auctions"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-18 Två värden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-18: Aldrig 500\", () => {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-18: 400 Bad Request (regel L7)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-18: Svaret har ett message\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.message).to.be.a(\"string\").that.is.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=name&sort=endTime",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "name"
+                },
+                {
+                  "key": "sort",
+                  "value": "endTime"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Utloggad",
       "item": [
         {
