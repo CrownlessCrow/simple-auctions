@@ -1,12 +1,15 @@
+using System.Collections.Concurrent; //Verktygslåda attempts och email
 using Microsoft.AspNetCore.Identity;
 using SimpleAuctions.DTOs;
 using SimpleAuctions.Models;
 using SimpleAuctions.Repositories;
+using SimpleAuctions.Rules;
 
 namespace SimpleAuctions.Endpoints;
 
 public static class AuthEndpoints
 {
+    private static readonly ConcurrentDictionary<string, int> FailedAttempts = new();
     public static void MapAuthEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/auth/login");
@@ -16,10 +19,25 @@ public static class AuthEndpoints
             if (string.IsNullOrWhiteSpace(data.Email) || string.IsNullOrEmpty(data.Password)
                 || data.Email.Length > 254 || data.Password.Length > 128)
                 return Results.BadRequest(new { message = "Email and password are required." });
-            var user = await repository.GetByEmail(data.Email.Trim().ToLowerInvariant());
+
+            var email = data.Email.Trim().ToLowerInvariant();
+
+            // Spärrad? Kolla innan lösenordet ens testas
+            if (LoginRules.IsBlocked(FailedAttempts.GetValueOrDefault(email)))
+                return Results.Json(
+                    new { message = "Too many failed login attempts." },
+                    statusCode: StatusCodes.Status429TooManyRequests);
+
+            var user = await repository.GetByEmail(email);
             if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, data.Password)
                 == PasswordVerificationResult.Failed)
+            {
+                FailedAttempts.AddOrUpdate(email, 1, (_, antal) => antal + 1); // räkna ett fel försök till för e-posten
                 return Results.Unauthorized();
+            }
+
+            FailedAttempts.TryRemove(email, out _);// rätt lösenord: nollställ räknaren
+
             context.Session.Clear();
             context.Session.SetInt32("UserId", user.Id);
             return Results.Ok(new { user = new UserResponseDto(user.Id, user.Email) });
