@@ -1,5 +1,6 @@
 using MySqlConnector;
 using SimpleAuctions.Models;
+using SimpleAuctions.Rules;
 
 namespace SimpleAuctions.Repositories;
 
@@ -8,12 +9,13 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
         ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
 
-    public async Task<List<Auction>> GetAll(string? sort = null)
+    public async Task<List<Auction>> GetAll(AuctionSort sort = AuctionSort.Id)
     {
+        // Bara fasta kolumnnamn kommer in i SQL-frågan, aldrig text från användaren
         string orderBy = sort switch
         {
-            "name" => "name",
-            "endTime" => "end_time",
+            AuctionSort.Name => "name",
+            AuctionSort.EndTime => "end_time",
             _ => "id"
         };
         await using var connection = new MySqlConnection(connectionString);

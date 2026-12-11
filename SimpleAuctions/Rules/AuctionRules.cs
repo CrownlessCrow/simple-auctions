@@ -1,7 +1,41 @@
 namespace SimpleAuctions.Rules;
 
+// Hur listan med auktioner sorteras (regel L5–L9)
+public enum AuctionSort
+{
+    Id,
+    Name,
+    EndTime
+}
+
 public static class AuctionRules
 {
+    // Tolkar ?sort= (regel L6, L7 och L8).
+    // Tomt eller saknat värde ger id-ordning (L8).
+    // Stora och små bokstäver spelar ingen roll (L6).
+    // Alla andra värden är ogiltiga och ger false (L7).
+    public static bool TryParseSort(string? sort, out AuctionSort result)
+    {
+        result = AuctionSort.Id;
+
+        if (string.IsNullOrEmpty(sort))
+            return true;
+
+        if (sort.Equals("name", StringComparison.OrdinalIgnoreCase))
+        {
+            result = AuctionSort.Name;
+            return true;
+        }
+
+        if (sort.Equals("endTime", StringComparison.OrdinalIgnoreCase))
+        {
+            result = AuctionSort.EndTime;
+            return true;
+        }
+
+        return false;
+    }
+
     public static string? Validate(string? name, DateTimeOffset endTime, DateTimeOffset now)
     {
         if (string.IsNullOrWhiteSpace(name))
