@@ -362,3 +362,16 @@ jobs:
           path: ${{ runner.temp }}/reports
           retention-days: 30
           overwrite: true # lets a rerun replace the earlier report
+
+# ==============================
+  # Deploy to Render
+  # ==============================
+
+  deploy:
+    name: Deploy to Render
+    needs: [ secret-scan, dependency-scan, sast, unit-tests, api-tests ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
