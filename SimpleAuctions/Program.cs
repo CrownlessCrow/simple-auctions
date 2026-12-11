@@ -20,9 +20,17 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(30);
 });
 builder.Services.AddProblemDetails();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 var app = builder.Build();
 app.UseExceptionHandler();
 app.UseSession();
+app.Use(async (context, next) =>
+{
+    await next();
+
+    if (context.Response.StatusCode == StatusCodes.Status400BadRequest && !context.Response.HasStarted)
+        await context.Response.WriteAsJsonAsync(new { message = "Invalid request body." }); // 400 utan body (t.ex. trasig JSON) får ett meddelande
+});
 app.MapGet("/", () => Results.Ok(new { message = "Simple Auctions API" }));
 app.MapUserEndpoints();
 app.MapAuthEndpoints();
