@@ -58,3 +58,13 @@ jobs:
             --output /dev/null --write-out '%{http_code}' "$API_HEALTH_URL")
           echo "Health-endpoint: HTTP $code"
           test "$code" = 200
+
+- name: Kontrollera att API:t når databasen
+        env:
+          API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
+        run: |
+          API_BASE="${API_HEALTH_URL%/health}"
+          code=$(curl --silent --show-error --max-time 60 \
+            --output /dev/null --write-out '%{http_code}' "$API_BASE/api/auctions")
+          echo "GET /api/auctions: HTTP $code"
+          test "$code" = 200
