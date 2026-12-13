@@ -30,4 +30,18 @@ public class AdminRulesTest
 
         Assert.Equal("Auction is already cancelled.", error);
     }
+    [Fact]
+    public void Validate_ReturnsError_WhenAuctionHasEnded()
+
+    {
+        var admin = new User(2, "admin@onepiece.test", "hash", IsAdmin: true);
+        var now = DateTimeOffset.UtcNow;
+        var auction = new Auction(1, "Straw Hat", now.AddMinutes(-1), SellerId: 1);
+
+        var error = AdminRules.Validate(admin, auction, now);
+
+        Assert.Equal("Cannot cancel an auction that has already ended.", error);
+    }
+
+
 }

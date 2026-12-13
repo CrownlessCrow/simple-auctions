@@ -12,6 +12,9 @@ public static class AdminRules
     if (auction.Cancelled)
     return "Auction is already cancelled.";
 
+    if (auction.EndTime <= now)
+    return "Cannot cancel an auction that has already ended.";
+
     return null;
 
 }
