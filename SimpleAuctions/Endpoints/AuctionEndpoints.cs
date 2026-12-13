@@ -1,8 +1,8 @@
 using SimpleAuctions.DTOs;
 using SimpleAuctions.Repositories;
-
 namespace SimpleAuctions.Endpoints;
 
+using SimpleAuctions.Rules;
 public static class AuctionEndpoints
 {
     public static void MapAuctionEndpoints(this WebApplication app)
@@ -18,9 +18,14 @@ public static class AuctionEndpoints
             var highest = history.FirstOrDefault();
             return Results.Ok(new
             {
-                auction.Id, auction.Name, auction.EndTime, auction.SellerId,
-                ended, currentPrice = highest?.Amount,
-                winnerId = ended ? highest?.BuyerId : null,
+                auction.Id,
+                auction.Name,
+                auction.EndTime,
+                auction.SellerId,
+                auction.Cancelled,
+                ended,
+                currentPrice = highest?.Amount,
+                winnerId = ended && !auction.Cancelled ? highest?.BuyerId : null,
                 bids = history
             });
         });
@@ -34,5 +39,31 @@ public static class AuctionEndpoints
             var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
+        group.MapPost("/{id:int}/cancel", async (int id, HttpContext context, IAuctionRepository auctions, IUserRepository users) =>
+            {
+                int? userId = context.Session.GetInt32("UserId");
+                if (userId is null)
+                    return Results.Json(new { message = "Authentication required." }, statusCode: StatusCodes.Status401Unauthorized);
+
+                var user = await users.GetById(userId.Value);
+                if (user is null)
+                    return Results.Json(new { message = "Authentication required." }, statusCode: StatusCodes.Status401Unauthorized);
+
+                var auction = await auctions.GetById(id);
+                if (auction is null)
+                    return Results.NotFound(new { message = "Auction not found." });
+
+                string? error = AdminRules.Validate(user, auction, DateTimeOffset.UtcNow);
+                if (error is not null)
+                {
+                    if (!user.IsAdmin)
+                        return Results.Json(new { message = error }, statusCode: StatusCodes.Status403Forbidden);
+                    return Results.BadRequest(new { message = error });
+                }
+
+                await auctions.Cancel(id);
+                return Results.Ok(new { message = "Auction cancelled." });
+            });
     }
+
 }
