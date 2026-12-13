@@ -9,6 +9,9 @@ public static class AdminRules
     if (!user.IsAdmin)
     return "Only admins can cancel auctions.";
 
+    if (auction.Cancelled)
+    return "Auction is already cancelled.";
+
     return null;
 
 }
