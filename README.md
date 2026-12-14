@@ -110,3 +110,12 @@ Samma format används för registrering och inloggning.
 Sessionsinloggningen följer kursens pedagogiska exempel med `HttpContext.Session`. Lösenord hashats med ASP.NET Cores `PasswordHasher`, och hash returneras aldrig till klienten. Sessioner finns i processens minne, försvinner vid omstart och delas inte mellan instanser. Produktionsläge kräver HTTPS för cookien. Produktionsautentisering, sessionsrotation, CSRF-skydd och inloggningsbegränsning behöver behandlas före verklig användning. 
 
 Vidareutveckla startpunkten med testning, dokumentation och små funktionella steg enligt projektuppgiften.
+
+
+## Driftsättning (Render)
+
+Vid push till `main` och gröna tester i `test.yml` körs `.github/workflows/deploy.yml` i GitHub Environment `production` (kräver manuellt godkännande).
+
+- **Secrets (`production`):** `RENDER_DEPLOY_HOOK_URL`, `RENDER_API_KEY`
+- **Variables (`production`):** `RENDER_SERVICE_ID`, `API_HEALTH_URL`
+- **Render:** Bygger och kör `Dockerfile` (.NET 10) med miljövariabeln `ConnectionStrings__DefaultConnection` kopplad till MySQL. Efter deploy verifieras `GET /health` och `GET /api/auctions` (`200 OK`).

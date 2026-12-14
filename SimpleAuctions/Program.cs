@@ -32,6 +32,7 @@ app.Use(async (context, next) =>
         await context.Response.WriteAsJsonAsync(new { message = "Invalid request body." }); // 400 utan body (t.ex. trasig JSON) får ett meddelande
 });
 app.MapGet("/", () => Results.Ok(new { message = "Simple Auctions API" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 app.MapUserEndpoints();
 app.MapAuthEndpoints();
 app.MapAuctionEndpoints();
