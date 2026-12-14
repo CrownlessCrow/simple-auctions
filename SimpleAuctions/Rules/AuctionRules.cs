@@ -36,6 +36,24 @@ public static class AuctionRules
         return false;
     }
 
+    public static bool TryParseSeller(string? seller, out bool onlyMine)
+    {
+        onlyMine = false;
+
+         if (string.IsNullOrEmpty(seller))
+        {
+            return true;
+        }
+
+        if (seller.Equals("me", StringComparison.OrdinalIgnoreCase))
+        {
+            onlyMine = true;
+            return true;
+        }
+
+        return false;
+    }
+
     public static string? Validate(string? name, DateTimeOffset endTime, DateTimeOffset now)
     {
         if (string.IsNullOrWhiteSpace(name))
