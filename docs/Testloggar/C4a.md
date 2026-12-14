@@ -356,8 +356,29 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 
 ### Fråga 20: Vilket språk ska felmeddelandena ha?
 
-- **Bakgrund:** `AuctionRules` har felmeddelanden på svenska, medan resten av API:et svarar på engelska. Det märks när endpointen börjar använda `AuctionRules`.
-- **Beslut:** *Ej beslutat*
+- **Bakgrund:** `AuctionRules` har felmeddelanden på svenska, medan resten av API:et svarar på engelska. Det märks när endpointen börjar använda `AuctionRules`. Påpekat av Ida i granskningen av PR #24.
+- **Alternativ A:** engelska i hela API:et. `AuctionRules` och dess tester ändras.
+- **Alternativ B:** svenska i hela API:et. Övriga meddelanden och testerna som kontrollerar dem ändras.
+- **Gry förordar alternativ B (2026-12-14).** Dokumentationen, reglerna och `AuctionRules` är redan på svenska. Grenen `fix/tf-c4a6-tf-b8-felmeddelande` följer redan B: ett 401-svar får meddelandet "Du behöver vara inloggad.".
+- **Det här berörs av alternativ B** (läget på `main` 2026-12-14):
+
+  | Fil | Meddelanden på engelska | Ansvarig del |
+  |---|---|---|
+  | `BidRules.cs` | "Amount must be greater than zero.", "Amount must have at most two decimal places.", "Amount must be at least 1 higher than the current highest bid" | Bud |
+  | `BidRepository.cs` | "Auction not found.", "Auction has ended." | Bud |
+  | `UserRules.cs` | "A valid email is required.", "Password must be at least 8 characters.", "Password must be at most 128 characters." | Användare |
+  | `UserEndpoints.cs` | "A valid email and password (1–128 characters) are required.", "Email is already registered." | Användare |
+  | `AuthEndpoints.cs` | "Email and password are required.", "Too many failed login attempts." | Inloggning |
+  | `AuctionEndpoints.cs` | "Unknown sort value. Allowed values: name, endTime.", "Name (1–200 characters) and a future endTime are required." | Auktioner |
+  | `Program.cs` | "Invalid request body." | Gemensamt |
+
+  Tester som kontrollerar den exakta texten och måste ändras samtidigt:
+  - **Postman-samlingen i CI** (`.github/tests/SimpleAuctions.postman_collection.json`): 8 av meddelandena, sammanlagt 21 kontroller. "A valid email is required." ensamt 10 gånger.
+  - **`BidRepositoryTest.cs`**: kontrollerar budmeddelandena.
+
+  Felmeddelandena i `InvalidOperationException` för en saknad databasanslutning visas aldrig för användaren och berörs inte.
+- **Att tänka på:** ändras ett meddelande utan att testet ändras samtidigt blir CI rött. Bytet bör därför göras i en egen PR, med kod och tester tillsammans, när de öppna PR:erna som rör samma filer är mergade.
+- **Beslut:** *Ej beslutat.* Tas av gruppen, senast i PR:en där endpointen börjar använda `AuctionRules`.
 
 ### Beslut som är tagna
 
