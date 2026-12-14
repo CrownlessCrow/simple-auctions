@@ -24,7 +24,11 @@ Det gör att Ida står som författare till många commitar med kod, fast arbete
 - **Testloggarna C4a, C4b, C5 och C7**, från de utforskande sessionerna till de automatiska testerna.
 - **regler.md**: auktionsreglerna A1–A5 och listningsreglerna L1–L9, som bygger på gruppens beslut.
 - **Postman-tester för C7**, som jag skrev själv efter att vi hittade Postmans live-samarbete den 7/12. Jag skrev också tester tillsammans med Ida för C4a.
-- **Egen kod:** att ett 401-svar får felmeddelandet "Du behöver vara inloggad." (TF-C4a6 och TF-B8), och en PR som gör alla felmeddelanden i API:et svenska (fråga 20).
+- **Egen kod:**
+  - sorteringen av listan på namn och sluttid (PR #4, mergad 14/12)
+  - ett 401-svar får felmeddelandet "Du behöver vara inloggad." (TF-C4a6 och TF-B8)
+  - en PR som gör alla felmeddelanden i API:et svenska (fråga 20)
+  - listan med bara aktiva auktioner, `?status=active` (regel L2), med TDD: först röda enhets- och integrationstester, sedan koden
 - **Granskning av PR:er**, bland annat #3, #7 och #8, och rättning av Idas granskning av min PR #24.
 - **Analys och frågor till gruppen.** Många av gruppens beslut, till exempel fråga 2, 3, 11, 15 och 18, kom från frågor jag skrev upp i loggarna.
 
@@ -42,7 +46,7 @@ Ett mindre men irriterande problem var att repot ligger i OneDrive. OneDrive lå
 
 Git har varit det svåraste för mig:
 
-- **PR:er hamnade hos läraren.** Vårt repo är forkat från lärarens, och GitHub föreslår då lärarens repo som mål. Både C4a- och C7-PR:en skickades dit av misstag. Jag lärde mig att alltid kontrollera *base repository* innan jag skapar en PR.
+- **PR:er hamnade hos läraren.** Vårt repo är forkat från lärarens, och GitHub föreslår då lärarens repo som mål. Både C4a- och C7-PR:en skickades dit av misstag. Det hände igen den 14/12 med två PR:er, trots att jag visste om det, eftersom jag klickade på GitHubs gula förslag i stället för att använda länken till vårt repo. Jag lärde mig att alltid kontrollera *base repository* innan jag skapar en PR.
 - **Merge-konflikter i testloggarna.** Alla i gruppen uppdaterade samma loggar, som C4a.md och regler.md, samtidigt på olika grenar. När PR:erna skulle mergas krockade texten. Vi löste det genom att dela upp: Ida tog #24, Albin #25 och jag #18.
 - **En push kom efter mergen.** Efter Idas granskning av #24 rättade jag och pushade, men PR:en hade redan mergats. Min sista commit kom därför aldrig in i `main`, och jag märkte det först efteråt.
 - **En trasig push.** Min första rättning efter granskningen tog bort en regel och gav två testmetoder med samma namn, så bygget gick sönder. Jag hade inte kört testerna innan jag pushade.
@@ -53,6 +57,10 @@ Git har varit det svåraste för mig:
 Jag lärde mig att ett test kan ha fel lika ofta som koden. När vi körde C7-mappen första gången låg alla oväntade fel i testerna: en variabel användes innan den skapades, URL:er var kvar från den utforskande sessionen, och ett eget anrop i C7-20 gjorde att testet aldrig registrerades. Det sista var svårast att upptäcka. Ett test som saknas syns inte som rött, körningen ser bara ut att ha ett test mindre.
 
 Jag hittade också tester som var **gröna av fel skäl**. Testet för Å, Ä och Ö i C7-20 blev grönt fast sorteringen inte fungerar, eftersom den nya auktionen råkade hamna sist ändå. Efter det litar jag inte på ett grönt test förrän jag vet *varför* det är grönt.
+
+### Grönt i testerna, men inte i API:et
+
+När jag byggde L2 med TDD blev både enhetstesterna för `TryParseStatus` och integrationstestet för `GetAll(activeOnly: true)` gröna. Vid granskningen syntes ändå att endpointen inte läser `status` och inte skickar vidare `activeOnly`, så `?status=active` ger fortfarande alla auktioner. Dessutom råkade felmeddelandet för ett okänt `sort`-värde bytas mot meddelandet för `status`. Testerna testade delarna var för sig, men inget test gick hela vägen från anropet. Det är samma lärdom som med `AuctionRules`, som också är klar och grön men inte används av endpointen: det är C7-03 i Postman som visar om funktionen faktiskt fungerar.
 
 ### Ett beslut som berör alla
 
@@ -81,6 +89,7 @@ Jag har använt AI som stöd, både Claude och Postmans inbyggda AI. Det hjälpt
 3. **Ett grönt test bevisar bara något om det kan bli rött.** Vi ändrade med flit testdatan i C4a-01 för att se att testet faktiskt slog till.
 4. **Kör testerna innan jag pushar, och kontrollera vart jag pushar.**
 5. **Små PR:er och korta grenar.** Ju längre en gren lever, desto mer krockar den.
+6. **Gröna enhetstester räcker inte.** En funktion är klar först när ett test som går genom API:et är grönt.
 
 ## Vad jag skulle göra annorlunda
 
