@@ -12,14 +12,15 @@ public static class UserEndpoints
 {
     public static void MapUserEndpoints(this WebApplication app)
     {
-        app.MapPost("/api/users", async (CreateUserDto data, UserRepository repository,
+        app.MapPost("/api/users", async (CreateUserDto data, IUserRepository repository,
             IPasswordHasher<User> hasher) =>
         {
             string email = data.Email?.Trim().ToLowerInvariant() ?? "";
 
 
-            if (email.Length > 254 || !MailAddress.TryCreate(email, out var address) || address.Address != email)
-                return Results.BadRequest(new { message = "A valid email is required." });
+            string? emailError = UserRules.ValidateEmail(email);
+            if (emailError is not null)
+                return Results.BadRequest(new { message = emailError });
 
             string? passwordError = UserRules.ValidatePassword(data.Password);                 // ← lösenord kollas HÄR
             if (passwordError is not null)
@@ -45,7 +46,7 @@ public static class UserEndpoints
             }
         });
         // Endast egen användare; inga lösenordshashar i API-svaren.
-        app.MapGet("/api/users/{id:int}", async (int id, HttpContext context, UserRepository repository) =>
+        app.MapGet("/api/users/{id:int}", async (int id, HttpContext context, IUserRepository repository) =>
         {
             int? userId = context.Session.GetInt32("UserId");
             if (userId is null) return Results.Unauthorized();

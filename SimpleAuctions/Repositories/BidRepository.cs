@@ -31,21 +31,32 @@ public class BidRepository(IConfiguration configuration)
     {
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        DateTimeOffset endTime;
         await using (var command = new MySqlCommand(
-            "SELECT id FROM auctions WHERE id = @id;", connection))
+            "SELECT end_time FROM auctions WHERE id = @id FOR UPDATE;", connection, transaction))
         {
             command.Parameters.AddWithValue("@id", auctionId);
-            if (await command.ExecuteScalarAsync() is null)
+            await using var reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync())
                 return (null, "Auction not found.", false);
+
+            endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc));
         }
-        decimal? highestBid; // högsta budet på auktionen (null om inga bud finns)
+
+        if (endTime <= DateTimeOffset.UtcNow)
+            return (null, "Auction has ended.", true);
+
+        decimal? highestBid;
         await using (var maxCommand = new MySqlCommand(
-            "SELECT MAX(amount) FROM bids WHERE auction_id = @id;", connection))
+            "SELECT MAX(amount) FROM bids WHERE auction_id = @id;", connection, transaction))
         {
             maxCommand.Parameters.AddWithValue("@id", auctionId);
             var max = await maxCommand.ExecuteScalarAsync();
             highestBid = max is null or DBNull ? null : Convert.ToDecimal(max);
         }
+
         string? error = BidRules.Validate(amount, highestBid);
         if (error is not null)
             return (null, error, true);
@@ -54,13 +65,15 @@ public class BidRepository(IConfiguration configuration)
         await using var insert = new MySqlCommand("""
             INSERT INTO bids (amount, time, buyer_id, auction_id)
             VALUES (@amount, @time, @buyer, @auction);
-            """, connection);
+            """, connection, transaction);
         insert.Parameters.AddWithValue("@amount", amount);
         insert.Parameters.AddWithValue("@time", now.UtcDateTime);
         insert.Parameters.AddWithValue("@buyer", buyerId);
         insert.Parameters.AddWithValue("@auction", auctionId);
         await insert.ExecuteNonQueryAsync();
+
         var bid = new Bid(checked((int)insert.LastInsertedId), amount, now, buyerId, auctionId);
+        await transaction.CommitAsync();
         return (bid, null, true);
     }
 }
