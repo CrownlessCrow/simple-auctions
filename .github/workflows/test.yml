@@ -324,6 +324,7 @@ jobs:
             --folder "Testfall Visa auktion" \
             --folder "Testfall samtidighet" \
             --folder "Testfall bud" \
+            --folder "Testfall Avbryt auktion" \
             --folder "Testfall lista auktioner" \
             --folder "Utloggad" \
             --reporters cli,junit \
