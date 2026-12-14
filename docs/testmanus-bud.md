@@ -2,14 +2,13 @@
 
 Område: lägga bud (`POST /api/auctions/{id}/bids`).
 Regler: R1–R5 i `docs/regler.md`.
-Underlag: Use Case "Lägga bud" och TF1–TF8 i `docs/testmanus.md`, charter C1 i `docs/utforskande/C1.md`.
-Ansvarig: Martin (C1 tillsammans med Albin).
+Underlag: Use Case "Lägga bud" och TF1–TF8 i `docs/testmanus.md`, charter C1 i `docs/Testloggar/C1.md`.
 
 ## Förutsättningar
 
 - API:et igång (`dotnet run` i `SimpleAuctions/`), MySQL-containern i Docker igång.
 - Testat mot `main`, commit `4cd2d41`.
-- Postman: collection "Auction API", environment `AuctionApiEnv` (`{{baseUrl}}`).
+- Postman: collection "Testfall Auction API" (`.github/tests/SimpleAuctions.postman_collection.json`), environment `AuctionApiEnv` (`{{baseUrl}}`).
 - Två användare: en **budgivare** och en **säljare** (registrerade via `POST /api/users`, eftersom seed-användarna inte kan logga in).
 - En pågående auktion som någon annan äger (här: auktion 1) och en auktion som budgivaren själv äger (skapad med `POST /api/auctions`).
 
