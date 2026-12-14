@@ -212,4 +212,37 @@ public class AuctionRepositoryTest
         Assert.NotEmpty(auctions);
         Assert.Equal(auctions.Select(a => a.Id).Order(), auctions.Select(a => a.Id));
     }
+
+    [Fact]
+    public async Task GetAll_WithSellerId_ReturnsOnlyThatSellersAuctions()
+    {
+        // Arrange: två säljare, A har en pågående och en avslutad auktion, B har en pågående (regel L10)
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var sellerA = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var sellerB = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+
+        try
+        {
+            var aOngoing = await repository.Create("A pågående", DateTimeOffset.UtcNow.AddDays(3), sellerA.Id);
+            var aEnded = await repository.Create("A avslutad", DateTimeOffset.UtcNow.AddDays(-1), sellerA.Id);
+            var bOngoing = await repository.Create("B pågående", DateTimeOffset.UtcNow.AddDays(3), sellerB.Id);
+
+            // Act: bara A:s auktioner (regel L10)
+            var auctions = await repository.GetAll(sellerId: sellerA.Id);
+
+            // Assert: A:s båda finns med, B:s finns inte, och alla har A som säljare
+            var ids = auctions.Select(a => a.Id).ToList();
+            Assert.Contains(aOngoing.Id, ids);
+            Assert.Contains(aEnded.Id, ids);
+            Assert.DoesNotContain(bOngoing.Id, ids);
+            Assert.All(auctions, a => Assert.Equal(sellerA.Id, a.SellerId));
+            Assert.Equal(2, auctions.Count);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(sellerA.Id);
+            await DeleteSellerAndAuctions(sellerB.Id);
+        }
+    }
 }
