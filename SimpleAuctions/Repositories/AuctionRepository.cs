@@ -9,7 +9,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
         ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
 
-    public async Task<List<Auction>> GetAll(AuctionSort sort = AuctionSort.Id)
+    public async Task<List<Auction>> GetAll(AuctionSort sort = AuctionSort.Id, int? sellerId = null)
     {
         // Bara fasta kolumnnamn kommer in i SQL-frågan, aldrig text från användaren.
         // Namn sorteras i svensk ordning, Å, Ä och Ö efter Z (regel L4).
@@ -22,8 +22,13 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         };
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
+        // Med sellerId visas bara den säljarens auktioner, både pågående och avslutade (regel L10).
+        // Värdet skickas som parameter, aldrig in i SQL-texten.
+        string where = sellerId.HasValue ? "WHERE seller_id = @sellerId " : "";
         await using var command = new MySqlCommand(
-            $"SELECT id, name, end_time, seller_id FROM auctions ORDER BY {orderBy};", connection);
+            $"SELECT id, name, end_time, seller_id FROM auctions {where}ORDER BY {orderBy};", connection);
+        if (sellerId.HasValue)
+            command.Parameters.AddWithValue("@sellerId", sellerId.Value);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())
