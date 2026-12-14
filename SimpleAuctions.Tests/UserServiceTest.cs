@@ -44,6 +44,5 @@ public class UserServiceTest
         Assert.Equal(1, result.User?.Id);
         await repository.Received(1).Create("luffy@onepiece.test", "hashat-losenord");
     }
-
-
 }
+
