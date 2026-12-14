@@ -163,4 +163,29 @@ public class AuctionRulesTest
         var ok = AuctionRules.TryParseSort(sort, out _);
         Assert.False(ok); // L7, endpointen svarar 400
     }
+
+    // Filter på säljare (regel L10 och L11)
+    [Theory]
+    [InlineData("me", true)]                     // L10
+    [InlineData("Me", true)]                     // L11, jfr L6
+    [InlineData("ME", true)]                     // L11, jfr L6
+    [InlineData("", false)]                      // L11, jfr L8, ?seller=
+    [InlineData(null, false)]                    // L11, jfr L8, ingen seller alls
+    public void TryParseSeller_ReturnsTrue_WhenSellerIsAllowed(string? seller, bool expectedOnlyMine)
+    {
+        var ok = AuctionRules.TryParseSeller(seller, out var onlyMine);
+        Assert.True(ok);
+        Assert.Equal(expectedOnlyMine, onlyMine);
+    }
+
+    [Theory]
+    [InlineData("hack")]                         // L11, jfr L7
+    [InlineData("5")]                            // L11, ?seller=5
+    [InlineData(" me")]                          // L11, mellanslag före
+    [InlineData("me;DROP TABLE auctions")]       // L11, SQL-injektion, jfr L7
+    public void TryParseSeller_ReturnsFalse_WhenSellerIsUnknown(string seller)
+    {
+        var ok = AuctionRules.TryParseSeller(seller, out _);
+        Assert.False(ok); // L11, endpointen svarar 400
+    }
 }
