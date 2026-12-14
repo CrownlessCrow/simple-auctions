@@ -14,7 +14,7 @@ public static class AuctionEndpoints
             // Läser sort direkt från query, så att två sort-värden kan upptäckas (regel L7)
             var sortValues = context.Request.Query["sort"];
             if (sortValues.Count > 1 || !AuctionRules.TryParseSort(sortValues.FirstOrDefault(), out var sort))
-                return Results.BadRequest(new { message = "Unknown sort value. Allowed values: name, endTime." });
+                return Results.BadRequest(new { message = "Okänt värde för status. Tillåtet värde: active." });
 
             return Results.Ok(await repository.GetAll(sort));
         });
