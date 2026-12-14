@@ -199,17 +199,30 @@ public class AuctionRepositoryTest
         }
     }
 
-    [Fact]
-    public async Task GetAll_WithoutSort_OrderedById()
+        [Fact]
+        public async Task GetAll_WithoutSort_OrderedById()
+        {
+            // Arrange (regel L8)
+            var repository = CreateRepository();
+
+            // Act
+            var auctions = await repository.GetAll();
+
+            // Assert
+            Assert.NotEmpty(auctions);
+            Assert.Equal(auctions.Select(a => a.Id).Order(), auctions.Select(a => a.Id));
+        }
+        [Fact]
+    public async Task GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow()
     {
-        // Arrange (regel L8)
+        // Arrange (regel L2)
         var repository = CreateRepository();
 
         // Act
-        var auctions = await repository.GetAll();
+        var auctions = await repository.GetAll(activeOnly: true);
 
         // Assert
         Assert.NotEmpty(auctions);
-        Assert.Equal(auctions.Select(a => a.Id).Order(), auctions.Select(a => a.Id));
+        Assert.All(auctions, a => Assert.True(a.EndTime > DateTimeOffset.UtcNow));
     }
 }
