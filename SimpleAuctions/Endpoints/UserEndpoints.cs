@@ -29,7 +29,7 @@ public static class UserEndpoints
             /*
             if (email.Length > 254 || !MailAddress.TryCreate(email, out var address) || address.Address != email
             || string.IsNullOrWhiteSpace(data.Password) || data.Password.Length > 128)
-            return Results.BadRequest(new { message = "A valid email and password (1–128 characters) are required." });
+            return Results.BadRequest(new { message = "En giltig e-postadress och ett lösenord (1–128 tecken) krävs." });
             */
 
 
@@ -42,7 +42,7 @@ public static class UserEndpoints
             }
             catch (MySqlException ex) when (ex.Number == 1062)
             {
-                return Results.Conflict(new { message = "Email is already registered." });
+                return Results.Conflict(new { message = "E-postadressen är redan registrerad." });
             }
         });
         // Endast egen användare; inga lösenordshashar i API-svaren.

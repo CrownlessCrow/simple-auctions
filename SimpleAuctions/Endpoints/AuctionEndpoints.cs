@@ -14,9 +14,14 @@ public static class AuctionEndpoints
             // Läser sort direkt från query, så att två sort-värden kan upptäckas (regel L7)
             var sortValues = context.Request.Query["sort"];
             if (sortValues.Count > 1 || !AuctionRules.TryParseSort(sortValues.FirstOrDefault(), out var sort))
-                return Results.BadRequest(new { message = "Unknown sort value. Allowed values: name, endTime." });
+                return Results.BadRequest(new { message = "Okänt sorteringsvärde. Tillåtna värden: name, endTime." });
 
-            return Results.Ok(await repository.GetAll(sort));
+            // L2: ?status=active, okänt värde ger 400
+            var statusValues = context.Request.Query["status"];
+            if (statusValues.Count > 1 || !AuctionRules.TryParseStatus(statusValues.FirstOrDefault(), out bool activeOnly))
+                return Results.BadRequest(new { message = "Okänt värde för status. Tillåtet värde: active." });
+
+            return Results.Ok(await repository.GetAll(sort, activeOnly));
         });
         group.MapGet("/{id:int}", async (int id, IAuctionRepository auctions, BidRepository bids) =>
         {
@@ -27,32 +32,61 @@ public static class AuctionEndpoints
             var highest = history.FirstOrDefault();
             return Results.Ok(new
             {
-                auction.Id, auction.Name, auction.EndTime, auction.SellerId,
-                ended, currentPrice = highest?.Amount,
-                winnerId = ended ? highest?.BuyerId : null,
+                auction.Id,
+                auction.Name,
+                auction.EndTime,
+                auction.SellerId,
+                auction.Cancelled,
+                ended,
+                currentPrice = highest?.Amount,
+                winnerId = ended && !auction.Cancelled ? highest?.BuyerId : null,
                 bids = history
             });
         });
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
             int? sellerId = context.Session.GetInt32("UserId");
-            if (sellerId is null) return Results.Unauthorized();
+            if (sellerId is null) return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
             if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
-                return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
+                return Results.BadRequest(new { message = "Namn (1–200 tecken) och en sluttid i framtiden krävs." });
             var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
-            });
-
-
-                // Auktioner man har budat på, även avslutade. Kräver inloggning.
-            group.MapGet("/bidded", async (HttpContext context, IAuctionRepository repository) =>
+        });
+        group.MapPost("/{id:int}/cancel", async (int id, HttpContext context, IAuctionRepository auctions, IUserRepository users) =>
             {
                 int? userId = context.Session.GetInt32("UserId");
                 if (userId is null)
-                    return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
+                    return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: StatusCodes.Status401Unauthorized);
 
-                return Results.Ok(await repository.GetByBidder(userId.Value));
+                var user = await users.GetById(userId.Value);
+                if (user is null)
+                    return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: StatusCodes.Status401Unauthorized);
+
+                var auction = await auctions.GetById(id);
+                if (auction is null)
+                    return Results.NotFound(new { message = "Auktionen hittades inte." });
+
+                string? error = AdminRules.Validate(user, auction, DateTimeOffset.UtcNow);
+                if (error is not null)
+                {
+                    if (!user.IsAdmin)
+                        return Results.Json(new { message = error }, statusCode: StatusCodes.Status403Forbidden);
+                    return Results.BadRequest(new { message = error });
+                }
+
+                await auctions.Cancel(id);
+                return Results.Ok(new { message = "Auktionen är avbruten." });
             });
-        }
+
+        // Auktioner man har budat på, även avslutade. Kräver inloggning.
+        group.MapGet("/bidded", async (HttpContext context, IAuctionRepository repository) =>
+        {
+            int? userId = context.Session.GetInt32("UserId");
+            if (userId is null)
+                return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
+
+            return Results.Ok(await repository.GetByBidder(userId.Value));
+        });
     }
+}

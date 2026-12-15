@@ -118,6 +118,34 @@ public class AuctionRepositoryTest
         }
     }
 
+    [Fact]
+    public async Task Cancel_ExistingAuction_SetsCancelledToTrue()
+    {
+        // Arrange - förberedder
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        string email = $"{Guid.NewGuid()}@testmail.se";
+        var user = await userRepository.Create(email, "12345678");
+        var auction = await repository.Create("Treväxlad cykel", DateTimeOffset.UtcNow.AddDays(3), user.Id);
+
+        try
+        {
+            Assert.False(auction.Cancelled);
+
+            // Act - genomför
+            await repository.Cancel(auction.Id);
+            var cancelledAuction = await repository.GetById(auction.Id);
+
+            // Assert - kontrollera
+            Assert.NotNull(cancelledAuction);
+            Assert.True(cancelledAuction.Cancelled);
+        }
+        finally
+        {
+            await DeleteTestData(auction.Id, user.Id);
+        }
+    }
+
     // Tar bort alla auktioner för en säljare och sedan säljaren
     private static async Task DeleteSellerAndAuctions(int userId)
     {
@@ -212,6 +240,7 @@ public class AuctionRepositoryTest
         Assert.NotEmpty(auctions);
         Assert.Equal(auctions.Select(a => a.Id).Order(), auctions.Select(a => a.Id));
     }
+<<<<<<< HEAD
     [Fact]
     public async Task GetByBidder_ReturnsAuctionsWithOwnBids_IncludingEnded()
     {
@@ -277,5 +306,20 @@ public class AuctionRepositoryTest
             command.Parameters.AddWithValue("@buyer", buyerId);
             await command.ExecuteNonQueryAsync();
         }
+=======
+
+    [Fact]
+    public async Task GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow()
+    {
+        // Arrange (regel L2)
+        var repository = CreateRepository();
+
+        // Act
+        var auctions = await repository.GetAll(activeOnly: true);
+
+        // Assert
+        Assert.NotEmpty(auctions);
+        Assert.All(auctions, a => Assert.True(a.EndTime > DateTimeOffset.UtcNow));
+>>>>>>> 1bf224a5e608ceaccc962d58d2765dcbbc84dd17
     }
 }

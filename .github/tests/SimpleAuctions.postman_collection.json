@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "155da8a0-f858-4295-a06a-300c551cba74",
+    "_postman_id": "8ae92489-9c2a-4c31-a254-d1e9d4f4f5e9",
     "name": "Testfall Auction API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60358923",
-    "_collection_link": "https://go.postman.co/collection/60688781-155da8a0-f858-4295-a06a-300c551cba74?source=collection_link"
+    "_exporter_id": "60688781",
+    "_collection_link": "https://go.postman.co/collection/60688781-8ae92489-9c2a-4c31-a254-d1e9d4f4f5e9?source=collection_link"
   },
   "item": [
     {
@@ -196,7 +196,7 @@
                 "exec": [
                   "pm.test(\"C2-P01 Lösenord 7 tecken: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Password must be at least 8 characters.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Lösenordet måste ha minst 8 tecken.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -335,7 +335,7 @@
                 "exec": [
                   "pm.test(\"C2-P04 Lösenord 129 tecken: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Password must be at most 128 characters.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Lösenordet får ha högst 128 tecken.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -376,7 +376,7 @@
                 "exec": [
                   "pm.test(\"C2-P05 Lösenord bara mellanslag: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Password must be at least 8 characters.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Lösenordet måste ha minst 8 tecken.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -417,7 +417,7 @@
                 "exec": [
                   "pm.test(\"C2-P06 Lösenord saknas (null): svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Password must be at least 8 characters.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Lösenordet måste ha minst 8 tecken.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -666,7 +666,7 @@
                 "exec": [
                   "pm.test(\"C2-E04 Saknar @: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -707,7 +707,7 @@
                 "exec": [
                   "pm.test(\"C2-E05 Saknar domän: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -748,7 +748,7 @@
                 "exec": [
                   "pm.test(\"C2-E06 Saknar lokal del: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -789,7 +789,7 @@
                 "exec": [
                   "pm.test(\"C2-E07 Dubbla @: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -830,7 +830,7 @@
                 "exec": [
                   "pm.test(\"C2-E08 Mellanslag inuti: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -871,7 +871,7 @@
                 "exec": [
                   "pm.test(\"C2-E09 Visningsnamn före adressen: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -912,7 +912,7 @@
                 "exec": [
                   "pm.test(\"C2-E10 Tom e-post: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -953,7 +953,7 @@
                 "exec": [
                   "pm.test(\"C2-E12 E-post null: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -1060,7 +1060,7 @@
                 "exec": [
                   "pm.test(\"C2-E14 E-post 255 tecken: svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -1154,7 +1154,7 @@
                 "exec": [
                   "pm.test(\"C2-D01 Samma e-post igen: svarar 409\", () => {",
                   "    pm.response.to.have.status(409);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Email is already registered.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"E-postadressen är redan registrerad.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -1195,7 +1195,7 @@
                 "exec": [
                   "pm.test(\"C2-D02 Samma e-post med andra versaler: svarar 409\", () => {",
                   "    pm.response.to.have.status(409);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Email is already registered.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"E-postadressen är redan registrerad.\");",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -1511,7 +1511,7 @@
                 "exec": [
                   "pm.test(\"TF-L4: Tom e-post ger 400 med meddelande\", () => {\r",
                   "    pm.expect(pm.response.code).to.equal(400);\r",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Email and password are required.\");\r",
+                  "    pm.expect(pm.response.json().message).to.equal(\"E-post och lösenord krävs.\");\r",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -3271,7 +3271,7 @@
                 "exec": [
                   "pm.test(\"TF-B3: Bud -100 kr nekas med 400\", () => {\r",
                   "    pm.expect(pm.response.code).to.equal(400);\r",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Amount must be greater than zero.\");\r",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Beloppet måste vara större än noll.\");\r",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -3327,7 +3327,7 @@
                 "exec": [
                   "pm.test(\"TF-B4: Tre decimaler nekas med 400\", () => {\r",
                   "    pm.expect(pm.response.code).to.equal(400);\r",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Amount must have at most two decimal places.\");\r",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Beloppet får ha högst två decimaler.\");\r",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -3391,7 +3391,7 @@
                 "exec": [
                   "pm.test(\"TF-B5: Bud lika med högsta nekas med 400\", () => {\r",
                   "    pm.expect(pm.response.code).to.equal(400);\r",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Amount must be at least 1 higher than the current highest bid\");\r",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Beloppet måste vara minst 1 kr högre än det högsta budet.\");\r",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -3455,7 +3455,7 @@
                 "exec": [
                   "pm.test(\"TF-B6: Bud högsta + 0,99 nekas med 400\", () => {\r",
                   "    pm.expect(pm.response.code).to.equal(400);\r",
-                  "    pm.expect(pm.response.json().message).to.equal(\"Amount must be at least 1 higher than the current highest bid\");\r",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Beloppet måste vara minst 1 kr högre än det högsta budet.\");\r",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -3763,9 +3763,575 @@
       ]
     },
     {
-      "name": "Testfall lista auktioner",
-      "description": "C7: sortering av GET /api/auctions, regel L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
+      "name": "Testfall Avbryt auktion",
       "item": [
+        {
+          "name": "Logga in (Ej admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L1: Rätt inloggning ger 200\", () => {\r",
+                  "    pm.expect(pm.response.code).to.eql(200);\r",
+                  "    pm.expect(pm.response.json().user.email).to.eql(pm.environment.get(\"userEmail\").toLowerCase())});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"email\": \"{{userEmail}}\", \"password\": \"{{userPassword}}\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Skapa auktion",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"cancelAuctionId\", pm.response.json().id || pm.response.json().auction?.id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                ""
+              ]
+            },
+            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Cancel-1 Ej admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Vanlig användare får 403 Forbidden\", function () {\r",
+                  "    pm.expect(pm.response.code).to.eql(403);\r",
+                  "});\r",
+                  "pm.test(\"Felmeddelande säger att bara admin får avbryta\", function () {\r",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Bara admin kan avbryta auktioner.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{cancelAuctionId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{cancelAuctionId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logga in (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Admin-inloggning ger 200 OK\", function () {\r",
+                  "    pm.expect(pm.response.code).to.eql(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"admin@onepiece.test\",\r\n  \"password\": \"{{userPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Cancel-2 Admin avbryter (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Admin får 200 OK vid avbrytning\", function () {\r",
+                  "    pm.expect(pm.response.code).to.eql(200);\r",
+                  "});\r",
+                  "pm.test(\"Svaret bekräftar att auktionen avbröts\", function () {\r",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Auktionen är avbruten.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{cancelAuctionId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{cancelAuctionId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Cancel-3 Redan avbruten (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Redan avbruten auktion ger 400 Bad Request\", function () {\r",
+                  "    pm.expect(pm.response.code).to.eql(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{cancelAuctionId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{cancelAuctionId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Cancel-4 Okänd auktion (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Okänd auktion ger 404 Not Found\", function () {\r",
+                  "    pm.expect(pm.response.code).to.eql(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/999999/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "999999",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Cancel-5 Kontrollera cancelled (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"GET avbruten auktion ger 200 OK\", function () {\r",
+                  "    pm.expect(pm.response.code).to.eql(200);\r",
+                  "});\r",
+                  "pm.test(\"Auktionen har cancelled: true\", function () {\r",
+                  "    pm.expect(pm.response.json().cancelled).to.eql(true);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{cancelAuctionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{cancelAuctionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logga ut",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Cancel-6 Utloggad (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Utloggad användare får 401 Unauthorized\", function () {\r",
+                  "    pm.expect(pm.response.code).to.eql(401);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{cancelAuctionId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{cancelAuctionId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Testfall lista auktioner",
+      "description": "C7: lista aktiva och sortering av GET /api/auctions, regel L2 och L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
+      "item": [
+        {
+          "name": "C7-01b Lista aktiva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-01b: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-01b: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-01b: Bara aktiva auktioner, sluttid efter nu (regel L2)\", () => {",
+                  "    const nu = Date.now();",
+                  "    pm.response.json().forEach(a => {",
+                  "        pm.expect(new Date(a.endTime).getTime(), `auktion ${a.id} är avslutad`).to.be.above(nu);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+,
+        {
+          "name": "C7-03 Filter status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-03: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-03: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-03: Bara aktiva auktioner, sluttid efter nu (regel L2)\", () => {",
+                  "    const nu = Date.now();",
+                  "    pm.response.json().forEach(a => {",
+                  "        pm.expect(new Date(a.endTime).getTime(), `auktion ${a.id} är avslutad`).to.be.above(nu);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+,
         {
           "name": "C7-08 Utan sortering",
           "event": [
@@ -4303,7 +4869,9 @@
           },
           "response": []
         }
+
       ],
+      "description": "C7: sortering av GET /api/auctions, regel L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
       "event": [
         {
           "listen": "prerequest",
@@ -4384,6 +4952,64 @@
           "response": []
         },
         {
+          "name": "TF-C4a6 Skapa auktion utloggad",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-C4a6: Auktionen skapas inte ger 401\", () => \r",
+                  "    {pm.response.to.have.status(401)});\r",
+                  "\r",
+                  "pm.test(\"TF-C4a6: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
+                  "    });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
+            },
+            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+          },
+          "response": []
+        },
+        {
           "name": "TF-C4b5 Hämta auktion utloggad",
           "event": [
             {
@@ -4440,6 +5066,66 @@
                 "api",
                 "auctions",
                 "{{auctionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-B8 Lägga bud ej inloggad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-B8: Bud utan inloggning ger 401\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(401);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TF-B8: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
+                  "    });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"amount\": 6000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{bidAuctionId}}",
+                "bids"
               ]
             }
           },
@@ -4544,7 +5230,7 @@
                 "exec": [
                   "pm.test(\"C2-E11 Domän utan punkt (a@localhost): svarar 400\", () => {",
                   "    pm.response.to.have.status(400);",
-                  "    pm.expect(pm.response.json().message).to.equal(\"A valid email is required.\");",
+                  "    pm.expect(pm.response.json().message).to.equal(\"En giltig e-postadress krävs.\");",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -4690,124 +5376,6 @@
                 "login"
               ]
             }
-          },
-          "response": []
-        },
-        {
-          "name": "Fixad i koden: TF-B8 Lägga bud ej inloggad",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"TF-B8: Bud utan inloggning ger 401\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(401);\r",
-                  "});\r",
-                  "\r",
-                  "pm.test(\"TF-B8: Felmeddelande\", () => {\r",
-                  "    const json = pm.response.json();\r",
-                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
-                  "    });"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  ""
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"amount\": 6000\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions",
-                "{{bidAuctionId}}",
-                "bids"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Fixad i koden: TF-C4a6 Skapa auktion utloggad",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"TF-C4a6: Auktionen skapas inte ger 401\", () => \r",
-                  "    {pm.response.to.have.status(401)});\r",
-                  "\r",
-                  "pm.test(\"TF-C4a6: Felmeddelande\", () => {\r",
-                  "    const json = pm.response.json();\r",
-                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
-                  "    });"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions"
-              ]
-            },
-            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
           },
           "response": []
         }

@@ -16,7 +16,7 @@ public static class BidEndpoints
         group.MapPost("", async (int id, CreateBidDto data, HttpContext context, BidRepository repository) =>
         {
             int? buyerId = context.Session.GetInt32("UserId");
-            if (buyerId is null) return Results.Unauthorized();
+            if (buyerId is null) return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
             var result = await repository.Create(id, data.Amount, buyerId.Value);
             if (!result.Found) return Results.NotFound();
             if (result.Error is not null) return Results.BadRequest(new { message = result.Error });
