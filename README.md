@@ -114,8 +114,15 @@ Vidareutveckla startpunkten med testning, dokumentation och små funktionella st
 
 ## Driftsättning (Render)
 
-Vid push till `main` och gröna tester i `test.yml` körs `.github/workflows/deploy.yml` i GitHub Environment `production` (kräver manuellt godkännande).
+**Live-API:** https://simple-auctions-kw9b.onrender.com (gratisnivån somnar efter cirka 15 min, första anropet kan ta upp till en minut)
+
+- Hälsokontroll: `GET /health`
+- Exempel: `GET /api/auctions`
+
+Vid push till `main` och gröna tester i `test.yml` körs `.github/workflows/deploy.yml` i GitHub Environment `production` (kräver manuellt godkännande av en i gruppen).
 
 - **Secrets (`production`):** `RENDER_DEPLOY_HOOK_URL`, `RENDER_API_KEY`
 - **Variables (`production`):** `RENDER_SERVICE_ID`, `API_HEALTH_URL`
-- **Render:** Bygger och kör `Dockerfile` (.NET 10) med miljövariabeln `ConnectionStrings__DefaultConnection` kopplad till MySQL. Efter deploy verifieras `GET /health` och `GET /api/auctions` (`200 OK`).
+- **Repository secret:** `DB_PASSWORD` (bara för testdatabasen i CI)
+- **Render:** Bygger och kör `Dockerfile` (.NET 10). Auto-Deploy är avstängt, så bara pipelinen kan deploya. Miljövariabeln `ConnectionStrings__AuctionDatabase` pekar på skolans MySQL-server (Render har ingen MySQL), med SSL.
+- **Verifiering efter deploy:** väntar tills Render visar `live`, sedan `GET /health` och `GET /api/auctions` (`200 OK`). Det andra anropet bevisar att API:t når databasen.
