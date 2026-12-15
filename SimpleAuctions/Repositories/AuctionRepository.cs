@@ -9,7 +9,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
         ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
 
-    public async Task<List<Auction>> GetAll(AuctionSort sort = AuctionSort.Id)
+    public async Task<List<Auction>> GetAll(AuctionSort sort = AuctionSort.Id, bool activeOnly = false)
     {
         // Bara fasta kolumnnamn kommer in i SQL-frågan, aldrig text från användaren.
         // Namn sorteras i svensk ordning, Å, Ä och Ö efter Z (regel L4).
@@ -20,6 +20,10 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
             AuctionSort.EndTime => "end_time, id",
             _ => "id"
         };
+
+        // L2: bara auktioner vars sluttid ligger efter nu
+        string where = activeOnly ? "WHERE end_time > UTC_TIMESTAMP(6) " : "";
+
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(

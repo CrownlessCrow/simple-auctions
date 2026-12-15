@@ -4228,7 +4228,110 @@
     },
     {
       "name": "Testfall lista auktioner",
+      "description": "C7: lista aktiva och sortering av GET /api/auctions, regel L2 och L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
       "item": [
+        {
+          "name": "C7-01b Lista aktiva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-01b: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-01b: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-01b: Bara aktiva auktioner, sluttid efter nu (regel L2)\", () => {",
+                  "    const nu = Date.now();",
+                  "    pm.response.json().forEach(a => {",
+                  "        pm.expect(new Date(a.endTime).getTime(), `auktion ${a.id} är avslutad`).to.be.above(nu);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+,
+        {
+          "name": "C7-03 Filter status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-03: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-03: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-03: Bara aktiva auktioner, sluttid efter nu (regel L2)\", () => {",
+                  "    const nu = Date.now();",
+                  "    pm.response.json().forEach(a => {",
+                  "        pm.expect(new Date(a.endTime).getTime(), `auktion ${a.id} är avslutad`).to.be.above(nu);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+,
         {
           "name": "C7-08 Utan sortering",
           "event": [
@@ -4766,6 +4869,7 @@
           },
           "response": []
         }
+
       ],
       "description": "C7: sortering av GET /api/auctions, regel L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
       "event": [

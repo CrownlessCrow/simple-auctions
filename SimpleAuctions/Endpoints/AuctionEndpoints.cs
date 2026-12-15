@@ -16,7 +16,12 @@ public static class AuctionEndpoints
             if (sortValues.Count > 1 || !AuctionRules.TryParseSort(sortValues.FirstOrDefault(), out var sort))
                 return Results.BadRequest(new { message = "Okänt sorteringsvärde. Tillåtna värden: name, endTime." });
 
-            return Results.Ok(await repository.GetAll(sort));
+            // L2: ?status=active, okänt värde ger 400
+            var statusValues = context.Request.Query["status"];
+            if (statusValues.Count > 1 || !AuctionRules.TryParseStatus(statusValues.FirstOrDefault(), out bool activeOnly))
+                return Results.BadRequest(new { message = "Okänt värde för status. Tillåtet värde: active." });
+
+            return Results.Ok(await repository.GetAll(sort, activeOnly));
         });
         group.MapGet("/{id:int}", async (int id, IAuctionRepository auctions, BidRepository bids) =>
         {
