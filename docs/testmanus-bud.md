@@ -9,6 +9,7 @@ Underlag: Use Case "Lägga bud" och TF1–TF8 i `docs/testmanus.md`, charter C1 
 - API:et igång (`dotnet run` i `SimpleAuctions/`), MySQL-containern i Docker igång.
 - Testat mot `main`, commit `4cd2d41`.
 - Omtest 14/12 (TF-B8, TF-B11–B13) mot `main` efter merge av #22, lokalt API.
+- Meddelandena i TF-B2 och TF-B4 är på svenska sedan #30 (15/12).
 - Postman: collection "Testfall Auction API" (`.github/tests/SimpleAuctions.postman_collection.json`), environment `AuctionApiEnv` (`{{baseUrl}}`).
 - Två användare: en **budgivare** och en **säljare** (registrerade via `POST /api/users`, eftersom seed-användarna inte kan logga in).
 - En pågående auktion som någon annan äger (här: auktion 1) och en auktion som budgivaren själv äger (skapad med `POST /api/auctions`).
@@ -28,13 +29,13 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | ID | Regel | Teknik | Testdata | Förväntat | Faktiskt | Status | Automatiseras som |
 |---|---|---|---|---|---|---|---|
 | TF-B1 | Giltigt bud | EK giltig | auktion 1, 5000 | 201 | 201 (2/12) | ✅ | API |
-| TF-B2 | R1 > 0 | GV | 0 | 400 "Amount must be greater than zero." | 201 före fix (25/11), 400 efter fix (28/11, 2/12) | ✅ | Enhet + API |
+| TF-B2 | R1 > 0 | GV | 0 | 400 "Beloppet måste vara större än noll." | 201 före fix (25/11), 400 efter fix (28/11, 2/12) | ✅ | Enhet + API |
 | TF-B3 | R1 > 0 | EK ogiltig | −100 | 400 | 400 (2/12) | ✅ | Enhet + API |
-| TF-B4 | R2 max två decimaler | EK ogiltig | 10,555 | 400 "Amount must have at most two decimal places." | 400 (29/11, 2/12) | ✅ | Enhet + API |
+| TF-B4 | R2 max två decimaler | EK ogiltig | 10,555 | 400 "Beloppet får ha högst två decimaler." | 400 (29/11, 2/12) | ✅ | Enhet + API |
 | TF-B5 | R4 minst +1 kr | GV | lika med högsta (5000) | 400 | 201 före fix (28/11), 400 efter fix (29/11, 2/12) | ✅ | Enhet + API |
 | TF-B6 | R4 minst +1 kr | GV | högsta + 0,99 (5000,99) | 400 | 400 (2/12) | ✅ | Enhet + API |
 | TF-B7 | R4 minst +1 kr | GV | högsta + 1 (5001) | 201 | 201 (2/12) | ✅ | Enhet + API |
-| TF-B8 | Inloggning krävs | Beh | utloggad, 6000 | 401 | 401 (29/11, 2/12, 14/12) | ✅ (felmeddelande saknas, kommer i #31) | API |
+| TF-B8 | Inloggning krävs | Beh | utloggad, 6000 | 401 | 401 (29/11, 2/12, 14/12, 15/12) | ✅ (felmeddelande "Du behöver vara inloggad." sedan #31, 15/12) | API |
 | TF-B9 | Auktionen finns | Neg | auktion 9999, 100 | 404 | 404 (2/12) | ✅ | API |
 | TF-B10 | R5 inte egen auktion | Beh | säljaren budar på egen auktion, 100 | 403 | **201** (2/12) | ❌ Bugg | Enhet (finns) + API (rött först) |
 | TF-B11 | Ogiltig body | Neg | `{ "amount": "abc" }` | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
@@ -77,4 +78,4 @@ R4 (29/11), lösenordet (30/11) och R5 (2/12) visar samma sak tre gånger: regel
 - Ska man få buda över sitt eget högsta bud? (C1 #12, idag tillåtet, står inte i `regler.md`)
 - När läggs `start_price` till i `auctions`? (TF-B14, Idas område)
 - Ska `{ }` (amount saknas) ge ett eget meddelande, t.ex. "Amount is required"? (C1 #17b)
-- R4-meddelandet saknar punkt i slutet (C1 #13).
+- ~~R4-meddelandet saknar punkt i slutet (C1 #13).~~ Löst i #30 (15/12).
