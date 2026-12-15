@@ -45,10 +45,10 @@ public static class AuthEndpoints
         group.MapGet("", async (HttpContext context, IUserRepository repository) =>
         {
             int? id = context.Session.GetInt32("UserId");
-            if (id is null) return Results.Unauthorized();
+            if (id is null) return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
             var user = await repository.GetById(id.Value);
-            return user is null ? Results.Unauthorized()
-                : Results.Ok(new { authenticated = true, user = new UserResponseDto(user.Id, user.Email) });
+            return user is null ? Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401)
+            : Results.Ok(new { authenticated = true, user = new UserResponseDto(user.Id, user.Email) });
         });
         group.MapDelete("", (HttpContext context) =>
         {
