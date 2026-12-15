@@ -2,6 +2,8 @@
 
 Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`) · status för C4a och automatiseringen uppdaterad 7 dec 2026 (Gry)
 
+> Ögonblicksbild. Huvuddelen beskriver läget 2026-12-07. Avsnitt med eget datum gäller det datumet. Aktuell status för reglerna finns i [docs/regler.md](regler.md). Testerna som körs i CI är Postman-filen och xUnit-projekten, se [README](../README.md).
+
 ## Syfte och arbetsordning
 
 Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa. Skriver lite här.
