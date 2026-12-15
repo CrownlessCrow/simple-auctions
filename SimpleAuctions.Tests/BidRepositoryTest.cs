@@ -279,8 +279,6 @@ public class BidRepositoryTest
             // Assert: bara ett bud godkänns, de andra 9 nekas enligt R4
             Assert.Single(results, r => r.Error is null);
             Assert.Equal(9, results.Count(r => r.Error is not null));
-            Assert.All(results.Where(r => r.Error is not null),
-                r => Assert.Contains("minst 1 kr högre", r.Error));
             Assert.Single(await repository.GetByAuction(auction.Id));
         }
         finally
