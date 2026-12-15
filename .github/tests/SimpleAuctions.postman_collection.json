@@ -1,10 +1,9 @@
 {
   "info": {
-    "_postman_id": "8ae92489-9c2a-4c31-a254-d1e9d4f4f5e9",
+    "_postman_id": "707893dd-788d-4914-bd65-2c5a0fc33f1b",
     "name": "Testfall Auction API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60688781",
-    "_collection_link": "https://go.postman.co/collection/60688781-8ae92489-9c2a-4c31-a254-d1e9d4f4f5e9?source=collection_link"
+    "_exporter_id": "60688781"
   },
   "item": [
     {
@@ -3764,8 +3763,74 @@
     },
     {
       "name": "Testfall lista auktioner",
-      "description": "C7: lista aktiva och sortering av GET /api/auctions, regel L2 och L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
       "item": [
+        {
+          "name": "Förberedelse: skapa auktion Copy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Auktionen skapades korrekt (201)\", function () {\r",
+                  "    pm.response.to.have.status(201)});\r",
+                  "pm.test(\"SellerId är samma som userId\", function() {\r",
+                  "    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get(\"userId\"))});\r",
+                  "\r",
+                  "if(pm.response.code === 201)\r",
+                  "{\r",
+                  "    pm.environment.set(\"bidAuctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());\r",
+                  "}\r",
+                  "else\r",
+                  "{\r",
+                  "    pm.environment.unset(\"bidAuctionId\")\r",
+                  "}\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"BidTest\", \"endTime\": \"{{futureTime}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                ""
+              ]
+            },
+            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+          },
+          "response": []
+        },
         {
           "name": "C7-01b Lista aktiva",
           "event": [
@@ -3815,8 +3880,7 @@
             }
           },
           "response": []
-        }
-,
+        },
         {
           "name": "C7-03 Filter status",
           "event": [
@@ -3866,8 +3930,7 @@
             }
           },
           "response": []
-        }
-,
+        },
         {
           "name": "C7-08 Utan sortering",
           "event": [
@@ -4404,10 +4467,269 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "TF-L10a Mina auktioner Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L10a: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"TF-L10a: Bara mina auktioner\", () => {",
+                  "    const auctions = pm.response.json();",
+                  "",
+                  "    pm.expect(auctions).to.be.an(\"array\").and.not.to.be.empty;",
+                  "        auctions.forEach(a => ",
+                  "    pm.expect(a.sellerId).to.eql(Number(pm.environment.get",
+                  "    (\"userId\"))));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\"\r\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "me"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L11a Versaler ME Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L11a: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"TF-L11a: Bara mina auktioner\", () => {",
+                  "    const auctions = pm.response.json();",
+                  "",
+                  "    pm.expect(auctions).to.be.an(\"array\").and.not.to.be.empty;",
+                  "        auctions.forEach(a => ",
+                  "    pm.expect(a.sellerId).to.eql(Number(pm.environment.get",
+                  "    (\"userId\"))));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=ME",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "ME"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L11b Tomt seller Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L11b: Status 200 och även andras auktioner\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const me = Number(pm.environment.get(\"userId\"));",
+                  "    pm.expect(pm.response.json().some(a => a.sellerId ",
+                  "!== me)).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L11c Okänt värde Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L11c: Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"TF-L11c: Felmeddelande\", () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=hack",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "hack"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L11d Annat id Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L11d: Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"TF-L11d: Felmeddelande\", () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
         }
-
       ],
-      "description": "C7: sortering av GET /api/auctions, regel L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
+      "description": "C7: lista aktiva och sortering av GET /api/auctions, regel L2 och L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.\n\nTF-L10a och TF-L11a–d: egna auktioner med ?seller=me, regel L10 och L11.",
       "event": [
         {
           "listen": "prerequest",
@@ -4482,6 +4804,106 @@
                 "api",
                 "auth",
                 "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L10b Mina auktioner utloggad Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L10b: Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"TF-L10b: Felmeddelande\", () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "me"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L10c Alla auktioner utloggad Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L10c: Listan är öppen utan inloggning (L1)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\").and.not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
               ]
             }
           },
