@@ -22,12 +22,12 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         };
 
         // L2: bara auktioner vars sluttid ligger efter nu
-        string where = activeOnly ? "WHERE end_time > UTC_TIMESTAMP(6) " : "";
+        string where = activeOnly ? "WHERE end_time > UTC_TIMESTAMP(6) AND cancelled = 0 " : "";
 
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            $"SELECT id, name, end_time, seller_id, cancelled FROM auctions ORDER BY {orderBy};", connection);
+            $"SELECT id, name, end_time, seller_id, cancelled FROM auctions {where}ORDER BY {orderBy};", connection);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())
