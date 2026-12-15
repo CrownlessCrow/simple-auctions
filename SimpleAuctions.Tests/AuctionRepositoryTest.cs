@@ -240,7 +240,6 @@ public class AuctionRepositoryTest
         Assert.NotEmpty(auctions);
         Assert.Equal(auctions.Select(a => a.Id).Order(), auctions.Select(a => a.Id));
     }
-<<<<<<< HEAD
     [Fact]
     public async Task GetByBidder_ReturnsAuctionsWithOwnBids_IncludingEnded()
     {
@@ -306,7 +305,7 @@ public class AuctionRepositoryTest
             command.Parameters.AddWithValue("@buyer", buyerId);
             await command.ExecuteNonQueryAsync();
         }
-=======
+    }
 
     [Fact]
     public async Task GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow()
@@ -320,6 +319,5 @@ public class AuctionRepositoryTest
         // Assert
         Assert.NotEmpty(auctions);
         Assert.All(auctions, a => Assert.True(a.EndTime > DateTimeOffset.UtcNow));
->>>>>>> 1bf224a5e608ceaccc962d58d2765dcbbc84dd17
     }
 }
