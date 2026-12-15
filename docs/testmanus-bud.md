@@ -8,6 +8,7 @@ Underlag: Use Case "Lägga bud" och TF1–TF8 i `docs/testmanus.md`, charter C1 
 
 - API:et igång (`dotnet run` i `SimpleAuctions/`), MySQL-containern i Docker igång.
 - Testat mot `main`, commit `4cd2d41`.
+- Omtest 14/12 (TF-B8, TF-B11–B13) mot `main` efter merge av #22, lokalt API.
 - Postman: collection "Testfall Auction API" (`.github/tests/SimpleAuctions.postman_collection.json`), environment `AuctionApiEnv` (`{{baseUrl}}`).
 - Två användare: en **budgivare** och en **säljare** (registrerade via `POST /api/users`, eftersom seed-användarna inte kan logga in).
 - En pågående auktion som någon annan äger (här: auktion 1) och en auktion som budgivaren själv äger (skapad med `POST /api/auctions`).
@@ -33,14 +34,15 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-B5 | R4 minst +1 kr | GV | lika med högsta (5000) | 400 | 201 före fix (28/11), 400 efter fix (29/11, 2/12) | ✅ | Enhet + API |
 | TF-B6 | R4 minst +1 kr | GV | högsta + 0,99 (5000,99) | 400 | 400 (2/12) | ✅ | Enhet + API |
 | TF-B7 | R4 minst +1 kr | GV | högsta + 1 (5001) | 201 | 201 (2/12) | ✅ | Enhet + API |
-| TF-B8 | Inloggning krävs | Beh | utloggad, 6000 | 401 | 401 (29/11, 2/12) | ✅ | API |
+| TF-B8 | Inloggning krävs | Beh | utloggad, 6000 | 401 | 401 (29/11, 2/12, 14/12) | ✅ (felmeddelande saknas, kommer i #31) | API |
 | TF-B9 | Auktionen finns | Neg | auktion 9999, 100 | 404 | 404 (2/12) | ✅ | API |
 | TF-B10 | R5 inte egen auktion | Beh | säljaren budar på egen auktion, 100 | 403 | **201** (2/12) | ❌ Bugg | Enhet (finns) + API (rött först) |
-| TF-B11 | Ogiltig body | Neg | `{ "amount": "abc" }` | 400 | **500** (2/12) | ❌ Bugg | API |
-| TF-B12 | Ogiltig body | Neg | trasig JSON (`abc` utan citattecken) | 400 | **500** (2/12) | ❌ Bugg | API |
-| TF-B13 | Ogiltig body | Neg | helt tom body | 400 | **500** (2/12) | ❌ Bugg | API |
+| TF-B11 | Ogiltig body | Neg | `{ "amount": "abc" }` | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
+| TF-B12 | Ogiltig body | Neg | trasig JSON (`abc` utan citattecken) | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
+| TF-B13 | Ogiltig body | Neg | helt tom body | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
 | TF-B14 | R3 minst startpris | GV | första bud under startpris | 400 | Kan inte testas: startpris saknas i `auctions` | ⏸ Blockerad | Enhet (finns) + API (när startpris finns) |
 | TF-B15 | R6 sluttid | EK ogiltig | bud högsta + 1 på avslutad seed-auktion 111 | 400 | 201 (3/12) → **400 efter fix i #9** (5/12) | ✅ Fixad | API (pm.test, rött → grönt) |
+
 ## Spår: från charter till automatiserat test
 
 | Observation i C1 | Blev testfall | Automatiserat test |
@@ -48,7 +50,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | #6 bud 0 → 400 | TF-B2 | `BidRulesTest.Validate_ReturnsError_WhenAmountIsZeroOrNegative` (finns) + `pm.test` (ska göras) |
 | #9–11 R4 med gränsvärden | TF-B5, TF-B6, TF-B7 | `BidRulesTest` R4-testerna (finns) + `pm.test` (ska göras) |
 | #19 säljaren kan buda på egen auktion | TF-B10 | `BidRulesTest.IsOwnAuction_*` (finns på `feature/budregler-tdd`) + API-test som först ska vara **rött** (201), sedan grönt (403) efter att `IsOwnAuction` kopplats in i `BidEndpoints` |
-| #16–17 ogiltig body → 500 | TF-B11, TF-B12, TF-B13 | API-test som först ska vara **rött** (500), sedan grönt (400) efter fix |
+| #16–17 ogiltig body → 500 | TF-B11, TF-B12, TF-B13 | Fixat i #22 (500 → 400). Omtestat manuellt i Postman 14/12. Inte inlagt i collection än |
 | #20 startpris saknas | TF-B14 | `BidRulesTest` R3-testerna (finns på `feature/budregler-tdd`). API-test väntar på `start_price` |
 
 ## Val av testnivå och motivering
