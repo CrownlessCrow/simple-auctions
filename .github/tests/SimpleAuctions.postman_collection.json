@@ -4339,18 +4339,8 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-L7: Logga ut ger 204\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(204);\r",
-                  "});\r",
-                  "\r",
-                  "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/auth/login\"), (err, res) => {\r",
-                  "    if (err || res.code !== 200) {\r",
-                  "        console.log(pm.info.requestName, \"kunde inte hämta bud:\", err || res.code);\r",
-                  "        return;\r",
-                  "    }\r",
-                  "    pm.test(\"TF-L7: Efter utloggning ger GET login 401\", () => {\r",
-                  "        pm.expect(res.code).to.equal(401); //Vem är inloggad? Ingen\r",
-                  "    });\r",
+                  "pm.test(\"TF-L7: Logga ut ger 204\", () => {",
+                  "    pm.expect(pm.response.code).to.equal(204);",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -4558,6 +4548,98 @@
                 "auctions",
                 "{{bidAuctionId}}",
                 "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-L14 Kolla inloggning när utloggad (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L14: Utloggad ger 401\", () => {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TF-L14: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.eql(\"Du behöver vara inloggad.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-U1 Hämta användare utloggad (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-U1: Utloggad ger 401\", () => {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TF-U1: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.eql(\"Du behöver vara inloggad.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
               ]
             }
           },
