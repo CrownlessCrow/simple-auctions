@@ -34,14 +34,17 @@ public class BidRepository(IConfiguration configuration)
         await using var transaction = await connection.BeginTransactionAsync();
 
         DateTimeOffset endTime;
+        bool cancelled;
         await using (var command = new MySqlCommand(
-            "SELECT end_time FROM auctions WHERE id = @id;", connection, transaction))
+            "SELECT end_time, cancelled FROM auctions WHERE id = @id;", connection, transaction))
         {
             command.Parameters.AddWithValue("@id", auctionId);
             await using var reader = await command.ExecuteReaderAsync();
             if (!await reader.ReadAsync())
                 return (null, "Auktionen hittades inte.", false);
-
+            cancelled = reader.GetBoolean("cancelled");
+            if (cancelled)
+                return (null, "Auktionen är avbruten.", true);
             endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc));
         }
 

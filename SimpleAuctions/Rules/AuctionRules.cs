@@ -36,6 +36,23 @@ public static class AuctionRules
         return false;
     }
 
+    // L2: ?status=active visar bara auktioner med sluttid efter nu. Tomt eller saknat = alla.
+    public static bool TryParseStatus(string? status, out bool activeOnly)
+    {
+        activeOnly = false;
+
+        if (string.IsNullOrEmpty(status))
+            return true;
+
+        if (status.Equals("active", StringComparison.OrdinalIgnoreCase))
+        {
+            activeOnly = true;
+            return true;
+        }
+
+        return false;
+    }
+
     public static string? Validate(string? name, DateTimeOffset endTime, DateTimeOffset now)
     {
         if (string.IsNullOrWhiteSpace(name))
