@@ -65,8 +65,10 @@ Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md
 Listan är öppen för alla, även utan inloggning.
 
 ## Auktionens tillstånd
-Ej påbörjad → Aktiv → Avslutad. En admin kan avbryta en aktiv auktion (→ Avbruten).
+Aktiv → Avslutad. En admin kan avbryta en aktiv auktion (→ Avbruten).
 Bud tillåts bara när auktionen är **Aktiv**.
+
+Auktioner har ingen starttid och därför inget tillstånd Ej påbörjad. En auktion är aktiv direkt när den skapas och avslutas när sluttiden nås. Tillståndet härleds från sluttiden och fältet `cancelled`, det lagras inte separat. **Känd begränsning:** det går inte att skapa en auktion som startar vid en senare tidpunkt. Kravet i uppgiften "Se egna auktioner, inklusive ej påbörjade" uppfylls därför bara delvis, eftersom det inte finns några ej påbörjade auktioner att visa.
 
 ## Resultat
 - Vinnaren är den med högsta giltiga bud när sluttiden har passerats.
