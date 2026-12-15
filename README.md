@@ -66,8 +66,8 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 
 | Tabell | Kolumner |
 | --- | --- |
-| users | id, email (unik), password_hash |
-| auctions | id, name, end_time, seller_id |
+| users | id, email (unik), password_hash, is_admin (0 eller 1, standard 0) |
+| auctions | id, name, end_time, seller_id, cancelled (0 eller 1, standard 0) |
 | bids | id, amount, time, buyer_id, auction_id |
 
 - Auktioner startar direkt och måste ha namn och en framtida sluttid.
