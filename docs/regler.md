@@ -35,7 +35,7 @@ Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det 
 | R6 | Bud nekas när sluttiden är nådd | 1 sekund före godkänns, exakt sluttid nekas | ⬜ |
 
 ## Regler för att skapa en auktion
-Gäller `POST /api/auctions`. Reglerna kontrolleras i `AuctionRules` och testas i `AuctionRulesTest.cs`. Bakgrund och testresultat finns i [Testloggar/C4a.md](Testloggar/C4a.md).
+Gäller `POST /api/auctions`. Endpointen har egna kontroller i `AuctionEndpoints` och anropar inte `AuctionRules.Validate`. Reglerna finns också i `AuctionRules` och testas i `AuctionRulesTest.cs`. Bakgrund och testresultat finns i [Testloggar/C4a.md](Testloggar/C4a.md).
 
 | Id | Regel | Gränsvärden att testa | Status |
 |---|---|---|---|
