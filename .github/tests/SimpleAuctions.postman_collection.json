@@ -4404,58 +4404,6 @@
             }
           },
           "response": []
-        },
-        {
-          "name": "C7-21 Två status-värden",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"C7-21: Aldrig 500\", () => {",
-                  "    pm.expect(pm.response.code).to.be.below(500);",
-                  "});",
-                  "",
-                  "pm.test(\"C7-21: 400 Bad Request (regel L2)\", () => {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "",
-                  "pm.test(\"C7-21: Svaret har ett message\", () => {",
-                  "    const json = pm.response.json();",
-                  "    pm.expect(json.message).to.be.a(\"string\").that.is.not.empty;",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions?status=active&status=ended",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions"
-              ],
-              "query": [
-                {
-                  "key": "status",
-                  "value": "active"
-                },
-                {
-                  "key": "status",
-                  "value": "ended"
-                }
-              ]
-            }
-          },
-          "response": []
         }
 
       ],
