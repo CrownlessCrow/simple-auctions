@@ -98,6 +98,13 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | GET | /api/auctions/{id}/bids | Visa öppna bud |
 | POST | /api/auctions/{id}/bids | Lägg bud |
 
+`GET /api/auctions` har valfria parametrar:
+
+- `?sort=name` eller `?sort=endTime`. Utan `sort` kommer listan i id-ordning.
+- `?status=active` visar bara pågående auktioner. Utan `status` visas alla auktioner.
+
+Ett okänt värde, eller två värden för samma parameter, ger 400 Bad Request med ett `message`. Reglerna står i avsnittet Lista auktioner i [docs/regler.md](docs/regler.md).
+
 Exempel på request bodies:
 
 ```json
