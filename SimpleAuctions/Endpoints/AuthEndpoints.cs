@@ -18,14 +18,14 @@ public static class AuthEndpoints
         {
             if (string.IsNullOrWhiteSpace(data.Email) || string.IsNullOrEmpty(data.Password)
                 || data.Email.Length > 254 || data.Password.Length > 128)
-                return Results.BadRequest(new { message = "Email and password are required." });
+                return Results.BadRequest(new { message = "E-post och lösenord krävs." });
 
             var email = data.Email.Trim().ToLowerInvariant();
 
             // Spärrad? Kolla innan lösenordet ens testas
             if (LoginRules.IsBlocked(FailedAttempts.GetValueOrDefault(email)))
                 return Results.Json(
-                    new { message = "Too many failed login attempts." },
+                    new { message = "För många misslyckade inloggningsförsök." },
                     statusCode: StatusCodes.Status429TooManyRequests);
 
             var user = await repository.GetByEmail(email);
