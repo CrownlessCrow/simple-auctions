@@ -88,7 +88,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 - Auktionens status härleds från tiden.
 - Det finns inga startpriser, reservationspriser, dolda bud eller alternativa auktionstyper. En admin kan avbryta en pågående auktion, se `POST /api/auctions/{id}/cancel`.
 
-`GET /api/auctions/{id}` visar även `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet och vinnare är `null` före avslut eller om bud saknas. Dessa värden lagras inte separat.
+`GET /api/auctions/{id}` visar även `cancelled`, `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet. Vinnare är `null` före avslut, om bud saknas och om auktionen är avbruten. `cancelled` lagras i databasen. De andra värdena lagras inte separat.
 
 ## Endpoints
 
