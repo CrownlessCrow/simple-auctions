@@ -16,7 +16,16 @@ public static class AuctionEndpoints
             if (sortValues.Count > 1 || !AuctionRules.TryParseSort(sortValues.FirstOrDefault(), out var sort))
                 return Results.BadRequest(new { message = "Okänt sorteringsvärde. Tillåtna värden: name, endTime." });
 
-            return Results.Ok(await repository.GetAll(sort));
+            // L10 och L11: ?seller=me visar bara den inloggades auktioner
+            var sellerValues = context.Request.Query["seller"];
+            if (sellerValues.Count > 1 || !AuctionRules.TryParseSeller(sellerValues.FirstOrDefault(), out bool onlyMine))
+                return Results.BadRequest(new { message = "Okänt värde för seller. Tillåtet värde: me." });
+
+            int? userId = context.Session.GetInt32("UserId");
+            if (onlyMine && userId is null)
+                return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
+
+            return Results.Ok(await repository.GetAll(sort, sellerId: onlyMine ? userId : null));
         });
         group.MapGet("/{id:int}", async (int id, IAuctionRepository auctions, BidRepository bids) =>
         {
