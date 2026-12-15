@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "8ae92489-9c2a-4c31-a254-d1e9d4f4f5e9",
+    "_postman_id": "155da8a0-f858-4295-a06a-300c551cba74",
     "name": "Testfall Auction API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60688781",
-    "_collection_link": "https://go.postman.co/collection/60688781-8ae92489-9c2a-4c31-a254-d1e9d4f4f5e9?source=collection_link"
+    "_exporter_id": "60358923",
+    "_collection_link": "https://go.postman.co/collection/60688781-155da8a0-f858-4295-a06a-300c551cba74?source=collection_link"
   },
   "item": [
     {
@@ -3764,6 +3764,7 @@
     },
     {
       "name": "Testfall lista auktioner",
+      "description": "C7: sortering av GET /api/auctions, regel L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
       "item": [
         {
           "name": "C7-08 Utan sortering",
@@ -4303,7 +4304,6 @@
           "response": []
         }
       ],
-      "description": "C7: sortering av GET /api/auctions, regel L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
       "event": [
         {
           "listen": "prerequest",
@@ -4384,64 +4384,6 @@
           "response": []
         },
         {
-          "name": "TF-C4a6 Skapa auktion utloggad",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"TF-C4a6: Auktionen skapas inte ger 401\", () => \r",
-                  "    {pm.response.to.have.status(401)});\r",
-                  "\r",
-                  "pm.test(\"TF-C4a6: Felmeddelande\", () => {\r",
-                  "    const json = pm.response.json();\r",
-                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
-                  "    });"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions"
-              ]
-            },
-            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
-          },
-          "response": []
-        },
-        {
           "name": "TF-C4b5 Hämta auktion utloggad",
           "event": [
             {
@@ -4498,66 +4440,6 @@
                 "api",
                 "auctions",
                 "{{auctionId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "TF-B8 Lägga bud ej inloggad",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"TF-B8: Bud utan inloggning ger 401\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(401);\r",
-                  "});\r",
-                  "\r",
-                  "pm.test(\"TF-B8: Felmeddelande\", () => {\r",
-                  "    const json = pm.response.json();\r",
-                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
-                  "    });"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  ""
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"amount\": 6000\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions",
-                "{{bidAuctionId}}",
-                "bids"
               ]
             }
           },
@@ -4808,6 +4690,124 @@
                 "login"
               ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Fixad i koden: TF-B8 Lägga bud ej inloggad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-B8: Bud utan inloggning ger 401\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(401);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TF-B8: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
+                  "    });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"amount\": 6000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{bidAuctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fixad i koden: TF-C4a6 Skapa auktion utloggad",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-C4a6: Auktionen skapas inte ger 401\", () => \r",
+                  "    {pm.response.to.have.status(401)});\r",
+                  "\r",
+                  "pm.test(\"TF-C4a6: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.be.a(\"string\").and.not.to.be.empty\r",
+                  "    });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
+            },
+            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
           },
           "response": []
         }
