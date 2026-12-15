@@ -36,7 +36,7 @@ public class BidRepository(IConfiguration configuration)
         DateTimeOffset endTime;
         bool cancelled;
         await using (var command = new MySqlCommand(
-            "SELECT end_time, cancelled FROM auctions WHERE id = @id;", connection, transaction))
+             "SELECT end_time, cancelled FROM auctions WHERE id = @id FOR UPDATE;", connection, transaction))
         {
             command.Parameters.AddWithValue("@id", auctionId);
             await using var reader = await command.ExecuteReaderAsync();
