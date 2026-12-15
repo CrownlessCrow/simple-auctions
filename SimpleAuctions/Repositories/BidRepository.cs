@@ -40,13 +40,13 @@ public class BidRepository(IConfiguration configuration)
             command.Parameters.AddWithValue("@id", auctionId);
             await using var reader = await command.ExecuteReaderAsync();
             if (!await reader.ReadAsync())
-                return (null, "Auction not found.", false);
+                return (null, "Auktionen hittades inte.", false);
 
             endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc));
         }
 
         if (endTime <= DateTimeOffset.UtcNow)
-            return (null, "Auction has ended.", true);
+            return (null, "Auktionen har avslutats.", true);
 
         decimal? highestBid;
         await using (var maxCommand = new MySqlCommand(

@@ -393,3 +393,4 @@ jobs:
     needs: [ secret-scan, dependency-scan, sast, unit-tests, api-tests ]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy.yml
+    secrets: inherit

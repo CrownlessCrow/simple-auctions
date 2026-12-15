@@ -145,7 +145,7 @@ public class BidRepositoryTest
         // Assert
         Assert.False(result.Found);
         Assert.Null(result.Bid);
-        Assert.Equal("Auction not found.", result.Error);
+        Assert.Equal("Auktionen hittades inte.", result.Error);
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public class BidRepositoryTest
             // Assert: auktionen finns, men budet nekas
             Assert.True(result.Found);
             Assert.Null(result.Bid);
-            Assert.Equal("Auction has ended.", result.Error);
+            Assert.Equal("Auktionen har avslutats.", result.Error);
 
             // Assert: inget bud sparades
             Assert.Empty(await repository.GetByAuction(auction.Id));
@@ -198,7 +198,7 @@ public class BidRepositoryTest
             // Assert: nekas med R4-felet
             Assert.True(result.Found);
             Assert.Null(result.Bid);
-            Assert.Equal("Amount must be at least 1 higher than the current highest bid", result.Error);
+            Assert.Equal("Beloppet måste vara minst 1 kr högre än det högsta budet.", result.Error);
 
             // Assert: bara det första budet finns kvar
             var bids = await repository.GetByAuction(auction.Id);
