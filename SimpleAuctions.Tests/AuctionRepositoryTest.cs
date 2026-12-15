@@ -245,4 +245,18 @@ public class AuctionRepositoryTest
             await DeleteSellerAndAuctions(sellerB.Id);
         }
     }
+
+    [Fact]
+    public async Task GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow()
+    {
+        // Arrange (regel L2)
+        var repository = CreateRepository();
+
+        // Act
+        var auctions = await repository.GetAll(activeOnly: true);
+
+        // Assert
+        Assert.NotEmpty(auctions);
+        Assert.All(auctions, a => Assert.True(a.EndTime > DateTimeOffset.UtcNow));
+    }
 }

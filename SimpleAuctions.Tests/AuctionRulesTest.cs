@@ -188,4 +188,25 @@ public class AuctionRulesTest
         var ok = AuctionRules.TryParseSeller(seller, out _);
         Assert.False(ok); // L11, endpointen svarar 400
     }
+
+    // L2: ?status=active – tomt betyder alla, okänt värde ger fel
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("active", true)]
+    [InlineData("Active", true)]
+    public void TryParseStatus_ReturnsTrue_WhenStatusIsAllowed(string? status, bool expectedActiveOnly)
+    {
+        bool ok = AuctionRules.TryParseStatus(status, out bool activeOnly);
+        Assert.True(ok);
+        Assert.Equal(expectedActiveOnly, activeOnly);
+    }
+
+    [Theory]
+    [InlineData("ended")]
+    [InlineData("hack")]
+    public void TryParseStatus_ReturnsFalse_WhenStatusIsUnknown(string status)
+    {
+        Assert.False(AuctionRules.TryParseStatus(status, out _));
+    }
 }

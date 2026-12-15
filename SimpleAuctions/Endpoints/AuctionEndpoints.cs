@@ -16,6 +16,11 @@ public static class AuctionEndpoints
             if (sortValues.Count > 1 || !AuctionRules.TryParseSort(sortValues.FirstOrDefault(), out var sort))
                 return Results.BadRequest(new { message = "Okänt sorteringsvärde. Tillåtna värden: name, endTime." });
 
+            // L2: ?status=active, okänt värde ger 400
+            var statusValues = context.Request.Query["status"];
+            if (statusValues.Count > 1 || !AuctionRules.TryParseStatus(statusValues.FirstOrDefault(), out bool activeOnly))
+                return Results.BadRequest(new { message = "Okänt värde för status. Tillåtet värde: active." });
+
             // L10 och L11: ?seller=me visar bara den inloggades auktioner
             var sellerValues = context.Request.Query["seller"];
             if (sellerValues.Count > 1 || !AuctionRules.TryParseSeller(sellerValues.FirstOrDefault(), out bool onlyMine))
@@ -25,7 +30,7 @@ public static class AuctionEndpoints
             if (onlyMine && userId is null)
                 return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
 
-            return Results.Ok(await repository.GetAll(sort, sellerId: onlyMine ? userId : null));
+            return Results.Ok(await repository.GetAll(sort, activeOnly, onlyMine ? userId : null));
         });
         group.MapGet("/{id:int}", async (int id, IAuctionRepository auctions, BidRepository bids) =>
         {
@@ -45,7 +50,7 @@ public static class AuctionEndpoints
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
             int? sellerId = context.Session.GetInt32("UserId");
-            if (sellerId is null) return Results.Unauthorized();
+            if (sellerId is null) return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
             if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
                 return Results.BadRequest(new { message = "Namn (1–200 tecken) och en sluttid i framtiden krävs." });
