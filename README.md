@@ -57,8 +57,18 @@ Uppdatera sedan anslutningen (**Refresh**). Kontrollfrågan sist i seed-skriptet
 | `DTOs/` | Data in till API:et och användarsvar utan lösenordshash |
 | `Endpoints/` | HTTP, session, grundvalidering och svar |
 | `Repositories/` | Parameteriserad SQL och mappning från MySQL |
-| `Rules/BidRules.cs` | Budregler som kan testas utan databas |
+| `Services/` | `UserService`: registrering av användare |
+| `Rules/` | Regler som kan testas utan databas: `BidRules`, `AuctionRules`, `AdminRules`, `LoginRules` och `UserRules` |
 | `Database/init.sql` | Databas och tre tabeller |
+| `Database/seed_testdata_simple_auctions.sql` | Testdata |
+| `Database/reset.sql` | Återställer testdatabasen, se Återställa testdatabasen |
+| `SimpleAuctions.Tests/` | Tester |
+| `docs/` | Regler (`regler.md`), testplan, testloggar och övrig dokumentation |
+| `.github/workflows/` | Pipelinen: `test.yml` och `deploy.yml`, se Driftsättning |
+| `.github/tests/` | Postman-samlingen som Newman kör i CI |
+| `.github/database/` | Testdata för CI (`init.sql`) |
+| `.github/scripts/` | Skript som sammanställer säkerhetsrapporterna (hemligheter, beroenden, SAST) |
+| `Dockerfile` | Bygger och kör API:et på Render |
 
 En budläggning går från endpoint till BidRepository, som kontrollerar att auktionen finns och är aktiv, kör budreglerna och sparar budet. Budreglerna är dokumenterade och testade, se [docs/regler.md](docs/regler.md).
 
