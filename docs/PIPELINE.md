@@ -83,6 +83,14 @@ CI-testerna kör mot en ny testdatabas som byggs från `init.sql` varje gång. D
 4. Pågår ingen demo just nu?
 5. Skriv en kommentar: vilken PR/commit och varför det är okej.
 
+## Testdata i produktion
+
+Produktionen (Render) använder skolans MySQL 8.0-server, i gruppens databas på servern. Tabellerna finns redan. Pipelinen skapar eller ändrar inget i den databasen.
+
+- **Testdatan läggs in manuellt, en gång:** kör `SimpleAuctions/Database/seed_testdata_simple_auctions.sql` i DBeaver mot produktionsdatabasen. Ändra först raden `USE simple_auctions;` till gruppens databasnamn. Utan ändringen ger servern `Access denied` (fel 1044).
+- **Kör aldrig `reset.sql` mot produktion.** Den är bara till för lokal databas och CI.
+- **Anslutningssträngen** finns bara som miljövariabel i Render. Den står inte i repot eller i dokumentationen.
+
 ## Avvägningar
 
 | Val | Varför | Nackdel |
