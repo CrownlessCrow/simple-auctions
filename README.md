@@ -60,7 +60,7 @@ Uppdatera sedan anslutningen (**Refresh**). Kontrollfrågan sist i seed-skriptet
 | `Rules/BidRules.cs` | Budregler som kan testas utan databas |
 | `Database/init.sql` | Databas och tre tabeller |
 
-En budläggning går från endpoint till BidRepository, som kontrollerar att auktionen finns, anropar `BidRules.Validate(amount)` och sparar budet. Budreglerna är avsiktligt ofullständiga: studenterna ska undersöka och vidareutveckla dem.
+En budläggning går från endpoint till BidRepository, som kontrollerar att auktionen finns och är aktiv, kör budreglerna och sparar budet. Budreglerna är dokumenterade och testade, se [docs/regler.md](docs/regler.md).
 
 ## Databas och regler
 
