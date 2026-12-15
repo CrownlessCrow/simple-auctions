@@ -9,6 +9,7 @@ Ansvarig: Martin.
 - API:et igång (`dotnet run --project SimpleAuctions`), MySQL-containern i Docker igång.
 - Testat mot `main`, commit `4eeee0e`.
 - Automatisering körd igen 14/12 mot main `657e5b2`: 11 passed.
+- Meddelandet i TF-L4 är på svenska sedan #30 (15/12).
 - Postman: collection "Testfall Auction API", `{{baseUrl}}` = `http://localhost:5000`.
 - En registrerad användare: `luffy@onepiece.test` / `MonkeyD123` (seed-användarna kan inte logga in).
 - Body skickas som raw JSON (`Content-Type: application/json`).
@@ -22,7 +23,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-L1 | Rätt inloggning | EK giltig | POST login, luffy + rätt lösenord | 200, `user.email` = luffy | 200 | ✅ | API |
 | TF-L2 | Fel lösenord | Neg | POST login, luffy + `FelLosen123` | 401, tom body | 401 | ✅ | API |
 | TF-L3 | Okänd e-post | Neg, Säk | POST login, `zoro@finnsinte.test` | 401, samma svar som TF-L2 | 401, 102 B, identiskt | ✅ | API |
-| TF-L4 | Tom e-post | GV | POST login, `"email": ""` | 400 "Email and password are required." | 400 | ✅ | API |
+| TF-L4 | Tom e-post | GV | POST login, `"email": ""` | 400 "E-post och lösenord krävs." | 400 | ✅ | API |
 | TF-L5 | Stora bokstäver i e-post | EK giltig | POST login, `LUFFY@onepiece.test` | 200, e-post i små bokstäver | 200 | ✅ | API |
 | TF-L6 | Vem är inloggad | Beh | inloggad → GET login | 200, `authenticated: true` | 200 | ✅ | API |
 | TF-L7 | Utloggning | Beh | inloggad → DELETE login → GET login | 204, sedan 401 | 204, 401 | ✅ | API |
@@ -31,7 +32,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-L10 | Inloggningsbegränsning | Säk | 5 fel lösenord (Pre-request), sedan ett 6:e | 429 | 401 (7/12) → **429 efter fix** (8/12) | ✅ Fixad | Enhet (`LoginRulesTest`) + API (rött → grönt) |
 | TF-L11 | Räknaren nollställs vid rätt lösenord | Beh | 4 fel → rätt lösenord → 1 fel → inte spärrad | 401 | 401 | ✅ Fixad i #16 | API |
 | TF-L12 | Timeout | Beh | logga in, vänta 31 min utan aktivitet, GET login | 401 | 401 efter 38 min | ✅ | Manuellt |
-| TF-L13 | Sessionsrotation | Säk | logga in två gånger, jämför cookie-värdet | nytt värde | **samma värde** | ❌ Säkerhetsrisk | API (rött först) |
+| TF-L13 | Sessionsrotation | Säk | logga in två gånger, jämför cookie-värdet | nytt värde | **samma värde** | ❌ Säkerhetsrisk | Ej automatiserad (manuellt, se nedan) |
 
 
 ## Spår: från charter till automatiserat test
@@ -46,7 +47,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | #6 skapa auktion utloggad | TF-L8 (TF-C4a6) | `pm.test` |
 | #8 trasig JSON → 500 | TF-L9 | `pm.test`, rött → grönt efter fix (`ThrowOnBadRequest = false` i Program.cs) |
 | #10 brute force | TF-L10, TF-L11 | `LoginRulesTest` + `pm.test`, rött → grönt efter spärren (PR #16) |
-| #11 samma cookie | TF-L13 | rött `pm.test` som jämför cookie före och efter |
+| #11 samma cookie | TF-L13 | Ej automatiserad. Cookie-jämförelse är svår i Postman, testas manuellt |
 | #9 timeout | TF-L12 | manuellt (se nedan) |
 
 
