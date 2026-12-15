@@ -83,6 +83,8 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 - Auktioner startar direkt och måste ha namn och en framtida sluttid.
 - Budreglerna beskrivs i [docs/regler.md](docs/regler.md).
 - Inloggning krävs för att skapa auktioner och bud.
+- Bara en admin får avbryta en auktion. Utan inloggning ger `POST /api/auctions/{id}/cancel` 401, en inloggad användare som inte är admin får 403 och en auktion som inte finns ger 404. En avslutad eller redan avbruten auktion kan inte avbrytas (400). Bud på en avbruten auktion nekas.
+- En användare blir admin genom att `users.is_admin` sätts till 1 i databasen. API:et har ingen endpoint för det.
 - Alla tider lagras i UTC. Skicka `endTime` som ISO 8601 med `Z` eller explicit offset.
 - Säljare och köpare tas från sessionen. Budets tid sätts av servern.
 - Auktionens status härleds från tiden.
