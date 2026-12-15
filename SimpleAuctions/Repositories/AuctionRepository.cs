@@ -65,7 +65,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand("""
-            SELECT DISTINCT a.id, a.name, a.end_time, a.seller_id
+            SELECT DISTINCT a.id, a.name, a.end_time, a.seller_id, a.cancelled
             FROM auctions a
             JOIN bids b ON b.auction_id = a.id
             WHERE b.buyer_id = @buyer
