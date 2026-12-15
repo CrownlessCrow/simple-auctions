@@ -14,7 +14,7 @@ public static class AuctionEndpoints
             // Läser sort direkt från query, så att två sort-värden kan upptäckas (regel L7)
             var sortValues = context.Request.Query["sort"];
             if (sortValues.Count > 1 || !AuctionRules.TryParseSort(sortValues.FirstOrDefault(), out var sort))
-                return Results.BadRequest(new { message = "Unknown sort value. Allowed values: name, endTime." });
+                return Results.BadRequest(new { message = "Okänt sorteringsvärde. Tillåtna värden: name, endTime." });
 
             return Results.Ok(await repository.GetAll(sort));
         });
@@ -41,10 +41,10 @@ public static class AuctionEndpoints
         group.MapPost("", async (CreateAuctionDto data, HttpContext context, IAuctionRepository repository) =>
         {
             int? sellerId = context.Session.GetInt32("UserId");
-            if (sellerId is null) return Results.Unauthorized();
+            if (sellerId is null) return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
             if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
-                return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
+                return Results.BadRequest(new { message = "Namn (1–200 tecken) och en sluttid i framtiden krävs." });
             var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
