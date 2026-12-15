@@ -4291,7 +4291,7 @@
       "name": "Testfall lista auktioner",
       "item": [
         {
-          "name": "Förberedelse: skapa auktion Copy",
+          "name": "Förberedelse: skapa auktion",
           "event": [
             {
               "listen": "prerequest",
@@ -4995,7 +4995,7 @@
           "response": []
         },
         {
-          "name": "TF-L10a Mina auktioner Copy",
+          "name": "TF-L10a Mina auktioner",
           "event": [
             {
               "listen": "test",
@@ -5057,7 +5057,7 @@
           "response": []
         },
         {
-          "name": "TF-L11a Versaler ME Copy",
+          "name": "TF-L11a Versaler ME",
           "event": [
             {
               "listen": "test",
@@ -5112,7 +5112,7 @@
           "response": []
         },
         {
-          "name": "TF-L11b Tomt seller Copy",
+          "name": "TF-L11b Tomt seller",
           "event": [
             {
               "listen": "test",
@@ -5161,7 +5161,7 @@
           "response": []
         },
         {
-          "name": "TF-L11c Okänt värde Copy",
+          "name": "TF-L11c Okänt värde",
           "event": [
             {
               "listen": "test",
@@ -5208,7 +5208,7 @@
           "response": []
         },
         {
-          "name": "TF-L11d Annat id Copy",
+          "name": "TF-L11d Annat id",
           "event": [
             {
               "listen": "test",
@@ -5336,7 +5336,7 @@
           "response": []
         },
         {
-          "name": "TF-L10b Mina auktioner utloggad Copy",
+          "name": "TF-L10b Mina auktioner utloggad",
           "event": [
             {
               "listen": "test",
@@ -5387,7 +5387,7 @@
           "response": []
         },
         {
-          "name": "TF-L10c Alla auktioner utloggad Copy",
+          "name": "TF-L10c Alla auktioner utloggad",
           "event": [
             {
               "listen": "test",
