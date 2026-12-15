@@ -50,7 +50,7 @@ API-testerna TF-C4a1–TF-C4a6 och enhetstesterna är skrivna. Övriga API-teste
 
 ## Testfall i Postman
 
-Testfallen ligger i mappen *Testfall Skapa auktion*. C4a-03 (TF-C4a3) och C4a-06 (TF-C4a6) är röda med flit och ligger i mappen *Kända fel*, som körs i ett eget steg i CI som får misslyckas. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller efter Postman-städningen 2026-12-10 (PR #23).
+Testfallen ligger i mappen *Testfall Skapa auktion*. C4a-03 (TF-C4a3) ligger i den mappen, och C4a-06 (TF-C4a6) ligger i mappen *Utloggad*. Båda körs som vanliga tester i CI. (Tidigare låg de i mappen *Kända fel*, som körs i ett eget steg i CI som får misslyckas. TF-C4a3 flyttades därifrån i PR #22 och TF-C4a6 i PR #31.) Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller main 2026-12-15.
 
 **Obs:** testfallen har id med två siffror (C4a-01), fynden har en siffra (C4a-1). Kolumnen *Testar* visar vilket fynd ett testfall hör till.
 
