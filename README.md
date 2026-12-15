@@ -71,7 +71,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | bids | id, amount, time, buyer_id, auction_id |
 
 - Auktioner startar direkt och måste ha namn och en framtida sluttid.
-- Budregel att beloppet får ha högst två decimaler.
+- Budreglerna beskrivs i [docs/regler.md](docs/regler.md).
 - Inloggning krävs för att skapa auktioner och bud.
 - Alla tider lagras i UTC. Skicka `endTime` som ISO 8601 med `Z` eller explicit offset.
 - Säljare och köpare tas från sessionen. Budets tid sätts av servern.
