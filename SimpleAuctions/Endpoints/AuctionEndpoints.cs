@@ -42,6 +42,17 @@ public static class AuctionEndpoints
                 return Results.BadRequest(new { message = "Name (1–200 characters) and a future endTime are required." });
             var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
-        });
+            });
+
+
+                // Auktioner man har budat på, även avslutade. Kräver inloggning.
+            group.MapGet("/bidded", async (HttpContext context, IAuctionRepository repository) =>
+            {
+                int? userId = context.Session.GetInt32("UserId");
+                if (userId is null)
+                    return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
+
+                return Results.Ok(await repository.GetByBidder(userId.Value));
+            });
+        }
     }
-}
