@@ -54,22 +54,22 @@ INSERT INTO users (id, email, password_hash) VALUES
 -- ---------- Auktioner ----------
 -- 1 och 101-110 pågående (UTC), 111-115 avslutade (UTC)
 INSERT INTO auctions (id, name, end_time, seller_id) VALUES
-(1,   'Straw Hat',              DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY),   1),
-(101, 'Vintage synthesizer',    DATE_ADD(UTC_TIMESTAMP(), INTERVAL 2 DAY),   101),
-(102, 'Cykel, 3 växlar',        DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 DAY),   102),
-(103, 'Bokhylla i ek',          DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 DAY),   103),
-(104, 'Kaffekvarn',             DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 DAY),  104),
-(105, 'Gitarrförstärkare',      DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 HOUR),  105),
-(106, 'Skrivbord',              DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY),   106),
-(107, 'Retrokonsol',            DATE_ADD(UTC_TIMESTAMP(), INTERVAL 14 DAY),  107),
-(108, 'Trädgårdsstol',          DATE_ADD(UTC_TIMESTAMP(), INTERVAL 20 DAY),  108),
-(109, 'Kamera med objektiv',    DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY),  109),
-(110, 'Lampa från 60-talet',    DATE_ADD(UTC_TIMESTAMP(), INTERVAL 4 DAY),   110),
-(111, 'Två mattor',             DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY),   111),
-(112, 'Brädspelssamling',       DATE_SUB(UTC_TIMESTAMP(), INTERVAL 3 DAY),   112),
-(113, 'Vinylskivor',            DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY),   113),
-(114, 'Cykelhjälm',             DATE_SUB(UTC_TIMESTAMP(), INTERVAL 10 DAY),  114),
-(115, 'Armbandsur',             DATE_SUB(UTC_TIMESTAMP(), INTERVAL 2 DAY),   115);
+(1,   'Ukulele, sopran',        DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY),   1),
+(101, 'Akustisk gitarr, nybörjarmodell', DATE_ADD(UTC_TIMESTAMP(), INTERVAL 2 DAY),   101),
+(102, 'Digitalpiano, 88 tangenter', DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 DAY),   102),
+(103, 'Cajón i björk',          DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 DAY),   103),
+(104, 'Gitarrstativ med kapodaster', DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 DAY),  104),
+(105, 'Gitarrförstärkare 30 W', DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 HOUR),  105),
+(106, 'Elbas, fyrsträngad',     DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY),   106),
+(107, 'Blockflöjt i trä',       DATE_ADD(UTC_TIMESTAMP(), INTERVAL 14 DAY),  107),
+(108, 'Notställ, hopfällbart',  DATE_ADD(UTC_TIMESTAMP(), INTERVAL 20 DAY),  108),
+(109, 'Vintage synthesizer',    DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY),  109),
+(110, 'Dynamisk sångmikrofon',  DATE_ADD(UTC_TIMESTAMP(), INTERVAL 4 DAY),   110),
+(111, 'Gitarrsträngar, 5-pack', DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY),   111),
+(112, 'Trumstockar, ett par',   DATE_SUB(UTC_TIMESTAMP(), INTERVAL 3 DAY),   112),
+(113, 'Plektrum, sortiment',    DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY),   113),
+(114, 'Metronom',               DATE_SUB(UTC_TIMESTAMP(), INTERVAL 10 DAY),  114),
+(115, 'Tvärflöjt, silverpläterad', DATE_SUB(UTC_TIMESTAMP(), INTERVAL 2 DAY),   115);
 
 -- ---------- Bud ----------
 INSERT INTO bids (id, amount, `time`, buyer_id, auction_id) VALUES
