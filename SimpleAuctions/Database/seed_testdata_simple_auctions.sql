@@ -20,16 +20,16 @@ DELETE FROM users    WHERE id BETWEEN 1 AND 10;
 -- OBS: password_hash är en platshållare, inte en riktig hash. Dessa användare
 -- kan inte logga in. Registrera de användare du vill logga in med via POST /api/users.
 INSERT INTO users (id, email, password_hash) VALUES
-(1, 'user01@example.test', 'SEED-NOT-A-REAL-HASH'),
-(2, 'user02@example.test', 'SEED-NOT-A-REAL-HASH'),
-(3, 'user03@example.test', 'SEED-NOT-A-REAL-HASH'),
-(4, 'user04@example.test', 'SEED-NOT-A-REAL-HASH'),
-(5, 'user05@example.test', 'SEED-NOT-A-REAL-HASH'),
-(6, 'user06@example.test', 'SEED-NOT-A-REAL-HASH'),
-(7, 'user07@example.test', 'SEED-NOT-A-REAL-HASH'),
-(8, 'user08@example.test', 'SEED-NOT-A-REAL-HASH'),
-(9, 'user09@example.test', 'SEED-NOT-A-REAL-HASH'),
-(10,'user10@example.test', 'SEED-NOT-A-REAL-HASH');
+(1, 'seed01@example.test', 'SEED-NOT-A-REAL-HASH'),
+(2, 'seed02@example.test', 'SEED-NOT-A-REAL-HASH'),
+(3, 'seed03@example.test', 'SEED-NOT-A-REAL-HASH'),
+(4, 'seed04@example.test', 'SEED-NOT-A-REAL-HASH'),
+(5, 'seed05@example.test', 'SEED-NOT-A-REAL-HASH'),
+(6, 'seed06@example.test', 'SEED-NOT-A-REAL-HASH'),
+(7, 'seed07@example.test', 'SEED-NOT-A-REAL-HASH'),
+(8, 'seed08@example.test', 'SEED-NOT-A-REAL-HASH'),
+(9, 'seed09@example.test', 'SEED-NOT-A-REAL-HASH'),
+(10,'seed10@example.test', 'SEED-NOT-A-REAL-HASH');
 
 -- ---------- Auktioner (10 st) ----------
 -- Musikinstrument och musiktillbehör. 1-5 pågående och 6-10 avslutade.
