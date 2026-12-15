@@ -21,7 +21,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
             _ => "id"
         };
 
-                // L2: bara auktioner vars sluttid ligger efter nu
+        // L2: bara auktioner vars sluttid ligger efter nu
         string where = activeOnly ? "WHERE end_time > UTC_TIMESTAMP(6) " : "";
 
         await using var connection = new MySqlConnection(connectionString);

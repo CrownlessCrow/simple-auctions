@@ -35,7 +35,8 @@ public static class AuctionRules
 
         return false;
     }
-            // L2: ?status=active visar bara auktioner med sluttid efter nu. Tomt eller saknat = alla.
+
+    // L2: ?status=active visar bara auktioner med sluttid efter nu. Tomt eller saknat = alla.
     public static bool TryParseStatus(string? status, out bool activeOnly)
     {
         activeOnly = false;
