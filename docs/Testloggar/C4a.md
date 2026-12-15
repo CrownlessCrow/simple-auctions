@@ -360,7 +360,7 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 - **Alternativ A:** engelska i hela API:et. `AuctionRules` och dess tester ändras.
 - **Alternativ B:** svenska i hela API:et. Övriga meddelanden och testerna som kontrollerar dem ändras.
 - **Gry förordar alternativ B (2026-12-14).** Dokumentationen, reglerna och `AuctionRules` är redan på svenska. Grenen `fix/tf-c4a6-tf-b8-felmeddelande` följer redan B: ett 401-svar får meddelandet "Du behöver vara inloggad.".
-- **Det här berörs av alternativ B** (läget på `main` 2026-12-14):
+- **Det här berördes av alternativ B. Genomfört i #30.** Tabellen visar de engelska texterna som de var på `main` 2026-12-14, före bytet:
 
   | Fil | Meddelanden på engelska | Ansvarig del |
   |---|---|---|
@@ -378,7 +378,7 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 
   Felmeddelandena i `InvalidOperationException` för en saknad databasanslutning visas aldrig för användaren och berörs inte.
 - **Att tänka på:** ändras ett meddelande utan att testet ändras samtidigt blir CI rött. Bytet bör därför göras i en egen PR, med kod och tester tillsammans, när de öppna PR:erna som rör samma filer är mergade.
-- **Beslut (2026-12-15):** alternativ B, **svenska** felmeddelanden i hela API:et. Bytet görs i PR #30, med kod och tester tillsammans.
+- **Beslut (2026-12-15):** alternativ B, **svenska** felmeddelanden i hela API:et. Genomfört i #30, med kod och tester tillsammans.
 
 ### Beslut som är tagna
 
