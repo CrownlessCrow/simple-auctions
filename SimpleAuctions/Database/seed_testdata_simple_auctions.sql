@@ -5,10 +5,15 @@
 
 USE simple_auctions;
 
--- OBS: raderar användare och auktioner med id 1-10 och bud 1-21, även sådana du skapat själv.
+-- OBS: raderar användare och auktioner med id 1-10, bud 1-21 och allt som hör till dem
+-- (bud på auktion 1-10, bud och auktioner från användare 1-10), även sådant du skapat själv.
 -- ---------- Rensa tidigare testdata (endast våra id-intervall) ----------
-DELETE FROM bids     WHERE id BETWEEN 1 AND 21;
-DELETE FROM auctions WHERE id BETWEEN 1 AND 10;
+DELETE FROM bids     WHERE id BETWEEN 1 AND 21
+                        OR auction_id BETWEEN 1 AND 10
+                        OR buyer_id BETWEEN 1 AND 10
+                        OR auction_id IN (SELECT id FROM auctions WHERE seller_id BETWEEN 1 AND 10);
+DELETE FROM auctions WHERE id BETWEEN 1 AND 10
+                        OR seller_id BETWEEN 1 AND 10;
 DELETE FROM users    WHERE id BETWEEN 1 AND 10;
 
 -- ---------- Användare (10 st) ----------
@@ -27,18 +32,19 @@ INSERT INTO users (id, email, password_hash) VALUES
 (10,'user10@example.test', 'SEED-NOT-A-REAL-HASH');
 
 -- ---------- Auktioner (10 st) ----------
--- 1-5 pågående och 6-10 avslutade
+-- Musikinstrument och musiktillbehör. 1-5 pågående och 6-10 avslutade.
+-- Id, sluttider och säljare är desamma som tidigare, bara namnen är nya.
 INSERT INTO auctions (id, name, end_time, seller_id) VALUES
-(1, 'Vintage synthesizer',    DATE_ADD(UTC_TIMESTAMP(), INTERVAL 2 DAY),   1),
-(2, 'Cykel, 3 växlar',        DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 DAY),   2),
-(3, 'Bokhylla i ek',          DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 DAY),   3),
-(4, 'Kaffekvarn',             DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 DAY),  4),
-(5, 'Gitarrförstärkare',      DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 HOUR),  5),
-(6, 'Skrivbord',              DATE_SUB(UTC_TIMESTAMP(), INTERVAL 12 HOUR), 6),
-(7, 'Retrokonsol',            DATE_SUB(UTC_TIMESTAMP(), INTERVAL 12 HOUR), 7),
-(8, 'Trädgårdsstol',          DATE_SUB(UTC_TIMESTAMP(), INTERVAL 4 HOUR),  8),
-(9, 'Kamera med objektiv',    DATE_SUB(UTC_TIMESTAMP(), INTERVAL 12 HOUR), 9),
-(10, 'Lampa från 60-talet',   DATE_SUB(UTC_TIMESTAMP(), INTERVAL 2 HOUR),  10);
+(1, 'Akustisk gitarr, nybörjarmodell', DATE_ADD(UTC_TIMESTAMP(), INTERVAL 2 DAY),   1),
+(2, 'Digitalpiano, 88 tangenter',      DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 DAY),   2),
+(3, 'Cajón i björk',                   DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 DAY),   3),
+(4, 'Gitarrstativ med kapodaster',     DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 DAY),  4),
+(5, 'Gitarrförstärkare 30 W',          DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 HOUR),  5),
+(6, 'Elbas, fyrsträngad',              DATE_SUB(UTC_TIMESTAMP(), INTERVAL 12 HOUR), 6),
+(7, 'Blockflöjt i trä',                DATE_SUB(UTC_TIMESTAMP(), INTERVAL 12 HOUR), 7),
+(8, 'Notställ, hopfällbart',           DATE_SUB(UTC_TIMESTAMP(), INTERVAL 4 HOUR),  8),
+(9, 'Vintage synthesizer',             DATE_SUB(UTC_TIMESTAMP(), INTERVAL 12 HOUR), 9),
+(10, 'Dynamisk sångmikrofon',          DATE_SUB(UTC_TIMESTAMP(), INTERVAL 2 HOUR),  10);
 
 -- ---------- Bud ----------
 -- Gränsfall som finns med:
