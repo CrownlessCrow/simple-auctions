@@ -39,7 +39,7 @@ Teknik: ekvivalensklasser och gränsvärden.
 | TF5 | A6, gränsvärde | Auktion 1, samma belopp som högsta budet (100 kr) | 400 Bad Request | 201 före fix (28/11), 400 efter fix (29/11) | ✅ |
 | TF6 | A6, ogiltig klass | Auktion 1, 90 kr när högsta budet är 100 kr | 400 Bad Request | 201 före fix, 400 efter fix (29/11) | ✅ |
 | TF7 | A1 | Ej inloggad, auktion 1, 100 kr | 401 Unauthorized | 401 Unauthorized (29/11) | ✅ |
-| TF8 | A2 | Auktion 101 (finns inte), 100 kr | 404 Not Found | 404 Not Found (28/11) | ✅ |
+| TF8 | A2 | Auktion 0 (finns inte), 100 kr | 404 Not Found | 404 Not Found (28/11, med id 101, som inte fanns då. Finns i CI-databasen i dag, därför id 0) | ✅ |
 
 ## Avvikelser
 - **TF5 och TF6:** Bud som är lika höga eller lägre än högsta budet godkänns. Trello-kort: "1. Lägre bud godkänns". Åtgärdas med TDD.
