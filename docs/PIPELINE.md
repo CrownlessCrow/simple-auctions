@@ -87,7 +87,7 @@ CI-testerna kör mot en ny testdatabas som byggs från `init.sql` varje gång. D
 
 Produktionen (Render) använder skolans MySQL 8.0-server, i gruppens databas på servern. Tabellerna finns redan. Pipelinen skapar eller ändrar inget i den databasen.
 
-- **Testdatan läggs in manuellt, en gång:** kör `SimpleAuctions/Database/seed_testdata_simple_auctions.sql` i DBeaver mot produktionsdatabasen. Ändra först raden `USE simple_auctions;` till gruppens databasnamn. Utan ändringen ger servern `Access denied` (fel 1044).
+- **Testdatan läggs in manuellt, en gång:** kör `SimpleAuctions/Database/seed_testdata_simple_auctions.sql` i DBeaver mot produktionsdatabasen. Ändra först raden `USE simple_auctions;` till gruppens databasnamn. Utan ändringen ger servern `Access denied` (fel 1044). Kör den bara mot en tom databas: rensningen tar bort användare med id 1–10 och deras auktioner och bud, och i produktion får de första riktiga användarna just de id:na.
 - **Kör aldrig `reset.sql` mot produktion.** Den är bara till för lokal databas och CI.
 - **Anslutningssträngen** finns bara som miljövariabel i Render. Den står inte i repot eller i dokumentationen.
 
