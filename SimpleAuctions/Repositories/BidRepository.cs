@@ -35,13 +35,15 @@ public class BidRepository(IConfiguration configuration)
 
         DateTimeOffset endTime;
         await using (var command = new MySqlCommand(
-            "SELECT end_time FROM auctions WHERE id = @id FOR UPDATE;", connection, transaction))
+                   "SELECT end_time, seller_id FROM auctions WHERE id = @id FOR UPDATE;", connection, transaction))
         {
             command.Parameters.AddWithValue("@id", auctionId);
             await using var reader = await command.ExecuteReaderAsync();
             if (!await reader.ReadAsync())
                 return (null, "Auktionen hittades inte.", false);
-
+            if (reader.GetInt32("seller_id") == buyerId)
+                return (null, BidRules.OwnAuctionError, true);
+                
             endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc));
         }
 

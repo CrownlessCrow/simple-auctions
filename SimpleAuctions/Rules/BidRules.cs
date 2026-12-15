@@ -2,7 +2,9 @@
 namespace SimpleAuctions.Rules;
 
 public static class BidRules
+
 {
+ public const string OwnAuctionError = "Du kan inte buda på din egen auktion.";
     // ta emot ett bud + högsta budet. (?) = highestBid kan vara null, eftersom första budet inte har något högsta bud att jämföra med
     public static string? Validate(decimal amount, decimal? highestBid = null)
     {
