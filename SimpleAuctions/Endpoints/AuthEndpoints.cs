@@ -32,8 +32,8 @@ public static class AuthEndpoints
             if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, data.Password)
                 == PasswordVerificationResult.Failed)
             {
-                FailedAttempts.AddOrUpdate(email, 1, (_, antal) => antal + 1); // räkna ett fel försök till för e-posten
-                return Results.Unauthorized();
+                FailedAttempts.AddOrUpdate(email, 1, (_, antal) => antal + 1);
+                return Results.Json(new { message = "Fel e-post eller lösenord." }, statusCode: 401); // räkna ett fel försök till för e-posten
             }
 
             FailedAttempts.TryRemove(email, out _);// rätt lösenord: nollställ räknaren
