@@ -156,6 +156,10 @@ Välj den lägsta nivå som fortfarande kan upptäcka felet. Ju lägre nivå, de
 
 När en observation kräver ny kod (t.ex. en regel som saknas) blir den ett rött test först – inte en fix först och ett test sen.
 
+## Kontroll av felmeddelanden (beslutat 2026-12-15)
+
+När flera olika fel ger samma statuskod, till exempel 400, kontrollerar testet vad meddelandet säger. Annars kan testet inte se vilket fel som faktiskt inträffade. Vi kollar då att vissa nyckelord finns med i meddelandet `(to.include)` i stället för hela texten, så att testet inte blir rött av ett stavfel eller en omformulering. Om felet är det enda som kan ge den statuskoden räcker det att kolla att det finns ett meddelande. Äldre tester som jämför exakt text får vara kvar som de är.
+
 ## Var dokumentationen hamnar
 
 Allt som är gruppens gemensamma underlag ska ligga i repot, så att det granskas i PR och syns som era individuella bidrag.
