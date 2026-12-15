@@ -261,4 +261,29 @@ public class BidRepositoryTest
             await DeleteTestData(auction, seller, buyer);
         }
     }
+    
+    // R5: säljaren får inte buda på sin egen auktion (TF-B10)
+    [Fact]
+    public async Task Create_SellerBidsOnOwnAuction_IsRejected()
+    {
+        // Arrange
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            // Act: säljaren lägger bud på sin egen auktion
+            var result = await repository.Create(auction.Id, 100m, seller.Id);
+
+            // Assert: nekas, och inget bud sparas
+            Assert.True(result.Found);
+            Assert.Null(result.Bid);
+            Assert.Equal("Du kan inte buda på din egen auktion.", result.Error);
+            Assert.Empty(await repository.GetByAuction(auction.Id));
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
 }
