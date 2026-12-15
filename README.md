@@ -76,7 +76,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 - Alla tider lagras i UTC. Skicka `endTime` som ISO 8601 med `Z` eller explicit offset.
 - Säljare och köpare tas från sessionen. Budets tid sätts av servern.
 - Auktionens status härleds från tiden.
-- Det finns inga startpriser, reservationspriser, dolda bud, adminroller, ändrings-/raderingsfunktioner eller alternativa auktionstyper.
+- Det finns inga startpriser, reservationspriser, dolda bud eller alternativa auktionstyper. En admin kan avbryta en pågående auktion, se `POST /api/auctions/{id}/cancel`.
 
 `GET /api/auctions/{id}` visar även `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet och vinnare är `null` före avslut eller om bud saknas. Dessa värden lagras inte separat.
 
