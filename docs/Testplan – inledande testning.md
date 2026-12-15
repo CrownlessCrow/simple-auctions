@@ -118,7 +118,7 @@ Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. TF-C4a3
 | TF-C4a5 `"name": null` | Fynd C4a-2 | Statuskod 400, felmeddelande | Bodyn rättad 7/12. Förväntat grönt enligt koden. Blir det grönt kan C4a-2 avskrivas som ej återskapad |
 | TF-C4a6 Skapa auktion utloggad | Behörighet | Inga ännu | Saknar kontroll. `Location`-raden kraschar på 401 |
 
-Testfallen för C4b har också fått kontroller 7/12: TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b4. TF-C4b03b och TF-C4b04 saknar fortfarande kontroller. Detaljer finns i [C4b](Testloggar/C4b.md).
+Testfallen för C4b har också fått kontroller 7/12: TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b4. TF-C4b3b och TF-C4b4 saknar fortfarande kontroller. Detaljer finns i [C4b](Testloggar/C4b.md).
 
 ## Mall för testmanus
 
