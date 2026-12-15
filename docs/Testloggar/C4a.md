@@ -234,7 +234,7 @@ Förslag: alternativ B, eftersom testet och övriga felsvar använder `message`.
 
 **Kontroller:** samma två som TF-C4a3: statuskoden är 400, och svaret har ett felmeddelande (`message`).
 
-**Förväntat resultat:** grönt. Koden nekar redan en sluttid i det förflutna med 400 och meddelandet "Name (1–200 characters) and a future endTime are required.". Det stämmer med den utforskande sessionen 2/12. Testet är alltså ett regressionstest: det ska fånga om regeln går sönder senare. Resultatet av körningen är inte sparat i Postman, så det är inte bekräftat här.
+**Förväntat resultat:** grönt. Koden nekar redan en sluttid i det förflutna med 400 och meddelandet "Namn (1–200 tecken) och en sluttid i framtiden krävs.". Det stämmer med den utforskande sessionen 2/12. Testet är alltså ett regressionstest: det ska fånga om regeln går sönder senare. Resultatet av körningen är inte sparat i Postman, så det är inte bekräftat här.
 
 **Bra val:** sluttiden är ett fast datum som redan har passerat. Det kommer alltid att ligga i det förflutna, så testet ger samma resultat varje gång. Ett datum som ligger nära i tiden hade kunnat ge olika resultat beroende på när testet körs.
 
@@ -272,7 +272,7 @@ pm.test("Saknar namn", function() {
 });
 ```
 
-**Förväntat resultat:** grönt, enligt koden. Endpointen kontrollerar `string.IsNullOrWhiteSpace(data.Name)` och svarar 400 med meddelandet "Name (1–200 characters) and a future endTime are required." när namnet är `null`. Ett `null` i bodyn borde alltså inte krascha. Det stämmer med att 500-felet i den utforskande sessionen inte gick att återskapa. Om testet blir grönt kan C4a-2 avskrivas som ej återskapad, och testet blir kvar som regressionstest. Om det blir rött med 500 är C4a-2 bekräftad. Resultatet av körningen är inte sparat i Postman.
+**Förväntat resultat:** grönt, enligt koden. Endpointen kontrollerar `string.IsNullOrWhiteSpace(data.Name)` och svarar 400 med meddelandet "Namn (1–200 tecken) och en sluttid i framtiden krävs." när namnet är `null`. Ett `null` i bodyn borde alltså inte krascha. Det stämmer med att 500-felet i den utforskande sessionen inte gick att återskapa. Om testet blir grönt kan C4a-2 avskrivas som ej återskapad, och testet blir kvar som regressionstest. Om det blir rött med 500 är C4a-2 bekräftad. Resultatet av körningen är inte sparat i Postman.
 
 #### TF-C4a6 Skapa auktion utloggad (C4a-06)
 
