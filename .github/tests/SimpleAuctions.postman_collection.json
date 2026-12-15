@@ -1411,8 +1411,12 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-L2: Fel lösenord ger 401\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(401);\r",
+                  "pm.test(\"TF-L2: Fel lösenord ger 401\", () => {",
+                  "    pm.expect(pm.response.code).to.equal(401);",
+                  "});",
+                  "",
+                  "pm.test(\"TF-L2: Felmeddelande\", () => {",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Fel e-post eller lösenord.\");",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -1454,9 +1458,12 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-L3: Okänd e-post ger 401 utan meddelande\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(401);\r",
-                  "    pm.expect(pm.response.text()).to.equal(\"\");\r",
+                  "pm.test(\"TF-L3: Okänd e-post ger 401\", () => {",
+                  "    pm.expect(pm.response.code).to.equal(401);",
+                  "});",
+                  "",
+                  "pm.test(\"TF-L3: Samma felmeddelande som vid fel lösenord\", () => {",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Fel e-post eller lösenord.\");",
                   "});"
                 ],
                 "type": "text/javascript",
