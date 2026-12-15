@@ -4,7 +4,8 @@ USE simple_auctions;
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(254) NOT NULL UNIQUE,
-    password_hash VARCHAR(512) NOT NULL
+    password_hash VARCHAR(512) NOT NULL,
+    is_admin TINYINT(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS auctions (
@@ -12,6 +13,7 @@ CREATE TABLE IF NOT EXISTS auctions (
     name VARCHAR(200) NOT NULL,
     end_time DATETIME(6) NOT NULL COMMENT 'UTC',
     seller_id INT NOT NULL,
+    cancelled tinyint(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (seller_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
@@ -50,6 +52,8 @@ INSERT INTO users (id, email, password_hash) VALUES
 (118, 'user18@example.test', 'SEED-NOT-A-REAL-HASH'),
 (119, 'user19@example.test', 'SEED-NOT-A-REAL-HASH'),
 (120, 'user20@example.test', 'SEED-NOT-A-REAL-HASH');
+INSERT INTO users (id, email, password_hash, is_admin) VALUES
+(2, 'admin@onepiece.test', 'AQAAAAIAAYagAAAAEKI4S1ribLhvZ2qi3b0gf5syqSZNgG66bjykorsAjy9TGXkL4B18lO8M2jOfu+h4Eg==', 1);
 
 -- ---------- Auktioner ----------
 -- 1 och 101-110 pågående (UTC), 111-115 avslutade (UTC)

@@ -22,12 +22,12 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         };
 
         // L2: bara auktioner vars sluttid ligger efter nu
-        string where = activeOnly ? "WHERE end_time > UTC_TIMESTAMP(6) " : "";
+        string where = activeOnly ? "WHERE end_time > UTC_TIMESTAMP(6) AND cancelled = 0 " : "";
 
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            $"SELECT id, name, end_time, seller_id FROM auctions {where}ORDER BY {orderBy};", connection);
+            $"SELECT id, name, end_time, seller_id, cancelled FROM auctions {where}ORDER BY {orderBy};", connection);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())
@@ -40,7 +40,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            "SELECT id, name, end_time, seller_id FROM auctions WHERE id = @id;", connection);
+            "SELECT id, name, end_time, seller_id, cancelled FROM auctions WHERE id = @id;", connection);
         command.Parameters.AddWithValue("@id", id);
         await using var reader = await command.ExecuteReaderAsync();
         return await reader.ReadAsync() ? ReadAuction(reader) : null;
@@ -63,5 +63,25 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     private static Auction ReadAuction(MySqlDataReader reader) => new(
         reader.GetInt32("id"), reader.GetString("name"),
         new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc)),
-        reader.GetInt32("seller_id"));
+        reader.GetInt32("seller_id"), reader.GetBoolean("cancelled"));
+
+
+    public async Task<bool> Cancel(int id)
+{
+    await using var connection = new MySqlConnection(connectionString);
+    await connection.OpenAsync();
+    await using var command = new MySqlCommand(
+        "UPDATE auctions SET cancelled = 1 WHERE id = @id;", connection);
+    command.Parameters.AddWithValue("@id", id);
+    return await command.ExecuteNonQueryAsync() > 0;
 }
+
+
+
+
+}
+
+
+
+
+
