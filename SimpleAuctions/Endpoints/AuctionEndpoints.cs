@@ -52,15 +52,15 @@ public static class AuctionEndpoints
             {
                 int? userId = context.Session.GetInt32("UserId");
                 if (userId is null)
-                    return Results.Json(new { message = "Authentication required." }, statusCode: StatusCodes.Status401Unauthorized);
+                    return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: StatusCodes.Status401Unauthorized);
 
                 var user = await users.GetById(userId.Value);
                 if (user is null)
-                    return Results.Json(new { message = "Authentication required." }, statusCode: StatusCodes.Status401Unauthorized);
+                    return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: StatusCodes.Status401Unauthorized);
 
                 var auction = await auctions.GetById(id);
                 if (auction is null)
-                    return Results.NotFound(new { message = "Auction not found." });
+                    return Results.NotFound(new { message = "Auktionen hittades inte." });
 
                 string? error = AdminRules.Validate(user, auction, DateTimeOffset.UtcNow);
                 if (error is not null)
@@ -71,7 +71,7 @@ public static class AuctionEndpoints
                 }
 
                 await auctions.Cancel(id);
-                return Results.Ok(new { message = "Auction cancelled." });
+                return Results.Ok(new { message = "Auktionen är avbruten." });
             });
     }
 

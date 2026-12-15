@@ -7,13 +7,13 @@ public static class AdminRules
     public static string? Validate(User user, Auction auction, DateTimeOffset now)
     {
         if (!user.IsAdmin)
-            return "Only admins can cancel auctions.";
+            return "Bara admin kan avbryta auktioner.";
 
         if (auction.Cancelled)
-            return "Auction is already cancelled.";
+            return "Auktionen är redan avbruten.";
 
         if (auction.EndTime <= now)
-            return "Cannot cancel an auction that has already ended.";
+            return "En avslutad auktion kan inte avbrytas.";
 
         return null;
     }

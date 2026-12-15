@@ -3886,7 +3886,7 @@
                   "    pm.expect(pm.response.code).to.eql(403);\r",
                   "});\r",
                   "pm.test(\"Felmeddelande säger att bara admin får avbryta\", function () {\r",
-                  "    pm.expect(pm.response.json().message).to.eql(\"Only admins can cancel auctions.\");\r",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Bara admin kan avbryta auktioner.\");\r",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -3985,7 +3985,7 @@
                   "    pm.expect(pm.response.code).to.eql(200);\r",
                   "});\r",
                   "pm.test(\"Svaret bekräftar att auktionen avbröts\", function () {\r",
-                  "    pm.expect(pm.response.json().message).to.eql(\"Auction cancelled.\");\r",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Auktionen är avbruten.\");\r",
                   "});"
                 ],
                 "type": "text/javascript",

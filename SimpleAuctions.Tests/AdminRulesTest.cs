@@ -16,7 +16,7 @@ public class AdminRulesTest
 
         var error = AdminRules.Validate(user, auction, now);
 
-        Assert.Equal("Only admins can cancel auctions.", error);
+        Assert.Equal("Bara admin kan avbryta auktioner.", error);
     }
 
     [Fact]
@@ -28,7 +28,7 @@ public class AdminRulesTest
 
         var error = AdminRules.Validate(admin, auction, now);
 
-        Assert.Equal("Auction is already cancelled.", error);
+        Assert.Equal("Auktionen är redan avbruten.", error);
     }
     [Fact]
     public void Validate_ReturnsError_WhenAuctionHasEnded()
@@ -40,7 +40,7 @@ public class AdminRulesTest
 
         var error = AdminRules.Validate(admin, auction, now);
 
-        Assert.Equal("Cannot cancel an auction that has already ended.", error);
+        Assert.Equal("En avslutad auktion kan inte avbrytas.", error);
     }
 
     [Fact]
