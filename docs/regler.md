@@ -1,5 +1,7 @@
 # Auktionsregler – grupp MAGI
 
+Tjänsten är en auktionstjänst för musikinstrument och musiktillbehör.
+
 ## Auktionstyp
 Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det högsta giltiga budet vinner när tiden går ut. 
 
