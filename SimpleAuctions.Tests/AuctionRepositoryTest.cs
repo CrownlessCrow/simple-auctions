@@ -118,6 +118,61 @@ public class AuctionRepositoryTest
         }
     }
 
+    // S1 och S5: starttiden sparas och kan läsas tillbaka, i UTC
+    [Fact]
+    public async Task Create_WithStartTime_StartTimeIsSavedInUtc()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var user = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var startTime = new DateTimeOffset(2030, 12, 10, 11, 0, 0, TimeSpan.FromHours(1));
+        var endTime = new DateTimeOffset(2030, 12, 12, 11, 0, 0, TimeSpan.FromHours(1));
+
+        try
+        {
+            // Act
+            var auction = await repository.Create("Treväxlad cykel", endTime, user.Id, startTime: startTime);
+            var savedAuction = await repository.GetById(auction.Id);
+
+            // Assert: samma tidpunkt i svaret från Create och i databasen
+            Assert.Equal(startTime, auction.StartTime);
+            Assert.NotNull(savedAuction);
+            Assert.Equal(startTime, savedAuction.StartTime);
+            Assert.Equal(TimeSpan.Zero, savedAuction.StartTime!.Value.Offset);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(user.Id);
+        }
+    }
+
+    // S1: utan starttid är StartTime null, auktionen startar direkt
+    [Fact]
+    public async Task Create_WithoutStartTime_StartTimeIsNull()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var user = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+
+        try
+        {
+            // Act
+            var auction = await repository.Create("Treväxlad cykel", DateTimeOffset.UtcNow.AddDays(3), user.Id);
+            var savedAuction = await repository.GetById(auction.Id);
+
+            // Assert
+            Assert.Null(auction.StartTime);
+            Assert.NotNull(savedAuction);
+            Assert.Null(savedAuction.StartTime);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(user.Id);
+        }
+    }
+
     [Fact]
     public async Task Cancel_ExistingAuction_SetsCancelledToTrue()
     {
