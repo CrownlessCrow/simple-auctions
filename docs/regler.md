@@ -27,7 +27,7 @@ Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det 
 |---|---|---|---|
 | R1 | Ett bud måste vara större än 0 | 0 nekas, 0,01 godkänns | ✅ Klar |
 | R2 | Högst två decimaler | 100,01 godkänns, 100,001 nekas | ✅ Fanns redan |
-| R3 | Första budet måste vara minst startpriset | startpris − 0,01 nekas, startpris godkänns | ⬜ |
+| R3 | Första budet måste vara minst startpriset | startpris − 0,01 nekas, startpris godkänns | ✅ Klar 15/12 (kolumn `start_price`, standard 0). Tester: `BidRulesTest` R3, `BidRepositoryTest.Create_FirstBidBelowStartPrice_IsRejected` / `…ExactlyStartPrice_IsAccepted`, TF-B14a–d |
 | R4 | Ett nytt bud måste vara minst 1 kr högre än högsta budet | +0,99 nekas, +1,00 godkänns | ✅ Rättad 29/11 (BidRepository hämtar högsta budet). Tester: `BidRulesTest`, `BidRepositoryTest.Create_BidNotOneKrHigher_IsRejected`, TF-B5–B7. Samtidiga bud skyddas med `FOR UPDATE` (C5, PR #36) |
 | R5 | Säljaren får inte buda på sin egen auktion | – | ⬜ |
 | R6 | Bud nekas när sluttiden är nådd | 1 sekund före godkänns, exakt sluttid nekas | ✅ Rättad i #9 (5/12). Tester: `BidRepositoryTest.Create_EndedAuction_IsRejected`, TF-B15 |

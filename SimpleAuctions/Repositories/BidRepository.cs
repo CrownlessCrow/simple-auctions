@@ -35,8 +35,9 @@ public class BidRepository(IConfiguration configuration)
 
         DateTimeOffset endTime;
         bool cancelled;
+        decimal startPrice;
         await using (var command = new MySqlCommand(
-            "SELECT end_time, cancelled FROM auctions WHERE id = @id FOR UPDATE;", connection, transaction))
+            "SELECT end_time, cancelled, start_price FROM auctions WHERE id = @id FOR UPDATE;", connection, transaction))
         {
             command.Parameters.AddWithValue("@id", auctionId);
             await using var reader = await command.ExecuteReaderAsync();
@@ -46,6 +47,7 @@ public class BidRepository(IConfiguration configuration)
             if (cancelled)
                 return (null, "Auktionen är avbruten.", true);
             endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc));
+            startPrice = reader.GetDecimal("start_price"); // R3
         }
 
         if (endTime <= DateTimeOffset.UtcNow)
@@ -60,7 +62,7 @@ public class BidRepository(IConfiguration configuration)
             highestBid = max is null or DBNull ? null : Convert.ToDecimal(max);
         }
 
-        string? error = BidRules.Validate(amount, highestBid);
+        string? error = BidRules.Validate(amount, highestBid, startPrice);
         if (error is not null)
             return (null, error, true);
 
