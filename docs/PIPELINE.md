@@ -44,6 +44,39 @@ PR mot main eller push till main
 
 **Dependency gate, regeln i klartext:** en leverans stoppas om något NuGet-beroende har en känd sårbarhet, oavsett allvarlighetsgrad, eller om kontrollen inte kunde göras.
 
+#### Varför stoppar gaten hela kedjan och inte bara deploy?
+
+Jobben i `test.yml` körs inte i valfri ordning. Varje jobb säger med `needs:` vilka jobb som måste vara gröna innan det får starta:
+
+```yaml
+sast:
+  needs: [ secret-scan, dependency-scan ]   # startar bara om båda är gröna
+unit-tests:
+  needs: sast                               # väntar på SAST
+api-tests:
+  needs: sast                               # väntar på SAST
+deploy:
+  needs: [ secret-scan, dependency-scan, sast, unit-tests, api-tests ]
+```
+
+Blir Dependency Scan röd startar alltså SAST aldrig. Enhetstesterna och Postman-testerna väntar på SAST, så de startar inte heller. Deploy kräver att alla fem är gröna och hoppas därför också över. Ett enda rött säkerhetsjobb stoppar allt som kommer efter.
+
+**Vad det betyder i praktiken:**
+
+1. **Ett sårbart beroende når aldrig produktion.** Det finns ingen väg runt gaten: varken en PR eller en push till main kan deployas så länge paketet finns kvar.
+2. **Felet syns tidigt och tydligt.** Säkerhetskontrollerna körs först, eftersom de är snabbast (Dependency Scan tog 17 sekunder). Den som har gjort ändringen får svar direkt och behöver inte vänta på att alla tester har kört klart.
+3. **CI slösar inte tid.** Det är ingen idé att köra enhets- och API-tester på kod som ändå inte får levereras. Först åtgärdas beroendet, sedan testas resten.
+
+**Begränsning:** gaten kontrollerar bara sårbarheter som är kända *när* CI kör. Upptäcks en ny sårbarhet i ett paket som redan är deployat, märks det först vid nästa körning. En schemalagd körning (Trello #35) skulle fånga det även när ingen pushar.
+
+**Städning:** testbranchen var aldrig tänkt att mergas. PR:en stängdes utan merge och branchen togs bort, så paketet har aldrig funnits i main.
+
+![Dependency Scan rött, SAST, tester och deploy hoppas över](bilder/dependency-gate-ci-rott.png)
+
+![CI-loggen: error NU1903, Newtonsoft.Json 12.0.3 har en känd high-sårbarhet](bilder/dependency-gate-ci-logg.png)
+
+
+
 ### Kända fel
 
 Postman-testerna körs i två steg. Mappen **"Kända fel"** har `continue-on-error: true`. Där ligger tester som är röda med avsikt, för buggar som är hittade men inte fixade. De syns i varje körning men stoppar inte. När buggen fixas flyttas testet till en vanlig mapp, och då skyddar det mot att felet kommer tillbaka (regressionstest). Exempel: TF-L9 (trasig JSON, fixad i #22) och TF-L10 (inloggningsspärr, fixad i #16).
