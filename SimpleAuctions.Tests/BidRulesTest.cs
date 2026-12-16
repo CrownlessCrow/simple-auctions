@@ -58,5 +58,24 @@ public class BidRulesTest
         Assert.Null(result);
     }
 
+    // R3: första budet måste vara minst startpriset (ogiltig klass + gränsvärde)
+    [Theory]
+    [InlineData(99.99, 100)]  // precis under startpriset
+    [InlineData(50, 100)]     // klart under startpriset
+    public void Validate_ReturnsError_WhenFirstBidIsBelowStartPrice(double amount, double startPrice)
+    {
+        var result = BidRules.Validate((decimal)amount, null, (decimal)startPrice);
+        Assert.NotNull(result);
+    }
+
+    // R3: första budet (giltig klass + gränsvärde)
+    [Theory]
+    [InlineData(100, 100)]    // exakt startpriset (gränsen)
+    [InlineData(150, 100)]    // över startpriset
+    public void Validate_ReturnsNull_WhenFirstBidIsAtLeastStartPrice(double amount, double startPrice)
+    {
+        var result = BidRules.Validate((decimal)amount, null, (decimal)startPrice);
+        Assert.Null(result);
+    }
 
 }

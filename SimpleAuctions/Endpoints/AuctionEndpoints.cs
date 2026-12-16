@@ -46,6 +46,7 @@ public static class AuctionEndpoints
                 auction.EndTime,
                 auction.SellerId,
                 auction.Cancelled,
+                auction.StartPrice,
                 ended,
                 currentPrice = highest?.Amount,
                 winnerId = ended && !auction.Cancelled ? highest?.BuyerId : null,
@@ -59,7 +60,9 @@ public static class AuctionEndpoints
             if (string.IsNullOrWhiteSpace(data.Name) || data.Name.Trim().Length > 200
                 || data.EndTime <= DateTimeOffset.UtcNow || data.EndTime.Year < 1000)
                 return Results.BadRequest(new { message = "Namn (1–200 tecken) och en sluttid i framtiden krävs." });
-            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value);
+            if (data.StartPrice < 0 || decimal.Round(data.StartPrice, 2) != data.StartPrice) // R3: startpriset måste vara giltigt
+                return Results.BadRequest(new { message = "Startpriset får inte vara negativt och får ha högst två decimaler." });
+            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value, data.StartPrice);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
         group.MapPost("/{id:int}/cancel", async (int id, HttpContext context, IAuctionRepository auctions, IUserRepository users) =>

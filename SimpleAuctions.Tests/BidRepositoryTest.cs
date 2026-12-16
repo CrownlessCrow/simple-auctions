@@ -288,4 +288,59 @@ public class BidRepositoryTest
             await DeleteTestData(auction, seller, buyer);
         }
     }
+
+        [Fact]
+    public async Task Create_FirstBidBelowStartPrice_IsRejected()
+    {
+        // Arrange: auktion med startpris 100 kr och inga bud
+        var configuration = CreateConfiguration();
+        var repository = new BidRepository(configuration);
+        var users = new UserRepository(configuration);
+        var seller = await users.Create($"{Guid.NewGuid()}@testmail.se", "hash-som-testvärde");
+        var buyer = await users.Create($"{Guid.NewGuid()}@testmail.se", "hash-som-testvärde");
+        var auction = await new AuctionRepository(configuration)
+            .Create("Startpris 100", DateTimeOffset.UtcNow.AddDays(3), seller.Id, 100m);
+
+        try
+        {
+            // Act: 1 öre under startpriset (R3-gränsen)
+            var result = await repository.Create(auction.Id, 99.99m, buyer.Id);
+
+            // Assert: nekas och inget sparas
+            Assert.Null(result.Bid);
+            Assert.Equal("Beloppet måste vara minst startpriset.", result.Error);
+            Assert.Empty(await repository.GetByAuction(auction.Id));
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
+
+    [Fact]
+    public async Task Create_FirstBidExactlyStartPrice_IsAccepted()
+    {
+        // Arrange: auktion med startpris 100 kr och inga bud
+        var configuration = CreateConfiguration();
+        var repository = new BidRepository(configuration);
+        var users = new UserRepository(configuration);
+        var seller = await users.Create($"{Guid.NewGuid()}@testmail.se", "hash-som-testvärde");
+        var buyer = await users.Create($"{Guid.NewGuid()}@testmail.se", "hash-som-testvärde");
+        var auction = await new AuctionRepository(configuration)
+            .Create("Startpris 100", DateTimeOffset.UtcNow.AddDays(3), seller.Id, 100m);
+
+        try
+        {
+            // Act: exakt startpriset (R3-gränsen)
+            var result = await repository.Create(auction.Id, 100m, buyer.Id);
+
+            // Assert: godkänns
+            Assert.Null(result.Error);
+            Assert.NotNull(result.Bid);
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
 }
