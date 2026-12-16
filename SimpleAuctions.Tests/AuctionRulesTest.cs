@@ -209,4 +209,30 @@ public class AuctionRulesTest
     {
         Assert.False(AuctionRules.TryParseStatus(status, out _));
     }
+    [Fact]
+    public void ValidateStartTime_StartAfterEnd_ReturnsError()
+    {
+        // Arrange (regel S2)
+        var end = DateTimeOffset.UtcNow.AddDays(2);
+        var start = end.AddHours(1);
+
+        // Act
+        string? error = AuctionRules.ValidateStartTime(start, end);
+
+        // Assert
+        Assert.Equal("Starttiden måste vara före sluttiden.", error);
+    }
+
+    [Fact]
+    public void ValidateStartTime_NoStartTime_ReturnsNull()
+    {
+        // Arrange (regel S1)
+        var end = DateTimeOffset.UtcNow.AddDays(2);
+
+        // Act
+        string? error = AuctionRules.ValidateStartTime(null, end);
+
+        // Assert
+        Assert.Null(error);
+    }
 }
