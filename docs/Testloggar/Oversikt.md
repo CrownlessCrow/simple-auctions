@@ -6,7 +6,7 @@ Tester och fynd från före de utforskande sessionerna, och sådant som gäller 
 - Alla manuella testfall för bud finns i [testmanus.md](../testmanus.md).
 - Utforskande sessioner: [C4a – skapa auktioner](C4a.md), [C4b – visa auktioner](C4b.md), [C5 – samtidiga bud](C5.md), [C7 – lista auktioner](C7.md) (ej påbörjad).
 
-Senast uppdaterad: 2026-12-08
+Senast uppdaterad: 2026-12-15
 
 ---
 
@@ -49,6 +49,18 @@ Senast uppdaterad: 2026-12-08
 
 **Varför sluttiden testas med integrationstest:** databasen sparar tiden utan tidszon, så omvandlingen till och från UTC syns först när värdet skrivs och läses på riktigt. Testet går direkt mot `AuctionRepository`. Det visar därför inte hur API:et tolkar tiden i JSON, och inte heller vad som händer med en tid utan tidszon (C4a-5).
 
+### Avsiktlig feländring (2026-12-15)
+
+**Syfte:** visa att testerna upptäcker om fungerande kod går sönder.
+
+| Steg | Vad vi gjorde | Resultat |
+|---|---|---|
+| 1 | Tog tillfälligt bort 401-meddelandet "Du behöver vara inloggad." i `AuthEndpoints.cs` och `UserEndpoints.cs` med `git stash` | API:et svarade 401 utan felmeddelande |
+| 2 | Körde TF-L14 (`GET /api/auth/login`) och TF-U1 (`GET /api/users/{id}`) utloggad i Postman | **Röda:** kontrollen *Felmeddelande* föll |
+| 3 | Lade tillbaka koden och körde samma tester igen | **Gröna** |
+
+**Slutsats:** testerna upptäcker om felmeddelandet försvinner. Statuskoden var 401 hela tiden, så ett test som bara kontrollerar den hade missat felet.
+
 ---
 
 ## Fynd
@@ -90,4 +102,4 @@ Senast uppdaterad: 2026-12-08
 - [ ] Integrationstester för bud (`BidRepositoryTest.cs` är tom)
 - [ ] API-tester (filerna finns men är tomma)
 - [ ] Enhetstester med mockning
-- [ ] Ändra koden med flit och visa att ett test hittar felet
+- [x] Ändra koden med flit och visa att ett test hittar felet (2026-12-15, se *Avsiktlig feländring*)

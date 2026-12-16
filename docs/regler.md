@@ -72,5 +72,5 @@ Bud tillåts bara när auktionen är **Aktiv**.
 
 ## Behörighet
 - Man måste vara inloggad för att skapa auktioner och lägga bud (annars 401).
-- Svaret 401 när man inte är inloggad ska ha ett felmeddelande, ett icke-tomt message-fält i JSON-svaret (gruppens beslut 2026-12-09). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud). Om det även gäller misslyckad inloggning (TF-L3) är inte beslutat.
+- Svaret 401 när man inte är inloggad ska ha ett felmeddelande, ett icke-tomt message-fält i JSON-svaret (gruppens beslut 2026-12-09). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud). Beslutat 15/12: misslyckad inloggning (TF-L2 och TF-L3) ger 401 med meddelandet "Fel e-post eller lösenord."
 - Bara admin får avbryta en auktion (annars 403).
