@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS auctions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(200) NOT NULL,
     end_time DATETIME(6) NOT NULL COMMENT 'UTC',
+    start_time DATETIME(6) NULL COMMENT 'UTC, NULL = startar direkt',
     seller_id INT NOT NULL,
     cancelled tinyint(1) NOT NULL DEFAULT 0,
     start_price DECIMAL(12,2) NOT NULL DEFAULT 0,

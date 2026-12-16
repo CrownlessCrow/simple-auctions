@@ -2176,7 +2176,7 @@
           "response": []
         },
         {
-          "name": "TF-C4a6 Auktion med beskrivning",
+          "name": "TF-C4a9 Auktion med beskrivning",
           "event": [
             {
               "listen": "prerequest",
@@ -2193,7 +2193,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-C4a6: auktion med beskrivning skapas (201) och beskrivningen sparas\", () => {",
+                  "pm.test(\"TF-C4a9: auktion med beskrivning skapas (201) och beskrivningen sparas\", () => {",
                   "    pm.response.to.have.status(201);",
                   "    pm.expect(pm.response.json().description).to.eql(\"Gitarr i bra skick, nya strängar.\");",
                   "});"
@@ -2230,7 +2230,7 @@
           "response": []
         },
         {
-          "name": "TF-C4a7 Beskrivning exakt 1000 tecken",
+          "name": "TF-C4a10 Beskrivning exakt 1000 tecken",
           "event": [
             {
               "listen": "prerequest",
@@ -2248,7 +2248,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-C4a7: beskrivning med exakt 1000 tecken godkänns (201)\", () => {",
+                  "pm.test(\"TF-C4a10: beskrivning med exakt 1000 tecken godkänns (201)\", () => {",
                   "    pm.response.to.have.status(201);",
                   "    pm.expect(pm.response.json().description.length).to.eql(1000);",
                   "});"
@@ -2285,7 +2285,7 @@
           "response": []
         },
         {
-          "name": "TF-C4a8 Beskrivning 1001 tecken",
+          "name": "TF-C4a11 Beskrivning 1001 tecken",
           "event": [
             {
               "listen": "prerequest",
@@ -2303,7 +2303,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-C4a8: beskrivning med 1001 tecken nekas (400)\", () => {",
+                  "pm.test(\"TF-C4a11: beskrivning med 1001 tecken nekas (400)\", () => {",
                   "    pm.response.to.have.status(400);",
                   "    pm.expect(pm.response.json().message).to.eql(\"Beskrivningen får vara högst 1000 tecken.\");",
                   "});"
@@ -3300,6 +3300,51 @@
               ]
             },
             "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+          },
+          "response": []
+        },
+        {
+          "name": "TF-B10 Säljaren budar på egen auktion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-B10: säljaren nekas bud på egen auktion (403)\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Du kan inte buda på din egen auktion.\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 100 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{bidAuctionId}}",
+                "bids"
+              ]
+            }
           },
           "response": []
         },
@@ -4306,6 +4351,451 @@
                 "api",
                 "auctions",
                 "{{startPriceAuctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Förberedelse: Setup-användaren inloggad igen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Vakt: Setup-användare inloggad (200)\", () => {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.environment.set(\"currentUserId\", pm.response.json().user.id);\r",
+                  "}\r",
+                  "\r",
+                  "console.log(pm.info.requestName, \"currentUserId =\", pm.environment.get(\"currentUserId\"));\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"{{userPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-ST1 Skapa auktion med starttid",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Starttid i morgon, sluttid om tre dagar",
+                  "pm.environment.set(\"startTime\", new Date(Date.now() + 24*3600*1000).toISOString());",
+                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 3*24*3600*1000).toISOString());"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-ST1: auktion med starttid skapas (201)\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"TF-ST1: startTime sparas\", () => {",
+                  "    const expected = new Date(pm.environment.get(\"startTime\")).getTime();",
+                  "    pm.expect(new Date(pm.response.json().startTime).getTime()).to.eql(expected);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set(\"startTimeAuctionId\", pm.response.json().id);",
+                  "} else {",
+                  "    pm.environment.unset(\"startTimeAuctionId\");",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Startar i morgon\", \"endTime\": \"{{futureTime}}\", \"startTime\": \"{{startTime}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-ST2 Starttid samma som sluttid",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 3*24*3600*1000).toISOString());"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-ST2: starttid som inte är före sluttiden nekas (400)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Starttiden måste vara före sluttiden.\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Start och slut samtidigt\", \"endTime\": \"{{futureTime}}\", \"startTime\": \"{{futureTime}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-ST3 Visa ej påbörjad auktion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-ST3: startTime visas och started är false\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const auction = pm.response.json();",
+                  "    const expected = new Date(pm.environment.get(\"startTime\")).getTime();",
+                  "    pm.expect(new Date(auction.startTime).getTime()).to.eql(expected);",
+                  "    pm.expect(auction.started).to.eql(false);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{startTimeAuctionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{startTimeAuctionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-ST4 Visa auktion utan starttid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-ST4: utan starttid är startTime null och started true\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const auction = pm.response.json();",
+                  "    pm.expect(auction).to.have.property(\"startTime\", null);",
+                  "    pm.expect(auction.started).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{bidAuctionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-ST5 Ej påbörjad visas inte som aktiv",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-ST5: ej påbörjad auktion saknas i ?status=active\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const id = Number(pm.environment.get(\"startTimeAuctionId\"));",
+                  "    pm.expect(id, \"startTimeAuctionId saknas\").to.be.above(0);",
+                  "    pm.expect(pm.response.json().map(a => a.id)).to.not.include(id);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?status=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-ST6 Ej påbörjad visas bland egna auktioner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-ST6: säljaren ser sin ej påbörjade auktion\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const id = Number(pm.environment.get(\"startTimeAuctionId\"));",
+                  "    pm.expect(id, \"startTimeAuctionId saknas\").to.be.above(0);",
+                  "    pm.expect(pm.response.json().map(a => a.id)).to.include(id);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "me"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Förberedelse: annan användare inloggad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Vakt: annan användare inloggad (200)\", () => {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.expect(pm.response.json().user.id).to.eql(pm.environment.get(\"otherUserId\"));\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.environment.set(\"currentUserId\", pm.response.json().user.id);\r",
+                  "}\r",
+                  "\r",
+                  "console.log(pm.info.requestName, \"currentUserId =\", pm.environment.get(\"currentUserId\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{otherUserEmail}}\",\r\n  \"password\": \"{{userPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-ST7 Bud före starttiden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-ST7: bud före starttiden nekas (400)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Auktionen har inte startat än.\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 100 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{startTimeAuctionId}}/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{startTimeAuctionId}}",
                 "bids"
               ]
             }

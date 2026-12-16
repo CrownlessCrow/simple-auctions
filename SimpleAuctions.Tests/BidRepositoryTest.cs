@@ -79,6 +79,48 @@ public class BidRepositoryTest
         await command.ExecuteNonQueryAsync();
     }
 
+    // Gör en auktion ej påbörjad genom att sätta starttiden en dag fram (S3)
+    private static async Task StartAuctionLater(int auctionId)
+    {
+        var connectionString = CreateConfiguration().GetConnectionString("AuctionDatabase");
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new MySqlCommand(
+            "UPDATE auctions SET start_time = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 DAY) WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("@id", auctionId);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    // S3: bud före starttiden nekas
+    [Fact]
+    public async Task Create_AuctionNotStarted_IsRejected()
+    {
+        // Arrange
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            await StartAuctionLater(auction.Id);
+
+            // Act
+            var result = await repository.Create(auction.Id, 100m, buyer.Id);
+
+            // Assert: auktionen finns, men budet nekas
+            Assert.True(result.Found);
+            Assert.Null(result.Bid);
+            Assert.Equal("Auktionen har inte startat än.", result.Error);
+
+            // Assert: inget bud sparades
+            Assert.Empty(await repository.GetByAuction(auction.Id));
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
+
     [Fact]
     public async Task GetByAuction_AuctionWithoutBids_ReturnsEmptyList()
     {
@@ -337,6 +379,31 @@ public class BidRepositoryTest
             // Assert: godkänns
             Assert.Null(result.Error);
             Assert.NotNull(result.Bid);
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
+
+    // R5: säljaren får inte buda på sin egen auktion (TF-B10)
+    [Fact]
+    public async Task Create_SellerBidsOnOwnAuction_IsRejected()
+    {
+        // Arrange
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            // Act: säljaren lägger bud på sin egen auktion
+            var result = await repository.Create(auction.Id, 100m, seller.Id);
+
+            // Assert: nekas, och inget bud sparas
+            Assert.True(result.Found);
+            Assert.Null(result.Bid);
+            Assert.Equal("Du kan inte buda på din egen auktion.", result.Error);
+            Assert.Empty(await repository.GetByAuction(auction.Id));
         }
         finally
         {

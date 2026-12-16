@@ -31,7 +31,7 @@ Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det 
 | R2 | Högst två decimaler | 100,01 godkänns, 100,001 nekas | ✅ Fanns redan |
 | R3 | Första budet måste vara minst startpriset | startpris − 0,01 nekas, startpris godkänns | ✅ Klar 15/12 (kolumn `start_price`, standard 0). Tester: `BidRulesTest` R3, `BidRepositoryTest.Create_FirstBidBelowStartPrice_IsRejected` / `…ExactlyStartPrice_IsAccepted`, TF-B14a–d |
 | R4 | Ett nytt bud måste vara minst 1 kr högre än högsta budet | +0,99 nekas, +1,00 godkänns | ✅ Rättad 29/11 (BidRepository hämtar högsta budet). Tester: `BidRulesTest`, `BidRepositoryTest.Create_BidNotOneKrHigher_IsRejected`, TF-B5–B7. Samtidiga bud skyddas med `FOR UPDATE` (C5, PR #36) |
-| R5 | Säljaren får inte buda på sin egen auktion | – | ⬜ |
+| R5 | Säljaren får inte buda på sin egen auktion | – | ✅ Rättad 15/12 (403). Tester: `BidRepositoryTest.Create_SellerBidsOnOwnAuction_IsRejected`, TF-B10 |
 | R6 | Bud nekas när sluttiden är nådd | 1 sekund före godkänns, exakt sluttid nekas | ✅ Rättad i #9 (5/12). Tester: `BidRepositoryTest.Create_EndedAuction_IsRejected`, TF-B15 |
 
 ## Regler för att skapa en auktion
@@ -44,9 +44,22 @@ Gäller `POST /api/auctions`. Endpointen har egna kontroller i `AuctionEndpoints
 | A3 | Auktionen ska pågå i minst 1 dag | 1 dag minus 1 sekund nekas, exakt 1 dag godkänns | 🟡 Beslutad 2026-12-08 (C4a-3). Klar i `AuctionRules`, används inte av endpointen än |
 | A4 | Auktionen får pågå i högst 1 månad (kalendermånad) | exakt 1 månad godkänns, 1 månad plus 1 sekund nekas. Från 29–31 januari är gränsen sista dagen i februari (28 februari, eller 29 februari vid skottår) | 🟡 Beslutad 2026-12-08 (C4a-4). Klar i `AuctionRules`, används inte av endpointen än |
 | A5 | Sluttiden får inte vara före år 1000 | år 999 nekas | ✅ Fanns redan. Kontrolleras före A2. Om regeln behövs är en öppen fråga, se fråga 19 i C4a |
-| A6 | Beskrivningen är frivillig och får vara högst 1000 tecken (mellanslag runt om tas bort) | 1000 tecken godkänns, 1001 nekas (400) | ✅ Klar 16/12. Tester: `AuctionRepositoryTest.Create_WithDescription_*` / `Create_WithoutDescription_*`, TF-C4a6–8 |
+| A6 | Beskrivningen är frivillig och får vara högst 1000 tecken (mellanslag runt om tas bort). Bara mellanslag räknas som ingen beskrivning (null) | 1000 tecken godkänns, 1001 nekas (400) | ✅ Klar 16/12. Tester: `AuctionRepositoryTest.Create_WithDescription_*` / `Create_WithoutDescription_*`, TF-C4a9–11 |
 
 Man måste vara inloggad för att skapa en auktion, se Behörighet.
+
+## Starttid
+En auktion kan få en starttid med `startTime` i `POST /api/auctions`. Byggd 2026-12-16 på `feat/starttid`. Postman-testerna TF-ST1–TF-ST7 ligger i mappen *Testfall bud*.
+
+| Id | Regel | Att testa | Status |
+|---|---|---|---|
+| S1 | Starttiden är valfri. Utan starttid startar auktionen direkt. En starttid som redan har passerat godkänns, och auktionen räknas då som startad. Starttiden lagras i UTC i kolumnen `start_time`, där `NULL` betyder att auktionen startar direkt | Med starttid: samma tidpunkt sparas, i UTC. Utan: `startTime` är `null` | ✅ Klar. Tester: `ValidateStartTime_NoStartTime_ReturnsNull`, `Create_WithStartTime_StartTimeIsSavedInUtc`, `Create_WithoutStartTime_StartTimeIsNull`, TF-ST1 |
+| S2 | Starttiden måste vara före sluttiden, annars 400 med "Starttiden måste vara före sluttiden." | 1 sekund före godkänns, exakt samma tid nekas, 1 timme efter nekas | ✅ Klar. Tester: `ValidateStartTime_OneSecondBeforeEnd_ReturnsNull`, `ValidateStartTime_StartEqualsEnd_ReturnsError`, `ValidateStartTime_StartAfterEnd_ReturnsError`, TF-ST2 |
+| S3 | Bud före starttiden nekas med 400 och "Auktionen har inte startat än." | Auktion som startar i morgon: budet nekas och inget sparas | ✅ Klar. Tester: `BidRepositoryTest.Create_AuctionNotStarted_IsRejected`, TF-ST7 |
+| S4 | `?status=active` visar inte auktioner som inte har startat (se L2). De syns i hela listan och i `?seller=me` | En utan starttid och en som har startat är med, en som startar i morgon är inte med | ✅ Klar. Tester: `GetAll_ActiveOnly_ExcludesNotStartedAuctions`, TF-ST5, TF-ST6 |
+| S5 | `GET /api/auctions/{id}` visar `startTime` och `started` (true eller false) | Startar i morgon: `started` är `false`. Utan starttid: `startTime` är `null` och `started` är `true` | ✅ Klar. Tester: TF-ST3 och TF-ST4 i Postman, körs i CI |
+
+A3 och A4 räknar auktionens längd från nu, inte från starttiden. De används inte av endpointen än.
 
 ## Lista auktioner
 Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md](Testloggar/C7.md).
@@ -54,7 +67,7 @@ Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md
 | Id | Regel | Att testa | Status |
 |---|---|---|---|
 | L1 | Listan utan parameter visar alla auktioner, även avslutade | Både pågående och avslutade finns med | ✅ Fanns redan |
-| L2 | Det finns en lista med bara aktiva auktioner, `?status=active`. Aktiv betyder att sluttiden ligger efter nu och att auktionen inte är avbruten. Stora och små bokstäver spelar ingen roll. Ett tomt eller saknat `status` visar alla auktioner. Ett okänt värde, eller två `status`-värden, ger 400 Bad Request med ett meddelande | En auktion som slutade för 1 sekund sedan, eller slutar exakt nu, är inte med. En som slutar om 1 sekund är med. `?status=Active` ger samma lista som `?status=active`, `?status=` ger alla, och `?status=ended` ger 400 | ✅ Byggd i PR #32. Beslutad 2026-12-09 (fråga 11, fynd C7-1). 🟡 Att avbrutna auktioner inte är med är beslutat 2026-12-15 (fråga 21). Byggt (`cancelled = 0` i `GetAll`), men saknar test för att avbrutna utesluts. Test: C7-01b och C7-03 i Postman, `TryParseStatus_ReturnsTrue_WhenStatusIsAllowed`, `TryParseStatus_ReturnsFalse_WhenStatusIsUnknown`, `GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow` |
+| L2 | Det finns en lista med bara aktiva auktioner, `?status=active`. Aktiv betyder att auktionen har startat (S4), att sluttiden ligger efter nu och att auktionen inte är avbruten. Stora och små bokstäver spelar ingen roll. Ett tomt eller saknat `status` visar alla auktioner. Ett okänt värde, eller två `status`-värden, ger 400 Bad Request med ett meddelande | En auktion som slutade för 1 sekund sedan, eller slutar exakt nu, är inte med. En som slutar om 1 sekund är med. `?status=Active` ger samma lista som `?status=active`, `?status=` ger alla, och `?status=ended` ger 400 | ✅ Byggd i PR #32. Beslutad 2026-12-09 (fråga 11, fynd C7-1). 🟡 Att avbrutna auktioner inte är med är beslutat 2026-12-15 (fråga 21). Byggt (`cancelled = 0` i `GetAll`), men saknar test för att avbrutna utesluts. Test: C7-01b och C7-03 i Postman, `TryParseStatus_ReturnsTrue_WhenStatusIsAllowed`, `TryParseStatus_ReturnsFalse_WhenStatusIsUnknown`, `GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow`, `GetAll_ActiveOnly_ExcludesNotStartedAuctions` |
 | L3 | Auktioner har en kategori, och listan kan filtreras på kategori, `?category=` | Bara auktioner i den valda kategorin visas | ⛔ Byggs inte. Gruppbeslut 2026-12-14 (14/12): filtrering på kategori byggs inte. Det är en känd begränsning: auktioner har ingen kategori i databasen eller API:et, och `?category=` finns inte. Tidigare delbeslut 2026-12-09 (fråga 16, C7-5) gäller inte längre. C7-04 kördes manuellt i Postman och var rött med avsikt. Det är inte automatiserat i CI och finns inte i samlingen i repot, eftersom det beskriver en funktion som inte finns |
 | L4 | Sortering på namn, `?sort=name`, följer svenskt alfabet: Å, Ä och Ö kommer efter Z, i den ordningen | Namn som börjar på Å, Ä och Ö kommer sist | ✅ Byggd i PR #4 (`utf8mb4_sv_0900_ai_ci`). Beslutad 2026-12-09 (bugg C7-3). Test: C7-09 i Postman, `GetAll_SortByName_FollowsSwedishAlphabet` |
 | L5 | Auktioner med samma sluttid sorteras på id, lägst först, när listan sorteras på sluttid | Auktion 6, 7 och 9 i seed-datan har samma sluttid och ska komma i ordningen 6, 7, 9 | ✅ Byggd i PR #4. Beslutad 2026-12-09 (C7-4). Test: C7-10 i Postman, `GetAll_SortByEndTime_EarliestFirstAndSameEndTimeById` |
@@ -68,15 +81,25 @@ Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md
 Listan är öppen för alla, även utan inloggning.
 
 ## Auktionens tillstånd
-Aktiv → Avslutad. En admin kan avbryta en aktiv auktion (→ Avbruten).
+Ej påbörjad → Aktiv → Avslutad. En admin kan avbryta en auktion som inte är avslutad (→ Avbruten), även en ej påbörjad.
 Bud tillåts bara när auktionen är **Aktiv**.
 
-Auktioner har ingen starttid och därför inget tillstånd Ej påbörjad. En auktion är aktiv direkt när den skapas och avslutas när sluttiden nås. Tillståndet härleds från sluttiden och fältet `cancelled`, det lagras inte separat. **Känd begränsning:** det går inte att skapa en auktion som startar vid en senare tidpunkt. Kravet i uppgiften "Se egna auktioner, inklusive ej påbörjade" uppfylls därför bara delvis, eftersom det inte finns några ej påbörjade auktioner att visa.
+En auktion med en starttid i framtiden är Ej påbörjad tills starttiden nås. Utan starttid är den aktiv direkt när den skapas. Den avslutas när sluttiden nås. Tillståndet härleds från starttiden, sluttiden och fältet `cancelled`, det lagras inte separat. Säljaren ser sina ej påbörjade auktioner med `?seller=me` (L10), vilket uppfyller kravet i uppgiften "Se egna auktioner, inklusive ej påbörjade".
 
 ## Resultat
 - Vinnaren är den med högsta giltiga bud när sluttiden har passerats.
 - Inga bud betyder ingen vinnare.
+- Två bud kan aldrig vara lika höga (R4: nästa bud måste vara minst 1 kr högre). Vid samtidiga bud låses auktionen (`FOR UPDATE`), så det bud som når databasen först godkänns och det andra nekas (C5-1, rättat i #36). Det finns därför alltid bara en vinnare. Ordningen bestäms av serverns tid, inte av när köparen klickade, eftersom klientens tid kan förfalskas.
 
+**Exempel:** högsta bud är 90 kr och två köpare budar 100 kr samtidigt.
+
+```
+A klickar först, men har långsamt nätverk → når servern efter 80 ms
+B klickar sist, men har snabbt nätverk    → når servern efter 30 ms ✅ vinner
+A: 100 kr är inte minst 1 kr högre än 100 → 400 nekas
+```
+
+Servern använder sin egen tid, eftersom klientens tid kan förfalskas. Test: `Create_TenSameBidsAtTheSameTime_OnlyOneIsSaved`.
 ## Behörighet
 - Man måste vara inloggad för att skapa auktioner och lägga bud (annars 401).
 - Svaret 401 när man inte är inloggad ska ha ett felmeddelande, ett icke-tomt message-fält i JSON-svaret (gruppens beslut 2026-12-09). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud). Beslutat 15/12: misslyckad inloggning (TF-L2 och TF-L3) ger 401 med meddelandet "Fel e-post eller lösenord."

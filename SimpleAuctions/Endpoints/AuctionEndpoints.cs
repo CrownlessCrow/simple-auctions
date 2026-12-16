@@ -37,7 +37,9 @@ public static class AuctionEndpoints
             var auction = await auctions.GetById(id);
             if (auction is null) return Results.NotFound();
             var history = await bids.GetByAuction(id);
-            bool ended = DateTimeOffset.UtcNow >= auction.EndTime;
+            var now = DateTimeOffset.UtcNow;
+            bool ended = now >= auction.EndTime;
+            bool started = auction.StartTime is null || now >= auction.StartTime; // S5, utan starttid har auktionen startat (S1)
             var highest = history.FirstOrDefault();
             return Results.Ok(new
             {
@@ -48,6 +50,8 @@ public static class AuctionEndpoints
                 auction.Cancelled,
                 auction.StartPrice,
                 auction.Description,
+                auction.StartTime,
+                started,
                 ended,
                 currentPrice = highest?.Amount,
                 winnerId = ended && !auction.Cancelled ? highest?.BuyerId : null,
@@ -65,7 +69,11 @@ public static class AuctionEndpoints
                 return Results.BadRequest(new { message = "Startpriset får inte vara negativt och får ha högst två decimaler." });
             if (data.Description is not null && data.Description.Trim().Length > 1000) // A6: beskrivning högst 1000 tecken
                 return Results.BadRequest(new { message = "Beskrivningen får vara högst 1000 tecken." });
-            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value, data.StartPrice, data.Description?.Trim());
+            string? startTimeError = AuctionRules.ValidateStartTime(data.StartTime, data.EndTime); // S1 och S2
+            if (startTimeError is not null)
+                return Results.BadRequest(new { message = startTimeError });
+            string? description = string.IsNullOrWhiteSpace(data.Description) ? null : data.Description.Trim(); // A6: bara mellanslag = ingen beskrivning
+            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value, data.StartPrice, description, data.StartTime);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
         group.MapPost("/{id:int}/cancel", async (int id, HttpContext context, IAuctionRepository auctions, IUserRepository users) =>
