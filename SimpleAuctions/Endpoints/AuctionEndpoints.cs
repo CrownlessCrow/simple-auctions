@@ -87,6 +87,15 @@ public static class AuctionEndpoints
                 await auctions.Cancel(id);
                 return Results.Ok(new { message = "Auktionen är avbruten." });
             });
-    }
 
+        // Auktioner man har budat på, även avslutade. Kräver inloggning.
+        group.MapGet("/bidded", async (HttpContext context, IAuctionRepository repository) =>
+        {
+            int? userId = context.Session.GetInt32("UserId");
+            if (userId is null)
+                return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
+
+            return Results.Ok(await repository.GetByBidder(userId.Value));
+        });
+    }
 }

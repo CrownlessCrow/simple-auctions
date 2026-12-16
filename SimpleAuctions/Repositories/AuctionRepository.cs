@@ -68,6 +68,25 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         await command.ExecuteNonQueryAsync();
         return new Auction(checked((int)command.LastInsertedId), name, endTime.ToUniversalTime(), sellerId);
     }
+        // Auktioner där användaren har lagt minst ett bud, även avslutade
+    public async Task<List<Auction>> GetByBidder(int buyerId)
+    {
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("""
+            SELECT DISTINCT a.id, a.name, a.end_time, a.seller_id, a.cancelled
+            FROM auctions a
+            JOIN bids b ON b.auction_id = a.id
+            WHERE b.buyer_id = @buyer
+            ORDER BY a.end_time, a.id;
+            """, connection);
+        command.Parameters.AddWithValue("@buyer", buyerId);
+        await using var reader = await command.ExecuteReaderAsync();
+        List<Auction> auctions = [];
+        while (await reader.ReadAsync())
+            auctions.Add(ReadAuction(reader));
+        return auctions;
+    }
 
     private static Auction ReadAuction(MySqlDataReader reader) => new(
         reader.GetInt32("id"), reader.GetString("name"),

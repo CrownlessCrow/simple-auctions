@@ -9,4 +9,5 @@ public interface IAuctionRepository
     Task<Auction?> GetById(int id);
     Task<Auction> Create(string name, DateTimeOffset endTime, int sellerId);
     Task<bool> Cancel(int id);
+    Task<List<Auction>> GetByBidder(int buyerId);
 }
