@@ -1,10 +1,9 @@
 {
   "info": {
-    "_postman_id": "8ae92489-9c2a-4c31-a254-d1e9d4f4f5e9",
+    "_postman_id": "707893dd-788d-4914-bd65-2c5a0fc33f1b",
     "name": "Testfall Auction API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60688781",
-    "_collection_link": "https://go.postman.co/collection/60688781-8ae92489-9c2a-4c31-a254-d1e9d4f4f5e9?source=collection_link"
+    "_exporter_id": "60688781"
   },
   "item": [
     {
@@ -1411,8 +1410,12 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-L2: Fel lösenord ger 401\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(401);\r",
+                  "pm.test(\"TF-L2: Fel lösenord ger 401\", () => {",
+                  "    pm.expect(pm.response.code).to.equal(401);",
+                  "});",
+                  "",
+                  "pm.test(\"TF-L2: Felmeddelande\", () => {",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Fel e-post eller lösenord.\");",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -1454,9 +1457,12 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-L3: Okänd e-post ger 401 utan meddelande\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(401);\r",
-                  "    pm.expect(pm.response.text()).to.equal(\"\");\r",
+                  "pm.test(\"TF-L3: Okänd e-post ger 401\", () => {",
+                  "    pm.expect(pm.response.code).to.equal(401);",
+                  "});",
+                  "",
+                  "pm.test(\"TF-L3: Samma felmeddelande som vid fel lösenord\", () => {",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Fel e-post eller lösenord.\");",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -4270,13 +4276,141 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Förberedelse: Setup-användaren inloggad igen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Vakt: Setup-användare inloggad (200)\", () => {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    pm.environment.set(\"currentUserId\", pm.response.json().user.id);\r",
+                  "}\r",
+                  "\r",
+                  "console.log(pm.info.requestName, \"currentUserId =\", pm.environment.get(\"currentUserId\"));\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"{{userPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
     {
       "name": "Testfall lista auktioner",
-      "description": "C7: lista aktiva och sortering av GET /api/auctions, regel L2 och L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.",
       "item": [
+        {
+          "name": "Förberedelse: skapa auktion",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Auktionen skapades korrekt (201)\", function () {\r",
+                  "    pm.response.to.have.status(201)});\r",
+                  "pm.test(\"SellerId är samma som userId\", function() {\r",
+                  "    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get(\"userId\"))});\r",
+                  "\r",
+                  "if(pm.response.code === 201)\r",
+                  "{\r",
+                  "    pm.environment.set(\"bidAuctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());\r",
+                  "}\r",
+                  "else\r",
+                  "{\r",
+                  "    pm.environment.unset(\"bidAuctionId\")\r",
+                  "}\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"BidTest\", \"endTime\": \"{{futureTime}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                ""
+              ]
+            },
+            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
+          },
+          "response": []
+        },
         {
           "name": "C7-01b Lista aktiva",
           "event": [
@@ -4913,8 +5047,269 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "TF-Egna-1 Mina auktioner (L10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-Egna-1: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"TF-Egna-1: Bara mina auktioner\", () => {",
+                  "    const auctions = pm.response.json();",
+                  "",
+                  "    pm.expect(auctions).to.be.an(\"array\").and.not.to.be.empty;",
+                  "        auctions.forEach(a => ",
+                  "    pm.expect(a.sellerId).to.eql(Number(pm.environment.get",
+                  "    (\"userId\"))));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Test\", \"endTime\": \"{{futureTime}}\"\r\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "me"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Egna-4 Versaler ME (L11)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-Egna-4: Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"TF-Egna-4: Bara mina auktioner\", () => {",
+                  "    const auctions = pm.response.json();",
+                  "",
+                  "    pm.expect(auctions).to.be.an(\"array\").and.not.to.be.empty;",
+                  "        auctions.forEach(a => ",
+                  "    pm.expect(a.sellerId).to.eql(Number(pm.environment.get",
+                  "    (\"userId\"))));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=ME",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "ME"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Egna-5 Tomt seller (L11)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-Egna-5: Status 200 och även andras auktioner\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const me = Number(pm.environment.get(\"userId\"));",
+                  "    pm.expect(pm.response.json().some(a => a.sellerId ",
+                  "!== me)).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Egna-6 Okänt värde (L11)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-Egna-6: Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"TF-Egna-6: Felmeddelande\", () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=hack",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "hack"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Egna-7 Annat id (L11)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-Egna-7: Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"TF-Egna-7: Felmeddelande\", () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ],
+      "description": "C7: lista aktiva och sortering av GET /api/auctions, regel L2 och L4–L9 i docs/regler.md. Räknar inte med visst antal eller vissa id:n, så de fungerar med både lokal testdata och CI-datan.\n\nTF-Egna-1–7: egna auktioner med ?seller=me, regel L10 och L11.",
       "event": [
         {
           "listen": "prerequest",
@@ -4950,18 +5345,8 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-L7: Logga ut ger 204\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(204);\r",
-                  "});\r",
-                  "\r",
-                  "pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/auth/login\"), (err, res) => {\r",
-                  "    if (err || res.code !== 200) {\r",
-                  "        console.log(pm.info.requestName, \"kunde inte hämta bud:\", err || res.code);\r",
-                  "        return;\r",
-                  "    }\r",
-                  "    pm.test(\"TF-L7: Efter utloggning ger GET login 401\", () => {\r",
-                  "        pm.expect(res.code).to.equal(401); //Vem är inloggad? Ingen\r",
-                  "    });\r",
+                  "pm.test(\"TF-L7: Logga ut ger 204\", () => {",
+                  "    pm.expect(pm.response.code).to.equal(204);",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -4989,6 +5374,106 @@
                 "api",
                 "auth",
                 "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Egna-2 Mina auktioner utloggad (L10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-Egna-2: Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"TF-Egna-2: Felmeddelande\", () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?seller=me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "seller",
+                  "value": "me"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-Egna-3 Alla auktioner utloggad (L1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-Egna-3: Listan är öppen utan inloggning (L1)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "pm.expect(pm.response.json()).to.be.an(\"array\").and.not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
               ]
             }
           },
@@ -5175,6 +5660,98 @@
           "response": []
         },
         {
+          "name": "TF-L14 Kolla inloggning när utloggad (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-L14: Utloggad ger 401\", () => {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TF-L14: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.eql(\"Du behöver vara inloggad.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-U1 Hämta användare utloggad (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-U1: Utloggad ger 401\", () => {\r",
+                  "    pm.response.to.have.status(401);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TF-U1: Felmeddelande\", () => {\r",
+                  "    const json = pm.response.json();\r",
+                  "    pm.expect(json.message).to.eql(\"Du behöver vara inloggad.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "TF-B17 Mina bud utloggad",
           "event": [
             {
@@ -5187,7 +5764,7 @@
                   "\r",
                   "pm.test(\"TF-B17: Felmeddelande\", () => {\r",
                   "    const json = pm.response.json();\r",
-                  "    pm.expect(json.message).to.be.a(\"string\").and.not.empty;\r",
+                  "    pm.expect(json.message).to.eql(\"Du behöver vara inloggad.\");\r",
                   "});"
                 ],
                 "type": "text/javascript",

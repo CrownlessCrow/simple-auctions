@@ -30,7 +30,7 @@ API:et har 10 endpoints, och automatiserade tester finns i dag för `BidRules` (
 | GET | /api/auctions/{id} | Nej | 404 om okänd; räknar fram `ended` (`>=` sluttid), `currentPrice`, `winnerId` (bara när avslutad); buden sorteras högst först | – | Ja: C4b |
 | POST | /api/auctions | Ja | Namn 1–200 tecken (trimmat), sluttid i framtiden, år ≥ 1000 | Postman TF-C4a1–TF-C4a5, påbörjat 7/12 (se C4a). Integration: `AuctionRepository.Create` (sparar, UTC), inte endpointen | Ja: C4a |
 | GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – | Delvis: C4b (felaktigt id), C5 |
-| POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1. Saknar: sluttid, säljare, startpris (se nedan) | `BidRulesTest` (enhet) | Delvis: C4b, C5 |
+| POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1. Saknar: sluttid, säljare, startpris (se nedan) | `BidRulesTest` (enhet), `BidRepositoryTest` (integration) | Delvis: C4b, C5 |
 
 Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest` (den sista har en tom klass). `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`.
 
@@ -49,7 +49,7 @@ Statusen i `regler.md` stämmer inte helt med koden. Det här är läget på `ma
 
 Mer som syns i koden och som charters bör pröva (hypoteser, inte verifierat):
 
-- **Krock mellan bud (C5):** `BidRepository.Create` läser högsta budet och sparar sedan i två separata satser utan transaktion eller lås. Två bud på samma belopp samtidigt kan båda godkännas.
+- **Krock mellan bud (C5):** `BidRepository.Create` läser högsta budet och sparar sedan i två separata satser utan transaktion eller lås. Två bud på samma belopp samtidigt kan båda godkännas. **Bekräftat i C5 (C5-1), åtgärdat 5/12 (`7ced936`), integrationstest och mutationstest 15/12 (#36).**
 - **Ordning:** budet sparas med serverns tid, men auktionens sluttid jämförs aldrig mot den (R6).
 - **Tester på API-nivå:** `Program.cs` saknar `public partial class Program` och testprojektet saknar `Microsoft.AspNetCore.Mvc.Testing`. xUnit med testserver kräver därför först en liten ändring. Bara `IAuctionRepository` har ett interface, så `BidRepository` och `UserRepository` går inte att ersätta med NSubstitute i endpointtester utan ett nytt interface.
 - **Död kod:** `UserEndpoints.cs` och `BidRules.cs` innehåller bortkommenterad gammal kod. Det påverkar inte beteendet, men notera det i C6.
@@ -99,11 +99,11 @@ Läget 2026-12-07 för C4a, och för vilka fynd som är åtgärdade. Övriga rad
 | C1–C3 | Ingen logg ännu | – | – |
 | [C4a](Testloggar/C4a.md) | Klar. Automatisering i Postman pågår (7/12). C4a-2 ska bekräftas | **C4a-1:** ogiltigt datum ger 500, bekräftat igen 7/12 med TF-C4a3 (rött). **C4a-2:** `"name": null` ger 500. **C4a-3, C4a-4:** ingen minsta eller största längd på en auktion. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid. **C4a-6:** fel i testet, löst | 1–6 |
 | [C4b](Testloggar/C4b.md) | Pågår | **C4b-1:** två lika höga bud i testdatan. **C4b-2:** bud på avslutad auktion godkänns och kan byta vinnare (hög prioritet) | 7–9 |
-| [C5](Testloggar/C5.md) | Pågår | **C5-1:** samtidiga, lika höga bud godkändes båda i 3 av 12 körningar | 10 |
+| [C5](Testloggar/C5.md) | Klar | **C5-1:** samtidiga, lika höga bud godkändes båda i 3 av 12 körningar. Åtgärdat 5/12, integrationstest och mutationstest 15/12 (#36) | 10 (beslutad) |
 | C6 | Ingen logg ännu | – | – |
 | [C7](Testloggar/C7.md) | Ej påbörjad | – | – |
 
-C4b-2 (bud efter sluttid, R6) och C5-1 (samtidiga bud, R4) är åtgärdade i koden i `7ced936` (5/12), och testas av TF-B15 respektive TF-S3 och TF-S5 i Postman. C4a-1 till C4a-5 och C4b-1 är inte åtgärdade.
+C4b-2 (bud efter sluttid, R6) och C5-1 (samtidiga bud, R4) är åtgärdade i koden i `7ced936` (5/12), och testas av TF-B15 respektive TF-S3 och TF-S5 i Postman. C5-1 har sedan 15/12 också ett integrationstest (`BidRepositoryTest.Create_TenSameBidsAtTheSameTime_OnlyOneIsSaved`), och ett mutationstest visar att både integrationstestet och Postman-testerna blir röda om `FOR UPDATE` tas bort (#36). C4a-1 till C4a-5 och C4b-1 är inte åtgärdade.
 
 ### Automatisering av C4a (7/12)
 

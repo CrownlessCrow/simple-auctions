@@ -36,6 +36,23 @@ public static class AuctionRules
         return false;
     }
 
+    // L10 och L11: ?seller=me visar bara den inloggades auktioner. Tomt eller saknat = alla.
+    public static bool TryParseSeller(string? seller, out bool onlyMine)
+    {
+        onlyMine = false;
+
+        if (string.IsNullOrEmpty(seller))
+            return true;
+
+        if (seller.Equals("me", StringComparison.OrdinalIgnoreCase))
+        {
+            onlyMine = true;
+            return true;
+        }
+
+        return false;
+    }
+
     // L2: ?status=active visar bara auktioner med sluttid efter nu. Tomt eller saknat = alla.
     public static bool TryParseStatus(string? status, out bool activeOnly)
     {
