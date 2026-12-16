@@ -129,6 +129,7 @@ Kontrollerade mot koden och testerna på `main`:
 - **C2-1 (`a@localhost`):** Valideringen släpper igenom domäner utan punkt. Fråga 12 är obesluten, och C2-E11 ligger i *Kända fel* (rött med avsikt). Så länge är det ett känt fel som CI inte stoppar på.
 - **Mutationstestet för C5:** Det visades lokalt 15/12 (#36), enligt [C5.md](Testloggar/C5.md) och [Analys.md](Analys.md). Det finns inte i `.github/` och körs inte i CI. Om någon senare ändrar `FOR UPDATE` är det samtidighetstestet som fångar det, inte mutationstestet.
 - **C7-4 i Analys.md:** Raden är inaktuell (se risk 13). Den kan få någon att tro att sorteringen vid lika sluttid är obestämd.
+- **`GetAll_WithoutSort_OrderedById` förutsätter seed-data:** Testet förutsätter att det redan finns auktioner i databasen (`Assert.NotEmpty`) och skapar ingen egen data. Mot en tom testdatabas blir testet rött fast koden fungerar. Åtgärd: testet bör skapa en egen auktion i Arrange. README-avsnittet Köra testerna (#49) anger att testdatabasen ska ha seed-data. Hittat av Gry i granskningen av #49.
 - **Åtgärd:** Skriv de två röda testen för R6 och L2 först, och rätta sedan C7-4-raden. Flytta C2-E11 när fråga 12 är besluten.
 
 ---
