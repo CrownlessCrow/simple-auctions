@@ -3,6 +3,8 @@ namespace SimpleAuctions.Rules;
 
 public static class BidRules
 {
+    public const string OwnAuctionError = "Du kan inte buda på din egen auktion.";
+
     // ta emot ett bud + högsta budet. (?) = highestBid kan vara null, eftersom första budet inte har något högsta bud att jämföra med
 public static string? Validate(decimal amount, decimal? highestBid = null, decimal? startPrice = null)
     {
@@ -19,19 +21,3 @@ public static string? Validate(decimal amount, decimal? highestBid = null, decim
         return null; // Om den inte ändras så är det OK
     }
 }
-
-
-/*
-//-------Orginal koden-------
-namespace SimpleAuctions.Rules;
-
-public static class BidRules
-{
-    public static string? Validate(decimal amount)
-    {
-        if (decimal.Round(amount, 2) != amount)
-            return "Beloppet får ha högst två decimaler.";
-        return null;
-    }
-}
-*/
