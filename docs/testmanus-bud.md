@@ -37,7 +37,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-B7 | R4 minst +1 kr | GV | högsta + 1 (5001) | 201 | 201 (2/12) | ✅ | Enhet + API |
 | TF-B8 | Inloggning krävs | Beh | utloggad, 6000 | 401 | 401 (29/11, 2/12, 14/12, 15/12) | ✅ (felmeddelande "Du behöver vara inloggad." sedan #31, 15/12) | API |
 | TF-B9 | Auktionen finns | Neg | auktion 9999, 100 | 404 | 404 (2/12) | ✅ | API |
-| TF-B10 | R5 inte egen auktion | Beh | säljaren budar på egen auktion, 100 | 403 | **201** (2/12) | ❌ Bugg | Enhet (finns) + API (rött först) |
+| TF-B10 | R5 inte egen auktion | Beh | säljaren budar på egen auktion, 100 | 403 | **201** (2/12) → 403 + "Du kan inte buda på din egen auktion." (16/12) | ✅ Fixad | Integration + API (TF-B10) |
 | TF-B11 | Ogiltig body | Neg | `{ "amount": "abc" }` | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
 | TF-B12 | Ogiltig body | Neg | trasig JSON (`abc` utan citattecken) | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
 | TF-B13 | Ogiltig body | Neg | helt tom body | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
@@ -61,7 +61,7 @@ Princip (Idas testplan): välj den **lägsta** nivå som fortfarande kan upptäc
 | Testfall | Nivå | Varför |
 |---|---|---|
 | TF-B2–B7 (R1, R2, R4) | **Enhet + API** | Enhetstestet visar att regeln räknar rätt, snabbt och utan databas. Men R4 visade 29/11 att alla enhetstester kan vara gröna medan API:et ändå släpper igenom felet (`BidRepository` skickade inte med högsta budet). Därför behövs också ett API-test som visar att regeln **används**. |
-| TF-B10 | R5 inte egen auktion | Beh | säljaren budar på egen auktion, 100 | 403 | **201** (2/12) → 403 + "Du kan inte buda på din egen auktion." (16/12) | ✅ Fixad | Integration + API (TF-B10) |
+| TF-B10 (R5) | **Integration + API** | Tydligaste exemplet: i C1 fick säljaren buda på sin egen auktion (201). Felet satt i kopplingen mellan endpoint och regel, och den syns bara när hela kedjan körs. Integrationstestet `Create_SellerBidsOnOwnAuction_IsRejected` och TF-B10 i Postman täcker det. |
 | TF-B8 (401), TF-B9 (404) | **API** | Handlar om session och om auktionen finns i databasen. Ingen egen regel att enhetstesta, felet kan bara uppstå i hela kedjan HTTP → endpoint → databas. |
 | TF-B11–B13 (ogiltig body) | **API** | Felet uppstår när JSON tolkas, **innan** vår kod körs. Det går inte att skriva ett enhetstest för det. |
 | TF-B14 (R3) | **Enhet nu, API senare** | Regeln är enhetstestad. API-testet går inte att köra förrän databasen har ett startpris (paritetsfynd: uppgift och `regler.md` kräver startpris, databasen saknar det). |
