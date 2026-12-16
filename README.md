@@ -2,6 +2,8 @@
 
 En liten startpunkt för kursprojektet i **Test, integration, leverans**. C#/.NET 10 Minimal API, MySQL och explicita SQL-frågor med MySqlConnector. Strukturen följer [MovieAPI](https://github.com/no92one/MovieAPI) och kursguiderna om REST och sessionsinloggning.
 
+Tjänsten är en auktionstjänst för musikinstrument och musiktillbehör.
+
 ## Kom igång
 
 Du behöver .NET 10 SDK och MySQL 8.0.16 eller senare (exempelvis MySQL 8.4).
@@ -55,33 +57,47 @@ Uppdatera sedan anslutningen (**Refresh**). Kontrollfrågan sist i seed-skriptet
 | `DTOs/` | Data in till API:et och användarsvar utan lösenordshash |
 | `Endpoints/` | HTTP, session, grundvalidering och svar |
 | `Repositories/` | Parameteriserad SQL och mappning från MySQL |
-| `Rules/BidRules.cs` | Budregler som kan testas utan databas |
+| `Services/` | `UserService`: registrering av användare |
+| `Rules/` | Regler som kan testas utan databas: `BidRules`, `AuctionRules`, `AdminRules`, `LoginRules` och `UserRules` |
 | `Database/init.sql` | Databas och tre tabeller |
+| `Database/seed_testdata_simple_auctions.sql` | Testdata |
+| `Database/reset.sql` | Återställer testdatabasen, se Återställa testdatabasen |
+| `SimpleAuctions.Tests/` | Tester |
+| `docs/` | Regler (`regler.md`), testplan, testloggar och övrig dokumentation |
+| `.github/workflows/` | Pipelinen: `test.yml` och `deploy.yml`, se Driftsättning |
+| `.github/tests/` | Postman-samlingen som Newman kör i CI |
+| `.github/database/` | Testdata för CI (`init.sql`) |
+| `.github/scripts/` | Skript som sammanställer säkerhetsrapporterna (hemligheter, beroenden, SAST) |
+| `Dockerfile` | Bygger och kör API:et på Render |
 
-En budläggning går från endpoint till BidRepository, som kontrollerar att auktionen finns, anropar `BidRules.Validate(amount)` och sparar budet. Budreglerna är avsiktligt ofullständiga: studenterna ska undersöka och vidareutveckla dem.
+En budläggning går från endpoint till BidRepository, som kontrollerar att auktionen finns och är aktiv, kör budreglerna och sparar budet. Budreglerna är dokumenterade och testade, se [docs/regler.md](docs/regler.md).
 
 ## Databas och regler
 
 | Tabell | Kolumner |
 | --- | --- |
-| users | id, email (unik), password_hash |
-| auctions | id, name, end_time, seller_id |
+| users | id, email (unik), password_hash, is_admin (0 eller 1, standard 0) |
+| auctions | id, name, end_time, seller_id, cancelled (0 eller 1, standard 0), start_price (DECIMAL(12,2), standard 0) |
 | bids | id, amount, time, buyer_id, auction_id |
 
 - Auktioner startar direkt och måste ha namn och en framtida sluttid.
-- Budregel att beloppet får ha högst två decimaler.
+- Budreglerna beskrivs i [docs/regler.md](docs/regler.md).
 - Inloggning krävs för att skapa auktioner och bud.
+- Bara en admin får avbryta en auktion. Utan inloggning ger `POST /api/auctions/{id}/cancel` 401, en inloggad användare som inte är admin får 403 och en auktion som inte finns ger 404. En avslutad eller redan avbruten auktion kan inte avbrytas (400). Bud på en avbruten auktion nekas.
+- En användare blir admin genom att `users.is_admin` sätts till 1 i databasen. API:et har ingen endpoint för det.
 - Alla tider lagras i UTC. Skicka `endTime` som ISO 8601 med `Z` eller explicit offset.
 - Säljare och köpare tas från sessionen. Budets tid sätts av servern.
 - Auktionens status härleds från tiden.
-- Det finns inga startpriser, reservationspriser, dolda bud, adminroller, ändrings-/raderingsfunktioner eller alternativa auktionstyper.
+- Det finns inga reservationspriser, dolda bud eller alternativa auktionstyper. En auktion kan ha ett startpris (`startPrice`, standard 0), och första budet måste vara minst startpriset enligt R3 i [docs/regler.md](docs/regler.md). En admin kan avbryta en pågående auktion, se `POST /api/auctions/{id}/cancel`.
 
-`GET /api/auctions/{id}` visar även `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet och vinnare är `null` före avslut eller om bud saknas. Dessa värden lagras inte separat.
+`GET /api/auctions/{id}` visar även `cancelled`, `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet. Vinnare är `null` före avslut, om bud saknas och om auktionen är avbruten. `cancelled` lagras i databasen. De andra värdena lagras inte separat.
 
 ## Endpoints
 
 | Metod | URL | Funktion |
 | --- | --- | --- |
+| GET | / | Visar att API:et körs |
+| GET | /health | Hälsokontroll |
 | POST | /api/users | Registrera användare |
 | GET | /api/users/{id} | Visa egen användare (inloggning krävs) |
 | POST | /api/auth/login | Logga in |
@@ -90,8 +106,16 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | GET | /api/auctions | Lista auktioner |
 | GET | /api/auctions/{id} | Visa auktion, bud och resultat |
 | POST | /api/auctions | Skapa auktion |
+| POST | /api/auctions/{id}/cancel | Avbryt auktion (bara admin, bara en pågående auktion) |
 | GET | /api/auctions/{id}/bids | Visa öppna bud |
 | POST | /api/auctions/{id}/bids | Lägg bud |
+
+`GET /api/auctions` har valfria parametrar:
+
+- `?sort=name` eller `?sort=endTime`. Utan `sort` kommer listan i id-ordning.
+- `?status=active` visar bara pågående auktioner. Utan `status` visas alla auktioner.
+
+Ett okänt värde, eller två värden för samma parameter, ger 400 Bad Request med ett `message`. Reglerna står i avsnittet Lista auktioner i [docs/regler.md](docs/regler.md).
 
 Exempel på request bodies:
 
@@ -102,12 +126,12 @@ Exempel på request bodies:
 Samma format används för registrering och inloggning.
 
 ```json
-{ "name": "En gammal synt", "endTime": "2030-01-01T12:00:00Z" }
+{ "name": "En gammal synt", "endTime": "2030-01-01T12:00:00Z", "startPrice": 500 }
 ```
 
 ## Avgränsning
 
-Sessionsinloggningen följer kursens pedagogiska exempel med `HttpContext.Session`. Lösenord hashats med ASP.NET Cores `PasswordHasher`, och hash returneras aldrig till klienten. Sessioner finns i processens minne, försvinner vid omstart och delas inte mellan instanser. Produktionsläge kräver HTTPS för cookien. Produktionsautentisering, sessionsrotation, CSRF-skydd och inloggningsbegränsning behöver behandlas före verklig användning. 
+Sessionsinloggningen följer kursens pedagogiska exempel med `HttpContext.Session`. Lösenord hashas med ASP.NET Cores `PasswordHasher`, och hash returneras aldrig till klienten. Sessioner finns i processens minne, försvinner vid omstart och delas inte mellan instanser. Produktionsläge kräver HTTPS för cookien. Det finns en enkel inloggningsspärr: efter 5 misslyckade inloggningar för samma e-postadress ger `POST /api/auth/login` 429, även med rätt lösenord. Räknaren finns i processens minne och har ingen tidsgräns: en spärrad adress låses upp först när tjänsten startas om. Produktionsautentisering, sessionsrotation, CSRF-skydd och en inloggningsbegränsning med tidsgräns behöver behandlas före verklig användning. 
 
 Vidareutveckla startpunkten med testning, dokumentation och små funktionella steg enligt projektuppgiften.
 

@@ -2,6 +2,8 @@
 
 Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`) · status för C4a och automatiseringen uppdaterad 7 dec 2026 (Gry)
 
+> Ögonblicksbild. Huvuddelen beskriver läget 2026-12-07. Avsnitt med eget datum gäller det datumet. Aktuell status för reglerna finns i [docs/regler.md](regler.md). Testerna som körs i CI är Postman-filen och xUnit-projekten, se [README](../README.md).
+
 ## Syfte och arbetsordning
 
 Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa. Skriver lite här.
@@ -107,7 +109,7 @@ C4b-2 (bud efter sluttid, R6) och C5-1 (samtidiga bud, R4) är åtgärdade i kod
 
 ### Automatisering av C4a (7/12)
 
-Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. TF-C4a3 och TF-C4a6 ligger i mappen *Kända fel*. Detaljer och kod finns i [C4a](Testloggar/C4a.md).
+Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. TF-C4a3 ligger i den mappen, och TF-C4a6 ligger i mappen *Utloggad*. Båda körs som vanliga tester i CI. Detaljer och kod finns i [C4a](Testloggar/C4a.md).
 
 | Testfall | Testar | Kontroller | Status |
 | --- | --- | --- | --- |
@@ -118,7 +120,7 @@ Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. TF-C4a3
 | TF-C4a5 `"name": null` | Fynd C4a-2 | Statuskod 400, felmeddelande | Bodyn rättad 7/12. Förväntat grönt enligt koden. Blir det grönt kan C4a-2 avskrivas som ej återskapad |
 | TF-C4a6 Skapa auktion utloggad | Behörighet | Inga ännu | Saknar kontroll. `Location`-raden kraschar på 401 |
 
-Testfallen för C4b har också fått kontroller 7/12: TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b4. TF-C4b03b och TF-C4b04 saknar fortfarande kontroller. Detaljer finns i [C4b](Testloggar/C4b.md).
+Testfallen för C4b har också fått kontroller 7/12: TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b4. TF-C4b3b och TF-C4b4 saknar fortfarande kontroller. Detaljer finns i [C4b](Testloggar/C4b.md).
 
 ## Mall för testmanus
 
