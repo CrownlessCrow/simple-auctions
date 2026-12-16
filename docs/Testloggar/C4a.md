@@ -40,7 +40,7 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 | – | Sluttid i framtiden: precis nu och 1 sekund sedan nekas | Enhetstest | Testet bestämmer själv vad "nu" är, så resultatet blir samma varje gång | Skrivet 2026-12-08 i `AuctionRulesTest` |
 | – | Sluttid före år 1000 nekas | Enhetstest | Kan bara nås i ett enhetstest där "nu" sätts långt bak i tiden. Se fråga 19 | Skrivet 2026-12-08 i `AuctionRulesTest` |
 | – | Minsta och största längd på en auktion (C4a-3, C4a-4) | Enhetstest | Byggs med TDD nu när gruppen har beslutat gränserna | Skrivet 2026-12-08 i `AuctionRulesTest` |
-| – | Sluttid om 1 sekund och om 100 år ger 400 | API-test | Visar att endpointen faktiskt använder `AuctionRules` | Ej skrivet |
+| – | Sluttid om 1 sekund och om 100 år ger 400 | API-test | Skulle visa om endpointen använder `AuctionRules`. I dag har `POST /api/auctions` egna kontroller i `AuctionEndpoints` och anropar inte `AuctionRules.Validate` | Ej skrivet |
 
 **Delvis automatiserat (2026-12-08):** att en sluttid med tidszon sparas som samma tidpunkt i UTC testas nu i `Create_EndTimeWithOffset_ReturnsSameInstantInUtc` (integrationstest, `+01:00`). API-testet i tabellen återstår, eftersom integrationstestet inte går via JSON och endpointen.
 
@@ -50,7 +50,7 @@ API-testerna TF-C4a1–TF-C4a6 och enhetstesterna är skrivna. Övriga API-teste
 
 ## Testfall i Postman
 
-Testfallen ligger i mappen *Testfall Skapa auktion*. C4a-03 (TF-C4a3) och C4a-06 (TF-C4a6) är röda med flit och ligger i mappen *Kända fel*, som körs i ett eget steg i CI som får misslyckas. Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller efter Postman-städningen 2026-12-10 (PR #23).
+Testfallen ligger i mappen *Testfall Skapa auktion*. C4a-03 (TF-C4a3) ligger i den mappen, och C4a-06 (TF-C4a6) ligger i mappen *Utloggad*. Båda körs som vanliga tester i CI. (Tidigare låg de i mappen *Kända fel*, som körs i ett eget steg i CI som får misslyckas. TF-C4a3 flyttades därifrån i PR #22 och TF-C4a6 i PR #31.) Samlingen är `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman i CI. Läget gäller main 2026-12-15.
 
 **Obs:** testfallen har id med två siffror (C4a-01), fynden har en siffra (C4a-1). Kolumnen *Testar* visar vilket fynd ett testfall hör till.
 
@@ -234,7 +234,7 @@ Förslag: alternativ B, eftersom testet och övriga felsvar använder `message`.
 
 **Kontroller:** samma två som TF-C4a3: statuskoden är 400, och svaret har ett felmeddelande (`message`).
 
-**Förväntat resultat:** grönt. Koden nekar redan en sluttid i det förflutna med 400 och meddelandet "Name (1–200 characters) and a future endTime are required.". Det stämmer med den utforskande sessionen 2/12. Testet är alltså ett regressionstest: det ska fånga om regeln går sönder senare. Resultatet av körningen är inte sparat i Postman, så det är inte bekräftat här.
+**Förväntat resultat:** grönt. Koden nekar redan en sluttid i det förflutna med 400 och meddelandet "Namn (1–200 tecken) och en sluttid i framtiden krävs.". Det stämmer med den utforskande sessionen 2/12. Testet är alltså ett regressionstest: det ska fånga om regeln går sönder senare. Resultatet av körningen är inte sparat i Postman, så det är inte bekräftat här.
 
 **Bra val:** sluttiden är ett fast datum som redan har passerat. Det kommer alltid att ligga i det förflutna, så testet ger samma resultat varje gång. Ett datum som ligger nära i tiden hade kunnat ge olika resultat beroende på när testet körs.
 
@@ -272,7 +272,7 @@ pm.test("Saknar namn", function() {
 });
 ```
 
-**Förväntat resultat:** grönt, enligt koden. Endpointen kontrollerar `string.IsNullOrWhiteSpace(data.Name)` och svarar 400 med meddelandet "Name (1–200 characters) and a future endTime are required." när namnet är `null`. Ett `null` i bodyn borde alltså inte krascha. Det stämmer med att 500-felet i den utforskande sessionen inte gick att återskapa. Om testet blir grönt kan C4a-2 avskrivas som ej återskapad, och testet blir kvar som regressionstest. Om det blir rött med 500 är C4a-2 bekräftad. Resultatet av körningen är inte sparat i Postman.
+**Förväntat resultat:** grönt, enligt koden. Endpointen kontrollerar `string.IsNullOrWhiteSpace(data.Name)` och svarar 400 med meddelandet "Namn (1–200 tecken) och en sluttid i framtiden krävs." när namnet är `null`. Ett `null` i bodyn borde alltså inte krascha. Det stämmer med att 500-felet i den utforskande sessionen inte gick att återskapa. Om testet blir grönt kan C4a-2 avskrivas som ej återskapad, och testet blir kvar som regressionstest. Om det blir rött med 500 är C4a-2 bekräftad. Resultatet av körningen är inte sparat i Postman.
 
 #### TF-C4a6 Skapa auktion utloggad (C4a-06)
 
@@ -537,7 +537,7 @@ Auktioner som skapas blir kvar i databasen. Namnge dem `C4a-...` så att de går
 
 ## Enhetstester för AuctionRules (2026-12-08)
 
-Skrivna med TDD, som uppföljning av sessionen. Valideringen låg tidigare direkt i endpointen i `AuctionEndpoints.cs` och kunde därför inte enhetstestas. Den har flyttats till en egen klass, `AuctionRules`, på samma sätt som `BidRules` och `UserRules`. Testerna ligger i `AuctionRulesTest.cs`.
+Skrivna med TDD, som uppföljning av sessionen. Valideringen låg tidigare direkt i endpointen i `AuctionEndpoints.cs` och kunde därför inte enhetstestas. Den har kopierats till en egen klass, `AuctionRules` (endpointen anropar ännu inte klassen, se *Kvar att göra*, *Tester att skriva*), på samma sätt som `BidRules` och `UserRules`. Testerna ligger i `AuctionRulesTest.cs`.
 
 | Regel | Exempel som nekas | Exempel som godkänns | Testtyp |
 |---|---|---|---|

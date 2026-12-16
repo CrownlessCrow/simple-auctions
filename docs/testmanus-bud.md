@@ -1,7 +1,7 @@
 # Testmanus – Bud
 
 Område: lägga bud (`POST /api/auctions/{id}/bids`).
-Regler: R1–R5 i `docs/regler.md`.
+Regler: R1–R6 i `docs/regler.md`.
 Underlag: Use Case "Lägga bud" och TF1–TF8 i `docs/testmanus.md`, charter C1 i `docs/Testloggar/C1.md`.
 
 ## Förutsättningar

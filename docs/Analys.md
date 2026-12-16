@@ -8,6 +8,8 @@ Analysen sammanfattar vad gruppen har testat fram till i dag, vad testerna fakti
 - Testloggar: [Översikt](Testloggar/Oversikt.md), [C4a](Testloggar/C4a.md), [C4b](Testloggar/C4b.md), [C5](Testloggar/C5.md), [C7](Testloggar/C7.md)
 - Regler: [regler.md](regler.md)
 
+> **Uppdatering 2026-12-15:** kategori byggs inte (gruppbeslut 14/12), se L3 i [regler.md](regler.md). Det som står nedan om att kategori ska byggas (fråga 16 och C7-5) gäller därför inte längre. Resten av analysen är oförändrad.
+
 ---
 
 ## Sammanfattning

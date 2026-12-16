@@ -1,5 +1,7 @@
 # Auktionsregler – grupp MAGI
 
+Tjänsten är en auktionstjänst för musikinstrument och musiktillbehör.
+
 ## Auktionstyp
 Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det högsta giltiga budet vinner när tiden går ut. 
 
@@ -33,7 +35,7 @@ Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det 
 | R6 | Bud nekas när sluttiden är nådd | 1 sekund före godkänns, exakt sluttid nekas | ✅ Rättad i #9 (5/12). Tester: `BidRepositoryTest.Create_EndedAuction_IsRejected`, TF-B15 |
 
 ## Regler för att skapa en auktion
-Gäller `POST /api/auctions`. Reglerna kontrolleras i `AuctionRules` och testas i `AuctionRulesTest.cs`. Bakgrund och testresultat finns i [Testloggar/C4a.md](Testloggar/C4a.md).
+Gäller `POST /api/auctions`. Endpointen har egna kontroller i `AuctionEndpoints` och anropar inte `AuctionRules.Validate`. Reglerna finns också i `AuctionRules` och testas i `AuctionRulesTest.cs`. Bakgrund och testresultat finns i [Testloggar/C4a.md](Testloggar/C4a.md).
 
 | Id | Regel | Gränsvärden att testa | Status |
 |---|---|---|---|
@@ -51,22 +53,24 @@ Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md
 | Id | Regel | Att testa | Status |
 |---|---|---|---|
 | L1 | Listan utan parameter visar alla auktioner, även avslutade | Både pågående och avslutade finns med | ✅ Fanns redan |
-| L2 | Det finns en lista med bara aktiva auktioner, `?status=active`. Aktiv betyder att sluttiden ligger efter nu och att auktionen inte är avbruten. Stora och små bokstäver spelar ingen roll. Ett tomt eller saknat `status` visar alla auktioner. Ett okänt värde, eller två `status`-värden, ger 400 Bad Request med ett meddelande | En auktion som slutade för 1 sekund sedan, eller slutar exakt nu, är inte med. En som slutar om 1 sekund är med. `?status=Active` ger samma lista som `?status=active`, `?status=` ger alla, och `?status=ended` ger 400 | ✅ Byggd i PR #32. Beslutad 2026-12-09 (fråga 11, fynd C7-1). ⬜ Att avbrutna auktioner inte är med är beslutat 2026-12-15 (fråga 21) men inte byggt, eftersom avbrytning kommer med PR #33. Test: C7-01b och C7-03 i Postman, `TryParseStatus_ReturnsTrue_WhenStatusIsAllowed`, `TryParseStatus_ReturnsFalse_WhenStatusIsUnknown`, `GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow` |
-| L3 | Auktioner har en kategori, och listan kan filtreras på kategori, `?category=` | Bara auktioner i den valda kategorin visas | ⬜ Delvis beslutad 2026-12-09 (fråga 16, C7-5). Fast lista eller fri text, fältnamn, om kategori är obligatorisk och hur stora och små bokstäver hanteras är inte beslutat. Rött test i Postman, C7-04 |
+| L2 | Det finns en lista med bara aktiva auktioner, `?status=active`. Aktiv betyder att sluttiden ligger efter nu och att auktionen inte är avbruten. Stora och små bokstäver spelar ingen roll. Ett tomt eller saknat `status` visar alla auktioner. Ett okänt värde, eller två `status`-värden, ger 400 Bad Request med ett meddelande | En auktion som slutade för 1 sekund sedan, eller slutar exakt nu, är inte med. En som slutar om 1 sekund är med. `?status=Active` ger samma lista som `?status=active`, `?status=` ger alla, och `?status=ended` ger 400 | ✅ Byggd i PR #32. Beslutad 2026-12-09 (fråga 11, fynd C7-1). 🟡 Att avbrutna auktioner inte är med är beslutat 2026-12-15 (fråga 21). Byggt (`cancelled = 0` i `GetAll`), men saknar test för att avbrutna utesluts. Test: C7-01b och C7-03 i Postman, `TryParseStatus_ReturnsTrue_WhenStatusIsAllowed`, `TryParseStatus_ReturnsFalse_WhenStatusIsUnknown`, `GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow` |
+| L3 | Auktioner har en kategori, och listan kan filtreras på kategori, `?category=` | Bara auktioner i den valda kategorin visas | ⛔ Byggs inte. Gruppbeslut 2026-12-14 (14/12): filtrering på kategori byggs inte. Det är en känd begränsning: auktioner har ingen kategori i databasen eller API:et, och `?category=` finns inte. Tidigare delbeslut 2026-12-09 (fråga 16, C7-5) gäller inte längre. C7-04 kördes manuellt i Postman och var rött med avsikt. Det är inte automatiserat i CI och finns inte i samlingen i repot, eftersom det beskriver en funktion som inte finns |
 | L4 | Sortering på namn, `?sort=name`, följer svenskt alfabet: Å, Ä och Ö kommer efter Z, i den ordningen | Namn som börjar på Å, Ä och Ö kommer sist | ✅ Byggd i PR #4 (`utf8mb4_sv_0900_ai_ci`). Beslutad 2026-12-09 (bugg C7-3). Test: C7-09 i Postman, `GetAll_SortByName_FollowsSwedishAlphabet` |
 | L5 | Auktioner med samma sluttid sorteras på id, lägst först, när listan sorteras på sluttid | Auktion 6, 7 och 9 i seed-datan har samma sluttid och ska komma i ordningen 6, 7, 9 | ✅ Byggd i PR #4. Beslutad 2026-12-09 (C7-4). Test: C7-10 i Postman, `GetAll_SortByEndTime_EarliestFirstAndSameEndTimeById` |
 | L6 | Stora och små bokstäver spelar ingen roll i `sort`: `Name` och `NAME` sorterar som `name`, och `endtime` som `endTime` | `?sort=Name` ger samma ordning som `?sort=name` | ✅ Byggd i PR #4. Beslutad 2026-12-09 (fråga 15, C7-2). Test: C7-11 och C7-12 i Postman, `TryParseSort_ReturnsTrue_WhenSortIsAllowed` |
 | L7 | Ett okänt värde i `sort` ger 400 Bad Request med ett meddelande om vilka värden som är tillåtna. Gäller till exempel `hack`, `end_time` och två `sort`-värden | `?sort=hack` ger 400 och ett `message`, aldrig 500 | ✅ Byggd i PR #4. Beslutad 2026-12-09 (fråga 15, C7-2). Test: C7-13, C7-14, C7-16 och C7-18 i Postman, `TryParseSort_ReturnsFalse_WhenSortIsUnknown` |
 | L8 | Ett tomt eller saknat `sort` betyder ingen sortering, och listan kommer i id-ordning | `?sort=` ger 200 och samma ordning som utan `sort` | ✅ Fungerar redan. Beslutad 2026-12-09 (fråga 15). Test i Postman, C7-15 |
-| L9 | Sortering på sluttid är bara stigande: den auktion som går ut först kommer överst. Det finns ingen fallande ordning | `?sort=endTime` ger tidigaste sluttid först | ✅ Fungerar i `feature-listning`. Beslutad 2026-12-09 (fråga 18). Test i Postman, C7-10 och C7-19 |
-| L10 | En inloggad användare ser sina egna auktioner med `GET /api/auctions?seller=me`. Egna betyder att användaren är säljare. Både pågående och avslutade är med, andras auktioner är inte med | A har en egen auktion och B har en: A ser bara sin egen. A:s avslutade auktion är med. Utan egna auktioner blir svaret 200 och `[]`. Ej inloggad ger 401 och ett `message` | ✅ Byggd på feat/egna-auktioner. Beslutad 2026-12-14. Test: TryParseSeller_ReturnsTrue_WhenSellerIsAllowed, TryParseSeller_ReturnsFalse_WhenSellerIsUnknown, GetAll_WithSellerId_ReturnsOnlyThatSellersAuctions, TF-Egna-1–3 i Postman |
-| L11 | `seller` följer samma principer som `sort`: stora och små bokstäver spelar ingen roll (`ME` = `me`, jfr L6), ett tomt `seller` betyder inget filter (jfr L8), och alla andra värden ger 400 Bad Request med ett meddelande om att bara `me` är tillåtet (jfr L7) | `?seller=ME` ger samma svar som `?seller=me`. `?seller=` ger hela listan. `?seller=5` och `?seller=hack` ger 400 och ett `message`, aldrig 500 | ✅ Byggd på feat/egna-auktioner. Beslutad 2026-12-14. Test: TryParseSeller_ReturnsTrue_WhenSellerIsAllowed, TryParseSeller_ReturnsFalse_WhenSellerIsUnknown, GetAll_WithSellerId_ReturnsOnlyThatSellersAuctions, TF-Egna-4–7 i Postman |
+| L9 | Sortering på sluttid är bara stigande: den auktion som går ut först kommer överst. Det finns ingen fallande ordning | `?sort=endTime` ger tidigaste sluttid först | ✅ Fungerar i `feature-listning`. Beslutad 2026-12-09 (fråga 18). Test: C7-10 i Postman (körs i CI). C7-19 kördes manuellt i Postman och är inte automatiserat i CI |
+| L10 | En inloggad användare ser sina egna auktioner med `GET /api/auctions?seller=me`. Egna betyder att användaren är säljare. Både pågående och avslutade är med, andras auktioner är inte med | A har en egen auktion och B har en: A ser bara sin egen. A:s avslutade auktion är med. Utan egna auktioner blir svaret 200 och `[]`. Ej inloggad ger 401 och ett `message` | ✅ Byggd i PR #45. Beslutad 2026-12-14. Test: TryParseSeller_ReturnsTrue_WhenSellerIsAllowed, TryParseSeller_ReturnsFalse_WhenSellerIsUnknown, GetAll_WithSellerId_ReturnsOnlyThatSellersAuctions, TF-Egna-1–3 i Postman |
+| L11 | `seller` följer samma principer som `sort`: stora och små bokstäver spelar ingen roll (`ME` = `me`, jfr L6), ett tomt `seller` betyder inget filter (jfr L8), och alla andra värden ger 400 Bad Request med ett meddelande om att bara `me` är tillåtet (jfr L7) | `?seller=ME` ger samma svar som `?seller=me`. `?seller=` ger hela listan. `?seller=5` och `?seller=hack` ger 400 och ett `message`, aldrig 500 | ✅ Byggd i PR #45. Beslutad 2026-12-14. Test: TryParseSeller_ReturnsTrue_WhenSellerIsAllowed, TryParseSeller_ReturnsFalse_WhenSellerIsUnknown, GetAll_WithSellerId_ReturnsOnlyThatSellersAuctions, TF-Egna-4–7 i Postman |
 
 Listan är öppen för alla, även utan inloggning.
 
 ## Auktionens tillstånd
-Ej påbörjad → Aktiv → Avslutad. En admin kan avbryta en aktiv auktion (→ Avbruten).
+Aktiv → Avslutad. En admin kan avbryta en aktiv auktion (→ Avbruten).
 Bud tillåts bara när auktionen är **Aktiv**.
+
+Auktioner har ingen starttid och därför inget tillstånd Ej påbörjad. En auktion är aktiv direkt när den skapas och avslutas när sluttiden nås. Tillståndet härleds från sluttiden och fältet `cancelled`, det lagras inte separat. **Känd begränsning:** det går inte att skapa en auktion som startar vid en senare tidpunkt. Kravet i uppgiften "Se egna auktioner, inklusive ej påbörjade" uppfylls därför bara delvis, eftersom det inte finns några ej påbörjade auktioner att visa.
 
 ## Resultat
 - Vinnaren är den med högsta giltiga bud när sluttiden har passerats.

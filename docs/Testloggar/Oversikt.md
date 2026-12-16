@@ -8,6 +8,8 @@ Tester och fynd från före de utforskande sessionerna, och sådant som gäller 
 
 Senast uppdaterad: 2026-12-15
 
+> Ögonblicksbild från 2026-12-09. Aktuellt läge finns i [docs/regler.md](../regler.md) och [README](../../README.md).
+
 ---
 
 ## Vad vi har testat
