@@ -28,9 +28,15 @@ public static class AuctionRules
             return true;
         }
 
-        if (sort.Equals("endTime", StringComparison.OrdinalIgnoreCase))
+               if (sort.Equals("endTime", StringComparison.OrdinalIgnoreCase))
         {
             result = AuctionSort.EndTime;
+            return true;
+        }
+
+        if (sort.Equals("price", StringComparison.OrdinalIgnoreCase)) // L12
+        {
+            result = AuctionSort.Price;
             return true;
         }
 
