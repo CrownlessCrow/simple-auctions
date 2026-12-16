@@ -317,6 +317,7 @@ jobs:
         run: |
           newman run .github/tests/SimpleAuctions.postman_collection.json \
             --env-var "baseUrl=http://127.0.0.1:5000" \
+            --folder "Testfall hälsokontroll" \
             --folder "Setup" \
             --folder "Testfall registrering" \
             --folder "Testfall inloggning" \
