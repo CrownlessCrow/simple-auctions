@@ -14,7 +14,6 @@ CREATE TABLE IF NOT EXISTS auctions (
     name VARCHAR(200) NOT NULL,
     end_time DATETIME(6) NOT NULL COMMENT 'UTC',
     seller_id INT NOT NULL,
-    start_price DECIMAL(12,2) NOT NULL DEFAULT 0,
     cancelled TINYINT(1) NOT NULL DEFAULT 0,
     start_price DECIMAL(12,2) NOT NULL DEFAULT 0,
     FOREIGN KEY (seller_id) REFERENCES users(id)
