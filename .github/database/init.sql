@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS auctions (
     seller_id INT NOT NULL,
     cancelled tinyint(1) NOT NULL DEFAULT 0,
     start_price DECIMAL(12,2) NOT NULL DEFAULT 0,
+    description VARCHAR(1000) NULL,
     FOREIGN KEY (seller_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
