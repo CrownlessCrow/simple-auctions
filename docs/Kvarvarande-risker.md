@@ -137,7 +137,7 @@ Kontrollerade mot koden och testerna på `main`:
 ## Det som inte är en risk längre
 
 Följande var öppna tidigare och är åtgärdade och testade på `main`:
-- Samtidiga lika höga bud (R4). `BidRepository` låser auktionsraden med `FOR UPDATE`, och det finns integrationstest. Mutationstestet kördes lokalt och körs inte i CI (se risk 13).
+- Samtidiga lika höga bud (R4). `BidRepository` låser auktionsraden med `FOR UPDATE`, och det finns integrationstest. Mutationstestet kördes lokalt och körs inte i CI (se risk 15).
 - Startpris (R3), med `start_price` i databasen, enhetstester, integrationstester och Postman-test.
 - Sortering på namn och sluttid är skyddad mot SQL-injektion. Bara `name` och `endTime` översätts till kolumner.
 - 401-svar utan meddelande, och trasig JSON, ger nu ett `message`.

@@ -133,7 +133,7 @@ Samma format används för registrering och inloggning.
 
 Sessionsinloggningen följer kursens pedagogiska exempel med `HttpContext.Session`. Lösenord hashas med ASP.NET Cores `PasswordHasher`, och hash returneras aldrig till klienten. Sessioner finns i processens minne, försvinner vid omstart och delas inte mellan instanser. Produktionsläge kräver HTTPS för cookien. Det finns en enkel inloggningsspärr: efter 5 misslyckade inloggningar för samma e-postadress ger `POST /api/auth/login` 429, även med rätt lösenord. Räknaren finns i processens minne och har ingen tidsgräns: en spärrad adress låses upp först när tjänsten startas om. Produktionsautentisering, sessionsrotation, CSRF-skydd och en inloggningsbegränsning med tidsgräns behöver behandlas före verklig användning. 
 
-Vidareutveckla startpunkten med testning, dokumentation och små funktionella steg enligt projektuppgiften. Kända risker och begränsningar finns i docs/Kvarvarande-risker.md.
+Vidareutveckla startpunkten med testning, dokumentation och små funktionella steg enligt projektuppgiften. Kända risker och begränsningar finns i [docs/Kvarvarande-risker.md](docs/Kvarvarande-risker.md).
 
 
 ## Driftsättning (Render)
