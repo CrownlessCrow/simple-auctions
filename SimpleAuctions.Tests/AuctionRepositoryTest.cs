@@ -240,6 +240,105 @@ public class AuctionRepositoryTest
         Assert.NotEmpty(auctions);
         Assert.Equal(auctions.Select(a => a.Id).Order(), auctions.Select(a => a.Id));
     }
+    [Fact]
+    public async Task GetByBidder_ReturnsAuctionsWithOwnBids_IncludingEnded()
+    {
+        // Arrange: en säljare, en budgivare och tre auktioner
+        var repository = CreateRepository();
+        var users = new UserRepository(CreateConfiguration());
+        var seller = await users.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var buyer = await users.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+
+        var active = await repository.Create("Pågående med bud", DateTimeOffset.UtcNow.AddDays(2), seller.Id);
+        var ended = await repository.Create("Avslutad med bud", DateTimeOffset.UtcNow.AddDays(-1), seller.Id);
+        var noBid = await repository.Create("Utan bud", DateTimeOffset.UtcNow.AddDays(2), seller.Id);
+
+        try
+        {
+            await InsertBid(active.Id, buyer.Id, 100m);
+            await InsertBid(ended.Id, buyer.Id, 50m);
+
+            // Act
+            var auctions = await repository.GetByBidder(buyer.Id);
+
+            // Assert: båda auktionerna med bud, även den avslutade, men inte den utan bud
+            var ids = auctions.Select(a => a.Id).ToList();
+            Assert.Contains(active.Id, ids);
+            Assert.Contains(ended.Id, ids);
+            Assert.DoesNotContain(noBid.Id, ids);
+        }
+        finally
+        {
+            await DeleteBidsAuctionsAndUsers(seller.Id, buyer.Id);
+        }
+    }
+
+    // Lägger in ett bud direkt i databasen, så att även avslutade auktioner kan få bud i testet
+    private static async Task InsertBid(int auctionId, int buyerId, decimal amount)
+    {
+        var connectionString = CreateConfiguration().GetConnectionString("AuctionDatabase");
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(
+            "INSERT INTO bids (amount, `time`, buyer_id, auction_id) VALUES (@amount, UTC_TIMESTAMP(), @buyer, @auction);", connection);
+        command.Parameters.AddWithValue("@amount", amount);
+        command.Parameters.AddWithValue("@buyer", buyerId);
+        command.Parameters.AddWithValue("@auction", auctionId);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    // Städar i rätt ordning: bud, auktioner, användare
+    private static async Task DeleteBidsAuctionsAndUsers(int sellerId, int buyerId)
+    {
+        var connectionString = CreateConfiguration().GetConnectionString("AuctionDatabase");
+        await using var connection = new MySqlConnection(connectionString);
+        await connection.OpenAsync();
+        foreach (var sql in new[]
+        {
+            "DELETE FROM bids WHERE buyer_id = @buyer;",
+            "DELETE FROM auctions WHERE seller_id = @seller;",
+            "DELETE FROM users WHERE id IN (@seller, @buyer);"
+        })
+        {
+            await using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@seller", sellerId);
+            command.Parameters.AddWithValue("@buyer", buyerId);
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+
+    [Fact]
+    public async Task GetAll_WithSellerId_ReturnsOnlyThatSellersAuctions()
+    {
+        // Arrange: två säljare, A har en pågående och en avslutad auktion, B har en pågående (regel L10)
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var sellerA = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var sellerB = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+
+        try
+        {
+            var aOngoing = await repository.Create("A pågående", DateTimeOffset.UtcNow.AddDays(3), sellerA.Id);
+            var aEnded = await repository.Create("A avslutad", DateTimeOffset.UtcNow.AddDays(-1), sellerA.Id);
+            var bOngoing = await repository.Create("B pågående", DateTimeOffset.UtcNow.AddDays(3), sellerB.Id);
+
+            // Act: bara A:s auktioner (regel L10)
+            var auctions = await repository.GetAll(sellerId: sellerA.Id);
+
+            // Assert: A:s båda finns med, B:s finns inte, och alla har A som säljare
+            var ids = auctions.Select(a => a.Id).ToList();
+            Assert.Contains(aOngoing.Id, ids);
+            Assert.Contains(aEnded.Id, ids);
+            Assert.DoesNotContain(bOngoing.Id, ids);
+            Assert.All(auctions, a => Assert.Equal(sellerA.Id, a.SellerId));
+            Assert.Equal(2, auctions.Count);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(sellerA.Id);
+            await DeleteSellerAndAuctions(sellerB.Id);
+        }
+    }
 
     [Fact]
     public async Task GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow()
@@ -253,5 +352,36 @@ public class AuctionRepositoryTest
         // Assert
         Assert.NotEmpty(auctions);
         Assert.All(auctions, a => Assert.True(a.EndTime > DateTimeOffset.UtcNow));
+    }
+
+    [Fact]
+    public async Task GetAll_ActiveOnlyAndSellerId_ReturnsOnlySellersActiveAuctions()
+    {
+        // Arrange: två säljare, A har en pågående och en avslutad auktion, B har en pågående (regel L2 och L10)
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var sellerA = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var sellerB = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+
+        try
+        {
+            var aOngoing = await repository.Create("A pågående", DateTimeOffset.UtcNow.AddDays(3), sellerA.Id);
+            var aEnded = await repository.Create("A avslutad", DateTimeOffset.UtcNow.AddDays(-1), sellerA.Id);
+            var bOngoing = await repository.Create("B pågående", DateTimeOffset.UtcNow.AddDays(3), sellerB.Id);
+
+            // Act: bara A:s pågående auktioner, båda filtren samtidigt (regel L2 och L10)
+            var auctions = await repository.GetAll(activeOnly: true, sellerId: sellerA.Id);
+
+            // Assert: bara A:s pågående finns med, varken A:s avslutade eller B:s pågående
+            var ids = auctions.Select(a => a.Id).ToList();
+            Assert.Equal([aOngoing.Id], ids);
+            Assert.DoesNotContain(aEnded.Id, ids);
+            Assert.DoesNotContain(bOngoing.Id, ids);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(sellerA.Id);
+            await DeleteSellerAndAuctions(sellerB.Id);
+        }
     }
 }

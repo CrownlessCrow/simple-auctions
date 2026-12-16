@@ -90,7 +90,7 @@ Den 7 december hittade vi Postmans funktion för live-samarbete. Flera i ett tea
 | Område | Enhet | Integration | API (Postman i CI) | Utforskande |
 |---|---|---|---|---|
 | Budregler R1, R2, R4 | Ja | Nej | Ja (TF-B1–B7) | Ja (TF1–TF8) |
-| R4 vid samtidiga bud (C5-1) | Går inte | Nej | Ja, en körning (TF-S3, TF-S5) | Ja (C5) |
+| R4 vid samtidiga bud (C5-1) | Går inte | Ja, 15/12: 10 samtidiga bud med `Task.WhenAll` (#36) | Ja, en körning (TF-S3, TF-S5) | Ja (C5) |
 | R6 bud efter sluttid (C4b-2) | Nej | Nej | Ja (TF-B15) | Ja (C4b) |
 | Lösenord | Ja | Nej | Nej | Delvis |
 | Inloggning och session | – | – | Ja (TF-L1–L8) | Delvis (C3) |
@@ -115,7 +115,7 @@ Statusen nedan gäller koden på `main` i dag. Den skiljer sig från testloggarn
 | C4a-5 | Tid utan tidszon tolkas som serverns lokala tid | Öppen, väntar på fråga 1 | – | Ej åtgärdat |
 | C4b-1 | Två lika höga bud i testdatan | Avsiktligt gränsfall i seed (auktion 10) | – | Ej åtgärdat |
 | C4b-2 | Bud på avslutad auktion godkänns och byter vinnare | **Åtgärdat i `7ced936`** | TF-B15 (API) | Ej åtgärdat, behöver uppdateras |
-| C5-1 | Samtidiga lika höga bud godkänns båda | **Åtgärdat i `7ced936`** | TF-S3 och TF-S5 (API) | Ej åtgärdat, behöver uppdateras |
+| C5-1 | Samtidiga lika höga bud godkänns båda | **Åtgärdat i `7ced936`** | TF-S3 och TF-S5 (API), integrationstest 15/12 (#36) | Uppdaterat 15/12 (#36) |
 | C7-1 | Listan visar avslutade auktioner, och `?status=active` ignoreras | **Beslutat 9/12:** en lista med alla och en lista med bara aktiva (fråga 11, regel L2). Inte byggt | C7-01b och C7-03 (Postman), röda med avsikt | Beslutat, ej byggt |
 | C7-2 | Felaktiga parametrar ignoreras tyst och ger 200 OK, till exempel `?sort=Name` och `?sort=hack` | **Beslutat 9/12:** skiftläget ska inte spela roll (regel L6), och okända värden ger 400 med meddelande (regel L7). Inte byggt | C7 (utforskande), C7-11 till C7-14 och C7-18 (Postman), röda med avsikt | Beslutat, ej byggt |
 | C7-3 | Å, Ä och Ö sorteras som A och O | **Bugg.** Beslutat 9/12 att svensk ordning ska gälla (regel L4). Orsak: databasens sorteringsregel `utf8mb4_unicode_ci` | C7-20 (utforskande), C7-09 (Postman), rött | Ej åtgärdat |
@@ -210,8 +210,8 @@ Ett grönt CI betyder alltså inte att C4a-1 och C4a-2 är testade. Det är samm
 |---|---|---|
 | `regler.md` | R4 och R6 ⬜ | Båda är byggda |
 | C4b, C4b-2 | Ej åtgärdat | Åtgärdat i `7ced936` |
-| C5, C5-1 | Ej åtgärdat | Åtgärdat i `7ced936` |
-| C5, fråga 10 | Ej beslutat | Koden använder alternativ A, transaktion med lås |
+| C5, C5-1 | Ej åtgärdat | Åtgärdat i `7ced936`. C5.md uppdaterad 15/12 (#36) |
+| C5, fråga 10 | Ej beslutat | Koden använder alternativ A, transaktion med lås. Beslutet inskrivet i C5.md 15/12 (#36) |
 | Testplanen, inventeringen | R6 inte byggd, uppdaterad mot `4cd2d41` | Koden har ändrats sedan dess |
 | Testplanen, rad 8 | "Skriver lite här." | Testtext från `2ee49da`, ska tas bort |
 | README | `reset.sql` ger testdatan | CI och Postman använder en annan testdata |
@@ -388,8 +388,8 @@ I prioritetsordning:
 2. **Gör Postman-testerna oberoende av testdatan.** Låt *Setup* skapa egen användare och auktion i stället för att använda `luffy`, auktion 1, 106, 111 och 113. Då fungerar samlingen både lokalt och i CI. Den avslutade auktionen till TF-B15 behöver fortfarande komma från seed.
 3. **En källa till testdata.** Låt CI köra `SimpleAuctions/Database/init.sql` och seed-skriptet, i stället för en egen kopia.
 4. **Byt det hårdkodade datumet** i *Skapa auktion* mot `{{futureTime}}`.
-5. **Integrationstester i `BidRepositoryTest.cs`:** R6 med gränsvärdena (1 sekund före och exakt sluttid) och samtidiga bud med `Task.WhenAll`, upprepat många gånger.
-6. **Uppdatera dokumentationen:** R4 och R6 i `regler.md`, status för C4b-2 och C5-1, beslut i fråga 10, och inventeringen i testplanen.
+5. **Integrationstester i `BidRepositoryTest.cs`:** R6 med gränsvärdena (1 sekund före och exakt sluttid) och samtidiga bud med `Task.WhenAll`, upprepat många gånger. **Samtidiga bud klart 15/12** (#36): 10 bud samtidigt, plus mutationstest som visar att testet blir rött utan `FOR UPDATE`.
+6. **Uppdatera dokumentationen:** R4 och R6 i `regler.md`, status för C4b-2 och C5-1, beslut i fråga 10, och inventeringen i testplanen. **C5-1 och fråga 10 klart 15/12** (#36), R4 och R6 i `regler.md` i #41.
 7. ~~**Genomför C7**, lista auktioner.~~ **Klart 8/12.** Det bekräftade att avslutade auktioner visas, se *Analys av C7*.
 8. **Ta beslut i fråga 1 och 4–9**, så att C4a-5 kan byggas med TDD. Fråga 2 och 3 är beslutade 8/12.
 9. **Låt endpointen använda `AuctionRules`**, och lägg till ett API-test som visar att en sluttid om 1 sekund ger 400. Uppdatera samtidigt Postman-anropen med sluttider långt fram, annars blir CI rött.

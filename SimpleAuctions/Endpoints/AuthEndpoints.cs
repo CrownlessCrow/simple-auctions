@@ -32,8 +32,8 @@ public static class AuthEndpoints
             if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, data.Password)
                 == PasswordVerificationResult.Failed)
             {
-                FailedAttempts.AddOrUpdate(email, 1, (_, antal) => antal + 1); // räkna ett fel försök till för e-posten
-                return Results.Unauthorized();
+                FailedAttempts.AddOrUpdate(email, 1, (_, antal) => antal + 1);
+                return Results.Json(new { message = "Fel e-post eller lösenord." }, statusCode: 401); // räkna ett fel försök till för e-posten
             }
 
             FailedAttempts.TryRemove(email, out _);// rätt lösenord: nollställ räknaren
@@ -45,10 +45,10 @@ public static class AuthEndpoints
         group.MapGet("", async (HttpContext context, IUserRepository repository) =>
         {
             int? id = context.Session.GetInt32("UserId");
-            if (id is null) return Results.Unauthorized();
+            if (id is null) return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
             var user = await repository.GetById(id.Value);
-            return user is null ? Results.Unauthorized()
-                : Results.Ok(new { authenticated = true, user = new UserResponseDto(user.Id, user.Email) });
+            return user is null ? Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401)
+            : Results.Ok(new { authenticated = true, user = new UserResponseDto(user.Id, user.Email) });
         });
         group.MapDelete("", (HttpContext context) =>
         {

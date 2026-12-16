@@ -49,7 +49,7 @@ public static class UserEndpoints
         app.MapGet("/api/users/{id:int}", async (int id, HttpContext context, IUserRepository repository) =>
         {
             int? userId = context.Session.GetInt32("UserId");
-            if (userId is null) return Results.Unauthorized();
+            if (userId is null) return Results.Json(new { message = "Du behöver vara inloggad." }, statusCode: 401);
             if (id != userId) return Results.StatusCode(403);
             var user = await repository.GetById(id);
             return user is null ? Results.NotFound() : Results.Ok(new UserResponseDto(user.Id, user.Email));
