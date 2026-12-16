@@ -1,6 +1,6 @@
 # Kvarvarande risker
 
-Läget 2026-12-16, gäller koden på `main` (`4258297`).
+Läget 2026-12-16, gäller koden på `main` (`8423d3f`).
 
 Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå fel trots gröna tester. Underlaget är koden, [regler.md](regler.md), [PIPELINE.md](PIPELINE.md) och [Analys.md](Analys.md). Siffror och påståenden om kod är kontrollerade mot `main`. Sådant som bara är hämtat från äldre dokument är markerat.
 
@@ -10,7 +10,7 @@ Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå
 
 | # | Risk | Nivå | Åtgärd klar? |
 |---|---|---|---|
-| 1 | (Åtgärdad, se nedan) | – | Ja (PR #44) |
+| 1 | Säljaren kan buda på sin egen auktion (R5) | Hög | Pågår (PR #44, öppen) |
 | 2 | Minsta och längsta auktionstid (A3, A4) är inte inkopplade i endpointen | Hög | Nej |
 | 3 | Inloggningsspärren går att använda mot andra användare och försvinner vid omstart | Hög | Nej |
 | 4 | Sessioner ligger i serverns minne | Medel | Nej |
@@ -25,15 +25,19 @@ Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå
 | 13 | Dokumentationen säger emot koden på flera ställen | Medel | Nej |
 | 14 | Tidsberoende testdata | Låg | Nej |
 | 15 | Testluckor: R6 gränsvärden, avbrutna i `?status=active`, C2-1, mutationstest, C7-4 | Medel | Nej |
-| 16 | Containern kör som root (Dockerfile) | Medel | Nej |
-| 17 | Id i fel format ger 404 i stället för 400 | Låg | Beslutat: ändras inte nu |
 
 ---
 
 ## Funktion och regler
 
+### 1. Säljaren kan buda på sin egen auktion (R5)
+- **Status:** Åtgärdas just nu i Martins PR #44, som är öppen och inte mergad.
+- **Vad:** R5 är ⬜ i [regler.md](regler.md). `BidEndpoints.cs` och `BidRules.Validate` jämför aldrig köpare med säljare.
+- **Konsekvens:** En säljare kan driva upp priset på sin egen vara. Det är det vanligaste fusket i en budgivning, och den syns inte i något test.
+- **Åtgärd:** Hämta `seller_id` i samma transaktion som `FOR UPDATE`-frågan i `BidRepository` och neka med ett meddelande. Skriv testet först (rött), sedan koden.
+
 ### 2. A3 och A4 är inte inkopplade
-- **Vad:** Reglerna om minst 1 dag och högst 1 månad är färdiga i `AuctionRules` och har enhetstester, men `POST /api/auctions` använder dem inte. Endpointen kontrollerar namn, startpris, starttid, att sluttiden ligger i framtiden och att året är minst 1000, men inte hur länge auktionen pågår.
+- **Vad:** Reglerna om minst 1 dag och högst 1 månad är färdiga i `AuctionRules` och har enhetstester, men `POST /api/auctions` använder dem inte. Endpointen kontrollerar bara namn, att sluttiden ligger i framtiden och att året är minst 1000.
 - **Konsekvens:** Enhetstesterna är gröna fast API:et inte följer beslutet. En auktion som slutar om 5 sekunder eller om 50 år går att skapa. Detta är samma sorts risk som i C4a: ett grönt test på en regel som ingen anropar.
 - **Åtgärd:** Anropa reglerna från endpointen och lägg till Postman-test som skapar en auktion på varje sida av gränsen.
 
@@ -66,17 +70,12 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 - **Konsekvens:** Båda är beslutade avgränsningar. Listan kan sorteras på namn och sluttid (L4–L9), men en användare kan inte få de billigaste eller dyraste auktionerna först.
 - **Åtgärd:** Ingen nu. Ska sorteringen byggas senare behövs först en regel i regler.md.
 
-### 17. Id i fel format ger 404 i stället för 400
-- **Vad:** `AuctionEndpoints.cs`, `BidEndpoints.cs` och `UserEndpoints.cs` använder route-villkoret `{id:int}`. Ett id som inte är ett heltal, till exempel text, ett decimaltal eller 2147483648 (större än `int`), matchar inte routen och ger 404 Not Found i stället för 400 Bad Request. Se testerna med 2147483648 och fråga 9 i [C4b.md](Testloggar/C4b.md).
-- **Konsekvens:** Klienten kan inte skilja på "auktionen finns inte" och "du skickade ett ogiltigt id". Det ger ingen krasch och är ingen säkerhetsrisk.
-- **Åtgärd:** Ingen nu. Gruppen har beslutat att inte ändra det, eftersom det kräver ändringar i alla endpoints som tar ett id. Det är en känd begränsning.
-
 ---
 
 ## Leverans och drift
 
 ### 8. Databasändringar görs för hand före deploy
-- **Vad:** CI bygger en ny databas från `init.sql` vid varje körning. Produktionsdatabasen ändras aldrig av pipelinen ([PIPELINE.md](PIPELINE.md), *Varför manuellt godkännande*). Nya kolumner, till exempel `is_admin`, `cancelled`, `start_price` och `start_time` (PR #54, mergad 2026-12-16), måste läggas in för hand.
+- **Vad:** CI bygger en ny databas från `init.sql` vid varje körning. Produktionsdatabasen ändras aldrig av pipelinen ([PIPELINE.md](PIPELINE.md), *Varför manuellt godkännande*). Nya kolumner, till exempel `is_admin`, `cancelled` och `start_price`, måste läggas in för hand.
 - **Konsekvens:** Glöms det bort svarar API:et 500 efter deploy, och CI har ändå varit grönt. Det har redan hänt i liten skala: CI-databasen saknade `start_price` i `7ea9d4d`.
 - **Skydd i dag:** Checklistan för den som godkänner deploy, och kontrollen av `/api/auctions` efter deploy (som fångar fel i den frågan men inte i övriga).
 - **Åtgärd:** Databasmigreringar i pipelinen. Tills dess: lägg ändringens SQL i PR-beskrivningen och kryssa av den i checklistan.
@@ -97,11 +96,6 @@ Från [PIPELINE.md](PIPELINE.md), *Avvägningar*:
 - **Vad:** Det finns ingen rate limiting. Registrering (`POST /api/users`), budgivning och listning kan anropas obegränsat.
 - **Konsekvens:** Någon kan skapa tusentals konton eller auktioner, eller belasta en liten gratisserver tills den inte svarar. Lösenordshashning är dessutom dyr, så många registreringar och inloggningar ger hög CPU-last.
 - **Åtgärd:** Använd `AddRateLimiter` i ASP.NET Core, åtminstone på registrering och inloggning.
-
-### 16. Containern kör som root
-- **Vad:** `Dockerfile` bygger på `mcr.microsoft.com/dotnet/aspnet:10.0` och har ingen `USER`-instruktion, så processen i containern kör som root.
-- **Konsekvens:** Om någon hittar en sårbarhet i API:et får angriparen root-rättigheter i containern, vilket gör det lättare att gå vidare.
-- **Åtgärd:** Lägg till `USER $APP_UID` (eller `USER app`) i `Dockerfile` före `CMD`. Aspnet-imagen har sedan .NET 8 redan en användare som inte är root. Porten (`PORT`, standard 10000) är över 1024, så den ska gå att binda utan root. Kontrollera ändå att tjänsten startar på Render efter ändringen.
 
 ---
 
@@ -143,7 +137,6 @@ Kontrollerade mot koden och testerna på `main`:
 ## Det som inte är en risk längre
 
 Följande var öppna tidigare och är åtgärdade och testade på `main`:
-- Säljaren kan inte längre buda på sin egen auktion (R5, tidigare risk 1). `BidRepository` jämför köparen med `seller_id` och nekar med `BidRules.OwnAuctionError`, som ger 403. Mergad 2026-12-16 (PR #44), med integrationstestet `Create_SellerBidsOnOwnAuction_IsRejected` och TF-B10 i Postman.
 - Samtidiga lika höga bud (R4). `BidRepository` låser auktionsraden med `FOR UPDATE`, och det finns integrationstest. Mutationstestet kördes lokalt och körs inte i CI (se risk 15).
 - Startpris (R3), med `start_price` i databasen, enhetstester, integrationstester och Postman-test.
 - Sortering på namn och sluttid är skyddad mot SQL-injektion. Bara `name` och `endTime` översätts till kolumner.
@@ -151,7 +144,7 @@ Följande var öppna tidigare och är åtgärdade och testade på `main`:
 
 ## Om projektet fortsatte
 
-1. **Koppla in A3 och A4 (risk 2).** Det är regler gruppen redan har beslutat, och de går att kringgå i dag på ett sätt som en användare märker direkt.
+1. **Slutför R5 och koppla in A3 och A4 (risk 1 och 2).** Det är regler gruppen redan har beslutat, och båda går att kringgå i dag på ett sätt som en användare märker direkt.
 2. **Fyll testluckorna och rätta dokumentationen (risk 15, 6 och 13).** De kostar lite att göra, och utan dem kan en regel gå sönder utan att något test blir rött, eller läsas som klar fast den inte är det.
 3. **Besluta hur inloggningsspärren ska fungera (risk 3).** Den kan i dag användas för att spärra någon annans konto, och ändringen kräver ett gruppbeslut innan den kan byggas.
 4. **Databasmigreringar i pipelinen (risk 8), sedan rate limiting (risk 11).** Den manuella databasändringen före deploy är den risk som oftast ger ett fel i produktion trots grön CI, och rate limiting hör till när tjänsten får riktiga användare.
