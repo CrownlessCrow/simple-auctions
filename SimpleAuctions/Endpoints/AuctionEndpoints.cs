@@ -37,7 +37,9 @@ public static class AuctionEndpoints
             var auction = await auctions.GetById(id);
             if (auction is null) return Results.NotFound();
             var history = await bids.GetByAuction(id);
-            bool ended = DateTimeOffset.UtcNow >= auction.EndTime;
+            var now = DateTimeOffset.UtcNow;
+            bool ended = now >= auction.EndTime;
+            bool started = auction.StartTime is null || now >= auction.StartTime; // S5, utan starttid har auktionen startat (S1)
             var highest = history.FirstOrDefault();
             return Results.Ok(new
             {
@@ -47,6 +49,8 @@ public static class AuctionEndpoints
                 auction.SellerId,
                 auction.Cancelled,
                 auction.StartPrice,
+                auction.StartTime,
+                started,
                 ended,
                 currentPrice = highest?.Amount,
                 winnerId = ended && !auction.Cancelled ? highest?.BuyerId : null,
@@ -62,7 +66,10 @@ public static class AuctionEndpoints
                 return Results.BadRequest(new { message = "Namn (1–200 tecken) och en sluttid i framtiden krävs." });
             if (data.StartPrice < 0 || decimal.Round(data.StartPrice, 2) != data.StartPrice) // R3: startpriset måste vara giltigt
                 return Results.BadRequest(new { message = "Startpriset får inte vara negativt och får ha högst två decimaler." });
-            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value, data.StartPrice);
+            string? startTimeError = AuctionRules.ValidateStartTime(data.StartTime, data.EndTime); // S1 och S2
+            if (startTimeError is not null)
+                return Results.BadRequest(new { message = startTimeError });
+            var auction = await repository.Create(data.Name.Trim(), data.EndTime, sellerId.Value, data.StartPrice, data.StartTime);
             return Results.Created($"/api/auctions/{auction.Id}", auction);
         });
         group.MapPost("/{id:int}/cancel", async (int id, HttpContext context, IAuctionRepository auctions, IUserRepository users) =>

@@ -118,6 +118,61 @@ public class AuctionRepositoryTest
         }
     }
 
+    // S1 och S5: starttiden sparas och kan läsas tillbaka, i UTC
+    [Fact]
+    public async Task Create_WithStartTime_StartTimeIsSavedInUtc()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var user = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var startTime = new DateTimeOffset(2030, 12, 10, 11, 0, 0, TimeSpan.FromHours(1));
+        var endTime = new DateTimeOffset(2030, 12, 12, 11, 0, 0, TimeSpan.FromHours(1));
+
+        try
+        {
+            // Act
+            var auction = await repository.Create("Treväxlad cykel", endTime, user.Id, startTime: startTime);
+            var savedAuction = await repository.GetById(auction.Id);
+
+            // Assert: samma tidpunkt i svaret från Create och i databasen
+            Assert.Equal(startTime, auction.StartTime);
+            Assert.NotNull(savedAuction);
+            Assert.Equal(startTime, savedAuction.StartTime);
+            Assert.Equal(TimeSpan.Zero, savedAuction.StartTime!.Value.Offset);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(user.Id);
+        }
+    }
+
+    // S1: utan starttid är StartTime null, auktionen startar direkt
+    [Fact]
+    public async Task Create_WithoutStartTime_StartTimeIsNull()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var user = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+
+        try
+        {
+            // Act
+            var auction = await repository.Create("Treväxlad cykel", DateTimeOffset.UtcNow.AddDays(3), user.Id);
+            var savedAuction = await repository.GetById(auction.Id);
+
+            // Assert
+            Assert.Null(auction.StartTime);
+            Assert.NotNull(savedAuction);
+            Assert.Null(savedAuction.StartTime);
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(user.Id);
+        }
+    }
+
     [Fact]
     public async Task Cancel_ExistingAuction_SetsCancelledToTrue()
     {
@@ -352,6 +407,37 @@ public class AuctionRepositoryTest
         // Assert
         Assert.NotEmpty(auctions);
         Assert.All(auctions, a => Assert.True(a.EndTime > DateTimeOffset.UtcNow));
+    }
+
+    // S4: ?status=active visar inte auktioner som inte har startat
+    [Fact]
+    public async Task GetAll_ActiveOnly_ExcludesNotStartedAuctions()
+    {
+        // Arrange: en utan starttid, en som startade för en timme sedan och en som startar i morgon
+        var repository = CreateRepository();
+        var userRepository = new UserRepository(CreateConfiguration());
+        var user = await userRepository.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var now = DateTimeOffset.UtcNow;
+        var endTime = now.AddDays(3);
+
+        try
+        {
+            var noStartTime = await repository.Create("Utan starttid", endTime, user.Id);
+            var started = await repository.Create("Har startat", endTime, user.Id, startTime: now.AddHours(-1));
+            var notStarted = await repository.Create("Ej påbörjad", endTime, user.Id, startTime: now.AddDays(1));
+
+            // Act
+            var active = await repository.GetAll(activeOnly: true, sellerId: user.Id);
+            var all = await repository.GetAll(sellerId: user.Id);
+
+            // Assert: den ej påbörjade saknas bland de aktiva, men finns i hela listan (L1)
+            Assert.Equal(new[] { noStartTime.Id, started.Id }, active.Select(a => a.Id).ToArray());
+            Assert.Equal(new[] { noStartTime.Id, started.Id, notStarted.Id }, all.Select(a => a.Id).ToArray());
+        }
+        finally
+        {
+            await DeleteSellerAndAuctions(user.Id);
+        }
     }
 
     [Fact]

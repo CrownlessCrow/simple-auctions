@@ -154,15 +154,16 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | Tabell | Kolumner |
 | --- | --- |
 | users | id, email (unik), password_hash, is_admin (0 eller 1, standard 0) |
-| auctions | id, name, end_time, seller_id, cancelled (0 eller 1, standard 0), start_price (DECIMAL(12,2), standard 0) |
+| auctions | id, name, end_time, start_time (valfri, `NULL` = startar direkt), seller_id, cancelled (0 eller 1, standard 0), start_price (DECIMAL(12,2), standard 0) |
 | bids | id, amount, time, buyer_id, auction_id |
 
-- Auktioner startar direkt och måste ha namn och en framtida sluttid.
+- Auktioner måste ha namn och en framtida sluttid.
+- En auktion kan ha en starttid (`startTime`), som måste vara före sluttiden. Utan starttid startar auktionen direkt. Före starttiden nekas bud, och auktionen visas inte i `?status=active`. `GET /api/auctions/{id}` visar `startTime` och `started`. Se S1–S5 i [docs/regler.md](docs/regler.md).
 - Budreglerna beskrivs i [docs/regler.md](docs/regler.md).
 - Inloggning krävs för att skapa auktioner och bud.
 - Bara en admin får avbryta en auktion. Utan inloggning ger `POST /api/auctions/{id}/cancel` 401, en inloggad användare som inte är admin får 403 och en auktion som inte finns ger 404. En avslutad eller redan avbruten auktion kan inte avbrytas (400). Bud på en avbruten auktion nekas.
 - En användare blir admin genom att `users.is_admin` sätts till 1 i databasen. API:et har ingen endpoint för det.
-- Alla tider lagras i UTC. Skicka `endTime` som ISO 8601 med `Z` eller explicit offset.
+- Alla tider lagras i UTC. Skicka `startTime` och `endTime` som ISO 8601 med `Z` eller explicit offset.
 - Säljare och köpare tas från sessionen. Budets tid sätts av servern.
 - Auktionens status härleds från tiden.
 - Det finns inga reservationspriser, dolda bud eller alternativa auktionstyper. En auktion kan ha ett startpris (`startPrice`, standard 0), och första budet måste vara minst startpriset enligt R3 i [docs/regler.md](docs/regler.md). En admin kan avbryta en pågående auktion, se `POST /api/auctions/{id}/cancel`.
@@ -205,8 +206,10 @@ Exempel på request bodies:
 Samma format används för registrering och inloggning.
 
 ```json
-{ "name": "En gammal synt", "endTime": "2030-01-01T12:00:00Z", "startPrice": 500 }
+{ "name": "En gammal synt", "startTime": "2029-12-20T12:00:00Z", "endTime": "2030-01-01T12:00:00Z", "startPrice": 500 }
 ```
+
+`startTime` och `startPrice` är valfria.
 
 ## Avgränsning
 
