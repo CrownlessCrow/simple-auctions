@@ -9,7 +9,7 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
     private readonly string connectionString = configuration.GetConnectionString("AuctionDatabase")
         ?? throw new InvalidOperationException("Missing ConnectionStrings:AuctionDatabase.");
 
-    public async Task<List<Auction>> GetAll(AuctionSort sort = AuctionSort.Id, bool activeOnly = false)
+    public async Task<List<Auction>> GetAll(AuctionSort sort = AuctionSort.Id, bool activeOnly = false, int? sellerId = null)
     {
         // Bara fasta kolumnnamn kommer in i SQL-frågan, aldrig text från användaren.
         // Namn sorteras i svensk ordning, Å, Ä och Ö efter Z (regel L4).
@@ -21,13 +21,22 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
             _ => "id"
         };
 
-        // L2: bara auktioner vars sluttid ligger efter nu
-        string where = activeOnly ? "WHERE end_time > UTC_TIMESTAMP(6) AND cancelled = 0 " : "";
+        // L2: activeOnly visar bara auktioner vars sluttid ligger efter nu.
+        // L10: sellerId visar bara den säljarens auktioner, både pågående och avslutade.
+        // Villkoren slås ihop med AND. sellerId skickas som parameter, aldrig in i SQL-texten.
+        List<string> conditions = [];
+        if (activeOnly)
+            conditions.Add("end_time > UTC_TIMESTAMP(6) AND cancelled = 0");
+        if (sellerId.HasValue)
+            conditions.Add("seller_id = @sellerId");
+        string where = conditions.Count > 0 ? "WHERE " + string.Join(" AND ", conditions) + " " : "";
 
         await using var connection = new MySqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new MySqlCommand(
-            $"SELECT id, name, end_time, seller_id, cancelled FROM auctions {where}ORDER BY {orderBy};", connection);
+              $"SELECT id, name, end_time, seller_id, cancelled FROM auctions {where}ORDER BY {orderBy};", connection);
+        if (sellerId.HasValue)
+            command.Parameters.AddWithValue("@sellerId", sellerId.Value);
         await using var reader = await command.ExecuteReaderAsync();
         List<Auction> auctions = [];
         while (await reader.ReadAsync())
