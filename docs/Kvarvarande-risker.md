@@ -16,7 +16,7 @@ Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå
 | 4 | Sessioner ligger i serverns minne | Medel | Nej |
 | 5 | Admin kan bara skapas direkt i databasen | Låg | Nej |
 | 6 | 403 för annans användaruppgifter testas inte i Postman | Medel | Nej |
-| 7 | Kategori (L3) och sortering på pris eller budstatus saknas | Låg | Nej |
+| 7 | Kategori (L3) och sortering på pris eller budstatus saknas | Låg | Beslutat: byggs inte (kategori 14/12), avvaktas (sortering 16/12) |
 | 8 | Databasändringar görs för hand före deploy | Hög | Delvis (manuell kontroll) |
 | 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | Medel | Nej |
 | 10 | Produktionsmiljön: gratisnivå och öppen databasserver | Medel | Nej |
@@ -66,9 +66,9 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 
 ### 7. Saknade funktioner: kategori och sortering
 - **Kategori (L3):** Auktioner har ingen kategori och listan kan inte filtreras på `?category=`. Gruppen beslutade 2026-12-14 att inte bygga det (⛔ i [regler.md](regler.md)), och det är en känd begränsning. C7-04 kördes manuellt och finns inte i samlingen i repot.
-- **Sortering:** `AuctionRepository.cs` sorterar bara på `name`, `endTime` och id. Sortering på pris eller budstatus finns inte, och ingen regel i regler.md beskriver den.
-- **Konsekvens:** Kategori är ett beslutat undantag. För sortering på pris eller budstatus finns inget beslut, så det är oklart om kravet är uppfyllt.
-- **Åtgärd:** Besluta i gruppen om sortering på pris eller budstatus ska med, och skriv ner det i regler.md. Annars skriv ner att det är utanför omfånget.
+- **Sortering:** `AuctionRepository.cs` sorterar bara på `name`, `endTime` och id. Sortering på pris eller budstatus finns inte. Gruppen beslutade 2026-12-16 att avvakta och inte bygga det nu, eftersom uppgiften bara ger pris och budstatus som exempel på faktorer. Beslutet står i [regler.md](regler.md), *Lista auktioner*.
+- **Konsekvens:** Båda är beslutade avgränsningar. Listan kan sorteras på namn och sluttid (L4–L9), men en användare kan inte få de billigaste eller dyraste auktionerna först.
+- **Åtgärd:** Ingen nu. Ska sorteringen byggas senare behövs först en regel i regler.md.
 
 ---
 
