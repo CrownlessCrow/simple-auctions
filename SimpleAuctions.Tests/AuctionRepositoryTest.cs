@@ -552,4 +552,37 @@ public class AuctionRepositoryTest
             await DeleteBidsAuctionsAndUsers(seller.Id, buyer.Id);
         }
     }
+        [Fact]
+    public async Task GetAll_SortByBids_MostBidsFirstAndSameCountById()
+    {
+        // Arrange: budstatus = antal bud, flest först, lika antal på id (regel L13)
+        var repository = CreateRepository();
+        var users = new UserRepository(CreateConfiguration());
+        var seller = await users.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var buyer = await users.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var endTime = DateTimeOffset.UtcNow.AddDays(3);
+
+        try
+        {
+            var oneA = await repository.Create("Ett bud A", endTime, seller.Id);
+            var none = await repository.Create("Inga bud", endTime, seller.Id);
+            var two = await repository.Create("Två bud", endTime, seller.Id);
+            var oneB = await repository.Create("Ett bud B", endTime, seller.Id);
+            await InsertBid(oneA.Id, buyer.Id, 100m);
+            await InsertBid(two.Id, buyer.Id, 100m);
+            await InsertBid(two.Id, buyer.Id, 200m);
+            await InsertBid(oneB.Id, buyer.Id, 100m);
+
+            // Act
+            var auctions = await repository.GetAll(AuctionSort.Bids);
+
+            // Assert: flest bud först, lika antal på id, inga bud sist
+            var ids = auctions.Where(a => a.SellerId == seller.Id).Select(a => a.Id).ToList();
+            Assert.Equal(new[] { two.Id, oneA.Id, oneB.Id, none.Id }, ids);
+        }
+        finally
+        {
+            await DeleteBidsAuctionsAndUsers(seller.Id, buyer.Id);
+        }
+    }
 }
