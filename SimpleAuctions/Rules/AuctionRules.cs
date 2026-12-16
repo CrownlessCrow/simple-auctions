@@ -40,6 +40,12 @@ public static class AuctionRules
             result = AuctionSort.Price;
             return true;
         }
+        
+        if (sort.Equals("bids", StringComparison.OrdinalIgnoreCase)) // L13
+        {
+            result = AuctionSort.Bids;
+            return true;
+        }
 
         return false;
     }
