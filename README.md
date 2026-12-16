@@ -66,7 +66,7 @@ För att köra alla tester (kräver databas), se nästa del.
 
 Testar repository-klasserna mot en riktig MySQL-databas. De behöver en separat testdatabas eftersom testerna skriver och raderar data. Delar de databas med den manuella testningen kan de förstöra den, och din data kan i sin tur få testerna att bli röda av fel orsak.
 
-**Skapa testdatabasen:** kör `Database/init.sql` men byt `simple_auctions` mot `simple_auctions_test` på de två första raderna (`CREATE DATABASE` och `USE`). Spara inte ändringen i repot. Ge sedan kontot rättigheter till testdatabasen:
+**Skapa testdatabasen:** kör `SimpleAuctions/Database/init.sql` men byt `simple_auctions` mot `simple_auctions_test` på de två första raderna (`CREATE DATABASE` och `USE`). Kör även `SimpleAuctions/Database/seed_testdata_simple_auctions.sql`, men ändra `USE simple_auctions;` på rad 6 till `USE simple_auctions_test;`. Seeddatan behövs eftersom ett test förutsätter att det finns auktioner. Spara inte ändringarna i repot. Ge sedan kontot rättigheter till testdatabasen:
 
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON simple_auctions_test.* TO 'auctionuser'@'localhost';
