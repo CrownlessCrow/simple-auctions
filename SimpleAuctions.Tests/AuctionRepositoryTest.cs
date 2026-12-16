@@ -522,4 +522,34 @@ public class AuctionRepositoryTest
             await DeleteTestData(auction.Id, user.Id);
         }
     }
+        [Fact]
+    public async Task GetAll_SortByPrice_CheapestFirstUsingHighestBidOrStartPrice()
+    {
+        // Arrange: pris = högsta budet, eller startpriset om bud saknas (regel L12)
+        var repository = CreateRepository();
+        var users = new UserRepository(CreateConfiguration());
+        var seller = await users.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var buyer = await users.Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var endTime = DateTimeOffset.UtcNow.AddDays(3);
+
+        try
+        {
+            var withBid = await repository.Create("Bud 600", endTime, seller.Id, 100m);      // pris 600 (budet)
+            var fiveA = await repository.Create("Femhundra A", endTime, seller.Id, 500m);   // pris 500
+            var cheap = await repository.Create("Billig", endTime, seller.Id, 50m);         // pris 50
+            var fiveB = await repository.Create("Femhundra B", endTime, seller.Id, 500m);   // pris 500, högre id än A
+            await InsertBid(withBid.Id, buyer.Id, 600m);
+
+            // Act
+            var auctions = await repository.GetAll(AuctionSort.Price);
+
+            // Assert: billigast först, budet räknas, lika pris sorteras på id (L5)
+            var ids = auctions.Where(a => a.SellerId == seller.Id).Select(a => a.Id).ToList();
+            Assert.Equal(new[] { cheap.Id, fiveA.Id, fiveB.Id, withBid.Id }, ids);
+        }
+        finally
+        {
+            await DeleteBidsAuctionsAndUsers(seller.Id, buyer.Id);
+        }
+    }
 }
