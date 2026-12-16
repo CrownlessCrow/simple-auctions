@@ -261,7 +261,34 @@ public class BidRepositoryTest
             await DeleteTestData(auction, seller, buyer);
         }
     }
-    
+
+    [Fact]
+    public async Task Create_TenSameBidsAtTheSameTime_OnlyOneIsSaved()
+    {
+        // Arrange: ny auktion utan bud
+        var repository = new BidRepository(CreateConfiguration());
+        var (seller, buyer, auction) = await CreateTestData();
+
+        try
+        {
+            // Act: 10 likadana bud samtidigt (som 10 dubbelklick), fynd C5-1
+            var tasks = Enumerable.Range(0, 10)
+                .Select(_ => repository.Create(auction.Id, 100m, buyer.Id));
+            var results = await Task.WhenAll(tasks);
+
+            // Assert: bara ett bud godkänns, de andra 9 nekas enligt R4
+            Assert.Single(results, r => r.Error is null);
+            Assert.Equal(9, results.Count(r => r.Error is not null));
+            Assert.All(results.Where(r => r.Error is not null),
+                r => Assert.Contains("minst 1 kr högre", r.Error));
+            Assert.Single(await repository.GetByAuction(auction.Id));
+        }
+        finally
+        {
+            await DeleteTestData(auction, seller, buyer);
+        }
+    }
+
     // R5: säljaren får inte buda på sin egen auktion (TF-B10)
     [Fact]
     public async Task Create_SellerBidsOnOwnAuction_IsRejected()

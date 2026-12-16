@@ -28,9 +28,9 @@ Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det 
 | R1 | Ett bud måste vara större än 0 | 0 nekas, 0,01 godkänns | ✅ Klar |
 | R2 | Högst två decimaler | 100,01 godkänns, 100,001 nekas | ✅ Fanns redan |
 | R3 | Första budet måste vara minst startpriset | startpris − 0,01 nekas, startpris godkänns | ⬜ |
-| R4 | Ett nytt bud måste vara minst 1 kr högre än högsta budet | +0,99 nekas, +1,00 godkänns | ⬜ |
+| R4 | Ett nytt bud måste vara minst 1 kr högre än högsta budet | +0,99 nekas, +1,00 godkänns | ✅ Rättad 29/11 (BidRepository hämtar högsta budet). Tester: `BidRulesTest`, `BidRepositoryTest.Create_BidNotOneKrHigher_IsRejected`, TF-B5–B7. Samtidiga bud skyddas med `FOR UPDATE` (C5, PR #36) |
 | R5 | Säljaren får inte buda på sin egen auktion | – | ⬜ |
-| R6 | Bud nekas när sluttiden är nådd | 1 sekund före godkänns, exakt sluttid nekas | ⬜ |
+| R6 | Bud nekas när sluttiden är nådd | 1 sekund före godkänns, exakt sluttid nekas | ✅ Rättad i #9 (5/12). Tester: `BidRepositoryTest.Create_EndedAuction_IsRejected`, TF-B15 |
 
 ## Regler för att skapa en auktion
 Gäller `POST /api/auctions`. Reglerna kontrolleras i `AuctionRules` och testas i `AuctionRulesTest.cs`. Bakgrund och testresultat finns i [Testloggar/C4a.md](Testloggar/C4a.md).
@@ -59,6 +59,8 @@ Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md
 | L7 | Ett okänt värde i `sort` ger 400 Bad Request med ett meddelande om vilka värden som är tillåtna. Gäller till exempel `hack`, `end_time` och två `sort`-värden | `?sort=hack` ger 400 och ett `message`, aldrig 500 | ✅ Byggd i PR #4. Beslutad 2026-12-09 (fråga 15, C7-2). Test: C7-13, C7-14, C7-16 och C7-18 i Postman, `TryParseSort_ReturnsFalse_WhenSortIsUnknown` |
 | L8 | Ett tomt eller saknat `sort` betyder ingen sortering, och listan kommer i id-ordning | `?sort=` ger 200 och samma ordning som utan `sort` | ✅ Fungerar redan. Beslutad 2026-12-09 (fråga 15). Test i Postman, C7-15 |
 | L9 | Sortering på sluttid är bara stigande: den auktion som går ut först kommer överst. Det finns ingen fallande ordning | `?sort=endTime` ger tidigaste sluttid först | ✅ Fungerar i `feature-listning`. Beslutad 2026-12-09 (fråga 18). Test i Postman, C7-10 och C7-19 |
+| L10 | En inloggad användare ser sina egna auktioner med `GET /api/auctions?seller=me`. Egna betyder att användaren är säljare. Både pågående och avslutade är med, andras auktioner är inte med | A har en egen auktion och B har en: A ser bara sin egen. A:s avslutade auktion är med. Utan egna auktioner blir svaret 200 och `[]`. Ej inloggad ger 401 och ett `message` | ✅ Byggd på feat/egna-auktioner. Beslutad 2026-12-14. Test: TryParseSeller_ReturnsTrue_WhenSellerIsAllowed, TryParseSeller_ReturnsFalse_WhenSellerIsUnknown, GetAll_WithSellerId_ReturnsOnlyThatSellersAuctions, TF-Egna-1–3 i Postman |
+| L11 | `seller` följer samma principer som `sort`: stora och små bokstäver spelar ingen roll (`ME` = `me`, jfr L6), ett tomt `seller` betyder inget filter (jfr L8), och alla andra värden ger 400 Bad Request med ett meddelande om att bara `me` är tillåtet (jfr L7) | `?seller=ME` ger samma svar som `?seller=me`. `?seller=` ger hela listan. `?seller=5` och `?seller=hack` ger 400 och ett `message`, aldrig 500 | ✅ Byggd på feat/egna-auktioner. Beslutad 2026-12-14. Test: TryParseSeller_ReturnsTrue_WhenSellerIsAllowed, TryParseSeller_ReturnsFalse_WhenSellerIsUnknown, GetAll_WithSellerId_ReturnsOnlyThatSellersAuctions, TF-Egna-4–7 i Postman |
 
 Listan är öppen för alla, även utan inloggning.
 
@@ -72,5 +74,5 @@ Bud tillåts bara när auktionen är **Aktiv**.
 
 ## Behörighet
 - Man måste vara inloggad för att skapa auktioner och lägga bud (annars 401).
-- Svaret 401 när man inte är inloggad ska ha ett felmeddelande, ett icke-tomt message-fält i JSON-svaret (gruppens beslut 2026-12-09). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud). Om det även gäller misslyckad inloggning (TF-L3) är inte beslutat.
+- Svaret 401 när man inte är inloggad ska ha ett felmeddelande, ett icke-tomt message-fält i JSON-svaret (gruppens beslut 2026-12-09). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud). Beslutat 15/12: misslyckad inloggning (TF-L2 och TF-L3) ger 401 med meddelandet "Fel e-post eller lösenord."
 - Bara admin får avbryta en auktion (annars 403).
