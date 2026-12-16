@@ -18,6 +18,8 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         {
             AuctionSort.Name => "name COLLATE utf8mb4_sv_0900_ai_ci, id",
             AuctionSort.EndTime => "end_time, id",
+        // L12: pris = högsta budet, annars startpriset. Fast SQL-text, inget från användaren.
+            AuctionSort.Price => "COALESCE((SELECT MAX(b.amount) FROM bids b WHERE b.auction_id = auctions.id), start_price), id",
             _ => "id"
         };
 
