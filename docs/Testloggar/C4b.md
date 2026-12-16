@@ -19,7 +19,7 @@ Utforskande test i Postman, 2026-12-02 och 2026-12-03, Ida + Gry. 29 tester kör
 | Fel i testdatan | 1 | **C4b-1:** auktion 110 har två lika höga bud, inlagda direkt i databasen förbi regel R4 |
 | Observation som blev en fråga | 1 | Vem som leder en pågående auktion syns inte tydligt (fråga 8) |
 | Fel i testet | 1 | Id med klamrar, `{114}` i stället för `114` |
-| Frågor till gruppen | 3 | Fråga 7–9. Fråga 8 beslutades 2026-12-16 |
+| Frågor till gruppen | 3 | Fråga 7–9. Fråga 8 och 9 beslutades 2026-12-16 |
 
 **Viktigaste fynden:**
 1. **Bud efter sluttid godkänns och kan byta vinnare (C4b-2).** Regel R6 är inte byggd. Hög prioritet.
@@ -101,12 +101,13 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
   - Klienten får veta att anropet är felbyggt och inte behöver leta efter en auktion som inte kan finnas.
   - Det matchar hur vi redan svarar på ogiltig input i bodyn, till exempel ett tomt namn.
 - **Att väga:** vilket argument väger tyngst för oss? Om vi väljer 400 måste ändringen göras på alla endpoints som tar ett id, annars blir API:et inkonsekvent.
-- **Beslut:** *Ej beslutat*. Beslutet skrivs in i regler.md så att alla endpoints följer samma regel.
+- **Beslut (2026-12-16):** vi ändrar inget nu, felaktiga id fortsätter att ge **404** på alla endpoints. Att byta till 400 för id i fel format kräver ändringar i alla endpoints som tar ett id. Det är en känd begränsning, se risk 17 i [Kvarvarande-risker.md](../Kvarvarande-risker.md).
 
 ### Beslut som är tagna
 
 - **Tider sparas och visas i UTC (2026-12-03).** Klienten ansvarar för att visa tiden i användarens tidszon. Ska skrivas in i regler.md.
 - **Inget eget fält för ledaren (2026-12-16).** Ledaren i en pågående auktion syns redan i `bids`, så `leaderId` byggs inte. Alternativ A, se fråga 8.
+- **Felaktiga id fortsätter att ge 404 (2026-12-16)**, även id i fel format. Känd begränsning, se fråga 9.
 
 ---
 
@@ -210,7 +211,7 @@ Utgångspunkt i koden: alla kan visa en auktion, även utan inloggning. Vinnare 
 - En avslutad auktion med flera bud visar rätt vinnare och pris: den som lagt högsta budet vinner, och priset är det högsta budet. Samma köpare kan ha lagt flera bud (köpare 117 i auktion 113). Buden listas med högsta först.
 - En pågående auktion visar ingen vinnare, även när den har bud (auktion 110).
 - Vid lika höga bud visas det bud som lades först överst. Två lika höga bud ska dock inte kunna finnas (C4b-1).
-- Felaktiga id ger 404 på visa auktion, oavsett om id:t inte finns, är för stort, är text eller är ett decimaltal. På lägga bud och lista bud ger id som inte finns och för stora id också 404. Om felformat id borde ge 400 är en öppen fråga (fråga 9).
+- Felaktiga id ger 404 på visa auktion, oavsett om id:t inte finns, är för stort, är text eller är ett decimaltal. På lägga bud och lista bud ger id som inte finns och för stora id också 404. Beslutat 2026-12-16 att behålla 404 även för id i fel format (fråga 9).
 - Alla kan visa auktioner, både utan inloggning och inloggade som säljare eller köpare (200 OK). API:et skiljer inte på säljare och köpare vid inloggning.
 - Om andra budgivare syns bara deras id, inte e-post eller annan information. Försöker man slå upp en annan användare med id:t får man 403 Forbidden. Personuppgifter skyddas.
 - Tider visas alltid i UTC. En auktion skapad med `12:00+01:00` visas som `11:00+00:00`, vilket är samma tidpunkt. Att visa svensk tid är klientens ansvar, inte API:ets.
