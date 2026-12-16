@@ -44,6 +44,7 @@ Gäller `POST /api/auctions`. Endpointen har egna kontroller i `AuctionEndpoints
 | A3 | Auktionen ska pågå i minst 1 dag | 1 dag minus 1 sekund nekas, exakt 1 dag godkänns | 🟡 Beslutad 2026-12-08 (C4a-3). Klar i `AuctionRules`, används inte av endpointen än |
 | A4 | Auktionen får pågå i högst 1 månad (kalendermånad) | exakt 1 månad godkänns, 1 månad plus 1 sekund nekas. Från 29–31 januari är gränsen sista dagen i februari (28 februari, eller 29 februari vid skottår) | 🟡 Beslutad 2026-12-08 (C4a-4). Klar i `AuctionRules`, används inte av endpointen än |
 | A5 | Sluttiden får inte vara före år 1000 | år 999 nekas | ✅ Fanns redan. Kontrolleras före A2. Om regeln behövs är en öppen fråga, se fråga 19 i C4a |
+| A6 | Beskrivningen är frivillig och får vara högst 1000 tecken (mellanslag runt om tas bort) | 1000 tecken godkänns, 1001 nekas (400) | ✅ Klar 16/12. Tester: `AuctionRepositoryTest.Create_WithDescription_*` / `Create_WithoutDescription_*`, TF-C4a6–8 |
 
 Man måste vara inloggad för att skapa en auktion, se Behörighet.
 

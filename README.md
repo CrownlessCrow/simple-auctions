@@ -126,7 +126,7 @@ Exempel på request bodies:
 Samma format används för registrering och inloggning.
 
 ```json
-{ "name": "En gammal synt", "endTime": "2030-01-01T12:00:00Z", "startPrice": 500 }
+{ "name": "En gammal synt", "endTime": "2030-01-01T12:00:00Z", "startPrice": 500, "description": "Fungerar, några repor på sidan." }
 ```
 
 ## Avgränsning
