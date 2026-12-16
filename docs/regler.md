@@ -47,13 +47,26 @@ Gäller `POST /api/auctions`. Endpointen har egna kontroller i `AuctionEndpoints
 
 Man måste vara inloggad för att skapa en auktion, se Behörighet.
 
+## Starttid
+En auktion kan få en starttid med `startTime` i `POST /api/auctions`. Byggd 2026-12-16 på `feat/starttid`. Postman-testerna TF-ST1–TF-ST7 ligger i mappen *Testfall bud*.
+
+| Id | Regel | Att testa | Status |
+|---|---|---|---|
+| S1 | Starttiden är valfri. Utan starttid startar auktionen direkt. En starttid som redan har passerat godkänns, och auktionen räknas då som startad. Starttiden lagras i UTC i kolumnen `start_time`, där `NULL` betyder att auktionen startar direkt | Med starttid: samma tidpunkt sparas, i UTC. Utan: `startTime` är `null` | ✅ Klar. Tester: `ValidateStartTime_NoStartTime_ReturnsNull`, `Create_WithStartTime_StartTimeIsSavedInUtc`, `Create_WithoutStartTime_StartTimeIsNull`, TF-ST1 |
+| S2 | Starttiden måste vara före sluttiden, annars 400 med "Starttiden måste vara före sluttiden." | 1 sekund före godkänns, exakt samma tid nekas, 1 timme efter nekas | ✅ Klar. Tester: `ValidateStartTime_OneSecondBeforeEnd_ReturnsNull`, `ValidateStartTime_StartEqualsEnd_ReturnsError`, `ValidateStartTime_StartAfterEnd_ReturnsError`, TF-ST2 |
+| S3 | Bud före starttiden nekas med 400 och "Auktionen har inte startat än." | Auktion som startar i morgon: budet nekas och inget sparas | ✅ Klar. Tester: `BidRepositoryTest.Create_AuctionNotStarted_IsRejected`, TF-ST7 |
+| S4 | `?status=active` visar inte auktioner som inte har startat (se L2). De syns i hela listan och i `?seller=me` | En utan starttid och en som har startat är med, en som startar i morgon är inte med | ✅ Klar. Tester: `GetAll_ActiveOnly_ExcludesNotStartedAuctions`, TF-ST5, TF-ST6 |
+| S5 | `GET /api/auctions/{id}` visar `startTime` och `started` (true eller false) | Startar i morgon: `started` är `false`. Utan starttid: `startTime` är `null` och `started` är `true` | ✅ Klar. Tester: TF-ST3 och TF-ST4 i Postman, körs i CI |
+
+A3 och A4 räknar auktionens längd från nu, inte från starttiden. De används inte av endpointen än.
+
 ## Lista auktioner
 Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md](Testloggar/C7.md).
 
 | Id | Regel | Att testa | Status |
 |---|---|---|---|
 | L1 | Listan utan parameter visar alla auktioner, även avslutade | Både pågående och avslutade finns med | ✅ Fanns redan |
-| L2 | Det finns en lista med bara aktiva auktioner, `?status=active`. Aktiv betyder att sluttiden ligger efter nu och att auktionen inte är avbruten. Stora och små bokstäver spelar ingen roll. Ett tomt eller saknat `status` visar alla auktioner. Ett okänt värde, eller två `status`-värden, ger 400 Bad Request med ett meddelande | En auktion som slutade för 1 sekund sedan, eller slutar exakt nu, är inte med. En som slutar om 1 sekund är med. `?status=Active` ger samma lista som `?status=active`, `?status=` ger alla, och `?status=ended` ger 400 | ✅ Byggd i PR #32. Beslutad 2026-12-09 (fråga 11, fynd C7-1). 🟡 Att avbrutna auktioner inte är med är beslutat 2026-12-15 (fråga 21). Byggt (`cancelled = 0` i `GetAll`), men saknar test för att avbrutna utesluts. Test: C7-01b och C7-03 i Postman, `TryParseStatus_ReturnsTrue_WhenStatusIsAllowed`, `TryParseStatus_ReturnsFalse_WhenStatusIsUnknown`, `GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow` |
+| L2 | Det finns en lista med bara aktiva auktioner, `?status=active`. Aktiv betyder att auktionen har startat (S4), att sluttiden ligger efter nu och att auktionen inte är avbruten. Stora och små bokstäver spelar ingen roll. Ett tomt eller saknat `status` visar alla auktioner. Ett okänt värde, eller två `status`-värden, ger 400 Bad Request med ett meddelande | En auktion som slutade för 1 sekund sedan, eller slutar exakt nu, är inte med. En som slutar om 1 sekund är med. `?status=Active` ger samma lista som `?status=active`, `?status=` ger alla, och `?status=ended` ger 400 | ✅ Byggd i PR #32. Beslutad 2026-12-09 (fråga 11, fynd C7-1). 🟡 Att avbrutna auktioner inte är med är beslutat 2026-12-15 (fråga 21). Byggt (`cancelled = 0` i `GetAll`), men saknar test för att avbrutna utesluts. Test: C7-01b och C7-03 i Postman, `TryParseStatus_ReturnsTrue_WhenStatusIsAllowed`, `TryParseStatus_ReturnsFalse_WhenStatusIsUnknown`, `GetAll_ActiveOnly_ReturnsOnlyAuctionsEndingAfterNow`, `GetAll_ActiveOnly_ExcludesNotStartedAuctions` |
 | L3 | Auktioner har en kategori, och listan kan filtreras på kategori, `?category=` | Bara auktioner i den valda kategorin visas | ⛔ Byggs inte. Gruppbeslut 2026-12-14 (14/12): filtrering på kategori byggs inte. Det är en känd begränsning: auktioner har ingen kategori i databasen eller API:et, och `?category=` finns inte. Tidigare delbeslut 2026-12-09 (fråga 16, C7-5) gäller inte längre. C7-04 kördes manuellt i Postman och var rött med avsikt. Det är inte automatiserat i CI och finns inte i samlingen i repot, eftersom det beskriver en funktion som inte finns |
 | L4 | Sortering på namn, `?sort=name`, följer svenskt alfabet: Å, Ä och Ö kommer efter Z, i den ordningen | Namn som börjar på Å, Ä och Ö kommer sist | ✅ Byggd i PR #4 (`utf8mb4_sv_0900_ai_ci`). Beslutad 2026-12-09 (bugg C7-3). Test: C7-09 i Postman, `GetAll_SortByName_FollowsSwedishAlphabet` |
 | L5 | Auktioner med samma sluttid sorteras på id, lägst först, när listan sorteras på sluttid | Auktion 6, 7 och 9 i seed-datan har samma sluttid och ska komma i ordningen 6, 7, 9 | ✅ Byggd i PR #4. Beslutad 2026-12-09 (C7-4). Test: C7-10 i Postman, `GetAll_SortByEndTime_EarliestFirstAndSameEndTimeById` |
@@ -67,10 +80,10 @@ Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md
 Listan är öppen för alla, även utan inloggning.
 
 ## Auktionens tillstånd
-Aktiv → Avslutad. En admin kan avbryta en aktiv auktion (→ Avbruten).
+Ej påbörjad → Aktiv → Avslutad. En admin kan avbryta en auktion som inte är avslutad (→ Avbruten), även en ej påbörjad.
 Bud tillåts bara när auktionen är **Aktiv**.
 
-Auktioner har ingen starttid och därför inget tillstånd Ej påbörjad. En auktion är aktiv direkt när den skapas och avslutas när sluttiden nås. Tillståndet härleds från sluttiden och fältet `cancelled`, det lagras inte separat. **Känd begränsning:** det går inte att skapa en auktion som startar vid en senare tidpunkt. Kravet i uppgiften "Se egna auktioner, inklusive ej påbörjade" uppfylls därför bara delvis, eftersom det inte finns några ej påbörjade auktioner att visa.
+En auktion med en starttid i framtiden är Ej påbörjad tills starttiden nås. Utan starttid är den aktiv direkt när den skapas. Den avslutas när sluttiden nås. Tillståndet härleds från starttiden, sluttiden och fältet `cancelled`, det lagras inte separat. Säljaren ser sina ej påbörjade auktioner med `?seller=me` (L10), vilket uppfyller kravet i uppgiften "Se egna auktioner, inklusive ej påbörjade".
 
 ## Resultat
 - Vinnaren är den med högsta giltiga bud när sluttiden har passerats.

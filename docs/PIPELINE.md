@@ -75,6 +75,13 @@ Varje jobb laddar upp sin rapport som artifact (Actions → körningen → Artif
 
 CI-testerna kör mot en ny testdatabas som byggs från `init.sql` varje gång. Den riktiga databasen ändras inte automatiskt. Om en PR kräver nya kolumner (till exempel `is_admin` och `cancelled` för admin) måste de läggas in i den riktiga databasen **före** deploy, annars svarar API:t 500. Pausen ger oss den chansen. Nackdelen är att det går långsammare. I ett större projekt skulle automatiska databasmigreringar lösa det.
 
+`CREATE TABLE IF NOT EXISTS` i `init.sql` lägger inte till kolumner i en tabell som redan finns. Starttiden (S1 i [regler.md](regler.md)) kräver därför att den här satsen körs i produktionsdatabasen före deploy, och i varje lokal databas:
+
+```sql
+ALTER TABLE auctions
+  ADD COLUMN start_time DATETIME(6) NULL COMMENT 'UTC, NULL = startar direkt' AFTER end_time;
+```
+
 ### Checklista för den som godkänner
 
 1. Alla jobb gröna? Inga nya röda tester i "Kända fel"?
