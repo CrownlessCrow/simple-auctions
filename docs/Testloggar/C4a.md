@@ -4,7 +4,7 @@
 - Nästa session: [C4b – visa auktioner](C4b.md).
 - Tester och fynd från före sessionerna: [Översikt](Oversikt.md).
 
-Senast uppdaterad: 2026-12-10
+Senast uppdaterad: 2026-12-16
 
 ---
 
@@ -18,7 +18,7 @@ Utforskande test i Postman, 2026-12-02, Ida + Gry. 44 tester körda.
 | Buggar | 2 | **C4a-1:** ogiltigt datum kraschar med 500 (6 tester). **C4a-2:** `"name": null` kraschar med 500 (ska bekräftas) |
 | Saknade regler | 3 | **C4a-3** och **C4a-4:** ingen minsta eller största längd på en auktion. Beslutat 2026-12-08: minst 1 dag och högst 1 månad. Från 29–31 januari är gränsen sista dagen i februari. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid |
 | Fel i testet | 3 | Fel metod (405), ogiltig JSON med enkla citattecken (C4a-6), ett 500-fel som inte gick att återskapa |
-| Frågor till gruppen | 8 | Fråga 1–6, 19 och 20. Fråga 2 och 3 beslutades 2026-12-08, fråga 20 2026-12-15 |
+| Frågor till gruppen | 8 | Fråga 1–6, 19 och 20. Fråga 2 och 3 beslutades 2026-12-08, fråga 20 2026-12-15, fråga 19 2026-12-16 |
 
 **Viktigaste fynden:**
 1. Ogiltig input kraschar programmet (500) i stället för att ge ett tydligt fel (400). Troligen en och samma fix för C4a-1 och C4a-2.
@@ -352,7 +352,7 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 - **Bakgrund:** i PR #24 flyttades årsregeln (A5) före framtidsregeln (A2) i `AuctionRules`, så den nås nu och enhetstestet för år 999 kontrollerar rätt felmeddelande. I API:et är "nu" alltid i dag, så en sluttid före år 1000 skulle ändå nekas av A2. Regeln påverkar alltså bara vilket felmeddelande som visas.
 - **Alternativ A:** ta bort årsregeln och dess test. Mindre kod.
 - **Alternativ B:** behåll den som ett extra skydd.
-- **Beslut:** *Ej beslutat*
+- **Beslut (2026-12-16):** alternativ B, regeln **behålls som den är i koden**. Den är ett extra skydd och har redan ett enhetstest. Regel A5 i [regler.md](../regler.md).
 
 ### Fråga 20: Vilket språk ska felmeddelandena ha?
 
@@ -384,6 +384,7 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 
 - **Längden på en auktion ska begränsas** (C4a-3, C4a-4). Beslutat 2026-12-08: minst 1 dag och högst 1 månad, se fråga 2 och 3.
 - **Felmeddelandena ska vara på svenska** i hela API:et. Beslutat 2026-12-15: alternativ B, se fråga 20.
+- **Årsregeln (A5) behålls** som den är i koden. Beslutat 2026-12-16: alternativ B, se fråga 19.
 
 ---
 

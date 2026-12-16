@@ -267,7 +267,7 @@ Det här är en del av punkten "Ändra koden med flit och visa att ett test hitt
 
 **Vad testerna inte visar:**
 - **Att API:et använder regeln.** Endpointen har kvar sin egen kontroll. Ett API-test som visar att en sluttid om 1 sekund ger 400 behövs när endpointen har ändrats.
-- **Att årsregeln fungerar.** Med regeln om högst 1 månad kan en sluttid före år 1000 aldrig nå årsregeln. Testet för år 999 blir grönt, men det är någon av de andra reglerna som nekar. Ett grönt test visar alltså bara att *något* nekade, inte *vilken* regel. Gruppen bör ta ställning till om årsregeln ska tas bort.
+- **Att årsregeln fungerar.** Med regeln om högst 1 månad kan en sluttid före år 1000 aldrig nå årsregeln. Testet för år 999 blir grönt, men det är någon av de andra reglerna som nekar. Ett grönt test visar alltså bara att *något* nekade, inte *vilken* regel. Gruppen bör ta ställning till om årsregeln ska tas bort. **Beslutat 2026-12-16:** regeln behålls (fråga 19 i [C4a](Testloggar/C4a.md)). Ordningen rättades i PR #24, så testet kontrollerar nu rätt regel.
 - **Fel i datumformatet (C4a-1).** Det felet uppstår när JSON-bodyn läses in, innan någon valideringskod körs, och kan därför inte enhetstestas.
 
 **Påverkan framåt.** När endpointen börjar använda `AuctionRules` ger Postman-anrop med sluttider långt fram, till exempel `2030-01-01`, 400 i stället för 201. Samma gäller det hårdkodade datumet i *C5 Samtidiga bud*. De behöver en sluttid mellan 1 dag och 1 månad från nu, till exempel räknad i ett pre-request script.
