@@ -77,6 +77,15 @@ Auktioner har ingen starttid och därför inget tillstånd Ej påbörjad. En auk
 - Inga bud betyder ingen vinnare.
 - Två bud kan aldrig vara lika höga (R4: nästa bud måste vara minst 1 kr högre). Vid samtidiga bud låses auktionen (`FOR UPDATE`), så det bud som når databasen först godkänns och det andra nekas (C5-1, rättat i #36). Det finns därför alltid bara en vinnare. Ordningen bestäms av serverns tid, inte av när köparen klickade, eftersom klientens tid kan förfalskas.
 
+**Exempel:** högsta bud är 90 kr och två köpare budar 100 kr samtidigt.
+
+```
+A klickar först, men har långsamt nätverk → når servern efter 80 ms
+B klickar sist, men har snabbt nätverk    → når servern efter 30 ms ✅ vinner
+A: 100 kr är inte minst 1 kr högre än 100 → 400 nekas
+```
+
+Servern använder sin egen tid, eftersom klientens tid kan förfalskas. Test: `Create_TenSameBidsAtTheSameTime_OnlyOneIsSaved`.
 ## Behörighet
 - Man måste vara inloggad för att skapa auktioner och lägga bud (annars 401).
 - Svaret 401 när man inte är inloggad ska ha ett felmeddelande, ett icke-tomt message-fält i JSON-svaret (gruppens beslut 2026-12-09). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud). Beslutat 15/12: misslyckad inloggning (TF-L2 och TF-L3) ger 401 med meddelandet "Fel e-post eller lösenord."
