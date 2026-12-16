@@ -3140,6 +3140,51 @@
           "response": []
         },
         {
+          "name": "TF-B10 Säljaren budar på egen auktion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-B10: säljaren nekas bud på egen auktion (403)\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Du kan inte buda på din egen auktion.\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 100 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{bidAuctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Förberedelse: annan användare inloggad",
           "event": [
             {

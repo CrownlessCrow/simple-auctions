@@ -37,7 +37,7 @@ public class BidRepository(IConfiguration configuration)
         bool cancelled;
         decimal startPrice;
         await using (var command = new MySqlCommand(
-            "SELECT end_time, cancelled, start_price FROM auctions WHERE id = @id FOR UPDATE;", connection, transaction))
+            "SELECT end_time, cancelled, seller_id, start_price FROM auctions WHERE id = @id FOR UPDATE;", connection, transaction))
         {
             command.Parameters.AddWithValue("@id", auctionId);
             await using var reader = await command.ExecuteReaderAsync();
@@ -46,6 +46,8 @@ public class BidRepository(IConfiguration configuration)
             cancelled = reader.GetBoolean("cancelled");
             if (cancelled)
                 return (null, "Auktionen är avbruten.", true);
+            if (reader.GetInt32("seller_id") == buyerId)
+                return (null, BidRules.OwnAuctionError, true);
             endTime = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime("end_time"), DateTimeKind.Utc));
             startPrice = reader.GetDecimal("start_price"); // R3
         }
