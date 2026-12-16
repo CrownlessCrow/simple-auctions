@@ -1,7 +1,7 @@
 # Testmanus – Bud
 
 Område: lägga bud (`POST /api/auctions/{id}/bids`).
-Regler: R1–R5 i `docs/regler.md`.
+Regler: R1–R6 i `docs/regler.md`.
 Underlag: Use Case "Lägga bud" och TF1–TF8 i `docs/testmanus.md`, charter C1 i `docs/Testloggar/C1.md`.
 
 ## Förutsättningar
@@ -41,7 +41,7 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-B11 | Ogiltig body | Neg | `{ "amount": "abc" }` | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
 | TF-B12 | Ogiltig body | Neg | trasig JSON (`abc` utan citattecken) | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
 | TF-B13 | Ogiltig body | Neg | helt tom body | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
-| TF-B14 | R3 minst startpris | GV | första bud under startpris | 400 | Kan inte testas: startpris saknas i `auctions` | ⏸ Blockerad | Enhet (finns) + API (när startpris finns) |
+| TF-B14 | R3 minst startpris | GV | a) 99,99 på startpris 100 b) exakt 100 c) startpris −1 d) startpris 10,555 | a) 400 b) 201 c) 400 d) 400 | a) 400 b) 201 c) 400 d) 400 (15/12) | ✅ Fixad | Enhet + integration + API (TF-B14a–d) |
 | TF-B15 | R6 sluttid | EK ogiltig | bud högsta + 1 på avslutad seed-auktion 111 | 400 | 201 (3/12) → **400 efter fix i #9** (5/12) | ✅ Fixad | API (pm.test, rött → grönt) |
 
 ## Spår: från charter till automatiserat test
@@ -64,7 +64,7 @@ Princip (Idas testplan): välj den **lägsta** nivå som fortfarande kan upptäc
 | TF-B10 (R5) | **Integration + API** | Tydligaste exemplet: i C1 fick säljaren buda på sin egen auktion (201). Felet satt i kopplingen mellan endpoint och regel, och den syns bara när hela kedjan körs. Integrationstestet `Create_SellerBidsOnOwnAuction_IsRejected` och TF-B10 i Postman täcker det. |
 | TF-B8 (401), TF-B9 (404) | **API** | Handlar om session och om auktionen finns i databasen. Ingen egen regel att enhetstesta, felet kan bara uppstå i hela kedjan HTTP → endpoint → databas. |
 | TF-B11–B13 (ogiltig body) | **API** | Felet uppstår när JSON tolkas, **innan** vår kod körs. Det går inte att skriva ett enhetstest för det. |
-| TF-B14 (R3) | **Enhet nu, API senare** | Regeln är enhetstestad. API-testet går inte att köra förrän databasen har ett startpris (paritetsfynd: uppgift och `regler.md` kräver startpris, databasen saknar det). |
+| TF-B14 (R3) | **Enhet, integration och API** | Blockerad till 15/12 eftersom databasen saknade startpris (paritetsfynd 1/12). Nu finns `start_price`, och regeln testas på alla tre nivåerna. |
 | TF-B15 (R6) | **Integration eller manuellt** | Tidsberoende: testet behöver en auktion vars sluttid passerat. Kräver känd testdata (seed) eller att tiden kan styras. Manuellt tills dess. |
 
 ### Varför inte bara API-tester?
@@ -76,6 +76,6 @@ R4 (29/11), lösenordet (30/11) och R5 (2/12) visar samma sak tre gånger: regel
 ## Öppna frågor
 
 - Ska man få buda över sitt eget högsta bud? (C1 #12, idag tillåtet, står inte i `regler.md`)
-- När läggs `start_price` till i `auctions`? (TF-B14, Idas område)
+- ~~När läggs `start_price` till i `auctions`?~~ Tillagd 15/12 (feat/r3-startpris).
 - Ska `{ }` (amount saknas) ge ett eget meddelande, t.ex. "Amount is required"? (C1 #17b)
 - ~~R4-meddelandet saknar punkt i slutet (C1 #13).~~ Löst i #30 (15/12).
