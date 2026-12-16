@@ -5,7 +5,8 @@ public enum AuctionSort
 {
     Id,
     Name,
-    EndTime
+    EndTime,
+    Price
 }
 
 public static class AuctionRules
