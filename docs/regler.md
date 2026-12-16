@@ -75,6 +75,7 @@ Auktioner har ingen starttid och därför inget tillstånd Ej påbörjad. En auk
 ## Resultat
 - Vinnaren är den med högsta giltiga bud när sluttiden har passerats.
 - Inga bud betyder ingen vinnare.
+- Två bud kan aldrig vara lika höga (R4: nästa bud måste vara minst 1 kr högre). Vid samtidiga bud låses auktionen (`FOR UPDATE`), så det bud som når databasen först godkänns och det andra nekas (C5-1, rättat i #36). Det finns därför alltid bara en vinnare. Ordningen bestäms av serverns tid, inte av när köparen klickade, eftersom klientens tid kan förfalskas.
 
 ## Behörighet
 - Man måste vara inloggad för att skapa auktioner och lägga bud (annars 401).
