@@ -126,3 +126,4 @@ Vid push till `main` och gröna tester i `test.yml` körs `.github/workflows/dep
 - **Repository secret:** `DB_PASSWORD` (bara för testdatabasen i CI)
 - **Render:** Bygger och kör `Dockerfile` (.NET 10). Auto-Deploy är avstängt, så bara pipelinen kan deploya. Miljövariabeln `ConnectionStrings__AuctionDatabase` pekar på skolans MySQL-server (Render har ingen MySQL), med SSL.
 - **Verifiering efter deploy:** väntar tills Render visar `live`, sedan `GET /health` och `GET /api/auctions` (`200 OK`). Det andra anropet bevisar att API:t når databasen.
+- **Testdata i produktion:** läggs in manuellt en gång i gruppens databas på skolans server, och `reset.sql` får aldrig köras mot produktion. Se [docs/PIPELINE.md](docs/PIPELINE.md#testdata-i-produktion).
