@@ -61,7 +61,7 @@ Princip (Idas testplan): välj den **lägsta** nivå som fortfarande kan upptäc
 | Testfall | Nivå | Varför |
 |---|---|---|
 | TF-B2–B7 (R1, R2, R4) | **Enhet + API** | Enhetstestet visar att regeln räknar rätt, snabbt och utan databas. Men R4 visade 29/11 att alla enhetstester kan vara gröna medan API:et ändå släpper igenom felet (`BidRepository` skickade inte med högsta budet). Därför behövs också ett API-test som visar att regeln **används**. |
-| TF-B10 (R5) | **Enhet + API** | Tydligaste exemplet: `IsOwnAuction(8, 8)` är grön i enhetstestet, men i C1 fick säljaren ändå buda (201). Felet sitter i kopplingen mellan endpoint och regel, och den syns bara på API-nivå. |
+| TF-B10 | R5 inte egen auktion | Beh | säljaren budar på egen auktion, 100 | 403 | **201** (2/12) → 403 + "Du kan inte buda på din egen auktion." (16/12) | ✅ Fixad | Integration + API (TF-B10) |
 | TF-B8 (401), TF-B9 (404) | **API** | Handlar om session och om auktionen finns i databasen. Ingen egen regel att enhetstesta, felet kan bara uppstå i hela kedjan HTTP → endpoint → databas. |
 | TF-B11–B13 (ogiltig body) | **API** | Felet uppstår när JSON tolkas, **innan** vår kod körs. Det går inte att skriva ett enhetstest för det. |
 | TF-B14 (R3) | **Enhet nu, API senare** | Regeln är enhetstestad. API-testet går inte att köra förrän databasen har ett startpris (paritetsfynd: uppgift och `regler.md` kräver startpris, databasen saknar det). |
