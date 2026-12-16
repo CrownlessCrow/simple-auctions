@@ -209,6 +209,8 @@ public class AuctionRulesTest
     {
         Assert.False(AuctionRules.TryParseStatus(status, out _));
     }
+
+    // Starttid (regel S1 och S2)
     [Fact]
     public void ValidateStartTime_StartAfterEnd_ReturnsError()
     {
@@ -233,6 +235,24 @@ public class AuctionRulesTest
         string? error = AuctionRules.ValidateStartTime(null, end);
 
         // Assert
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void ValidateStartTime_StartEqualsEnd_ReturnsError()
+    {
+        // Gränsen i S2: exakt samma tid nekas
+        string? error = AuctionRules.ValidateStartTime(Tomorrow, Tomorrow);
+
+        Assert.Equal("Starttiden måste vara före sluttiden.", error);
+    }
+
+    [Fact]
+    public void ValidateStartTime_OneSecondBeforeEnd_ReturnsNull()
+    {
+        // Gränsen i S2: 1 sekund före sluttiden godkänns
+        string? error = AuctionRules.ValidateStartTime(Tomorrow.AddSeconds(-1), Tomorrow);
+
         Assert.Null(error);
     }
 }

@@ -87,8 +87,9 @@ public static class AuctionRules
 
         return null; // OK
     }
-         // S1: ingen starttid betyder att auktionen startar direkt.
-        // S2: starttiden måste ligga före sluttiden.
+
+    // S1: ingen starttid betyder att auktionen startar direkt.
+    // S2: starttiden måste ligga före sluttiden.
     public static string? ValidateStartTime(DateTimeOffset? startTime, DateTimeOffset endTime)
     {
         if (startTime is null)
@@ -96,5 +97,5 @@ public static class AuctionRules
         if (startTime >= endTime)
             return "Starttiden måste vara före sluttiden.";
         return null;
-}
+    }
 }
