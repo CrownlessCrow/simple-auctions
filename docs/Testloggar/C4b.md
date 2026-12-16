@@ -4,7 +4,7 @@
 - Föregående session: [C4a – skapa auktioner](C4a.md).
 - Tester och fynd från före sessionerna: [Översikt](Oversikt.md).
 
-Senast uppdaterad: 2026-12-07
+Senast uppdaterad: 2026-12-16
 
 ---
 
@@ -19,7 +19,7 @@ Utforskande test i Postman, 2026-12-02 och 2026-12-03, Ida + Gry. 29 tester kör
 | Fel i testdatan | 1 | **C4b-1:** auktion 110 har två lika höga bud, inlagda direkt i databasen förbi regel R4 |
 | Observation som blev en fråga | 1 | Vem som leder en pågående auktion syns inte tydligt (fråga 8) |
 | Fel i testet | 1 | Id med klamrar, `{114}` i stället för `114` |
-| Frågor till gruppen | 3 | Fråga 7–9 |
+| Frågor till gruppen | 3 | Fråga 7–9. Fråga 8 beslutades 2026-12-16 |
 
 **Viktigaste fynden:**
 1. **Bud efter sluttid godkänns och kan byta vinnare (C4b-2).** Regel R6 är inte byggd. Hög prioritet.
@@ -84,7 +84,7 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 - **Alternativ A:** behåll som i dag. Ledaren går att utläsa ur `bids`.
 - **Alternativ B:** lägg till ett fält, till exempel `leaderId`, som visar vem som har högsta budet medan auktionen pågår. `winnerId` fylls fortfarande bara i när auktionen är avslutad.
 - **Att tänka på:** ska alla kunna se vem som leder, eller bara den inloggade budgivaren själv?
-- **Beslut:** *Ej beslutat*
+- **Beslut (2026-12-16):** alternativ A, vi ändrar inget. Ledaren syns redan i budhistoriken: det översta budet i `bids` är det högsta. Något `leaderId` byggs inte.
 
 ### Fråga 9: Ska ett felaktigt id ge 404 Not Found eller 400 Bad Request?
 
@@ -106,6 +106,7 @@ Beslut som måste tas innan vi kan koda vidare. När en fråga är besluten skri
 ### Beslut som är tagna
 
 - **Tider sparas och visas i UTC (2026-12-03).** Klienten ansvarar för att visa tiden i användarens tidszon. Ska skrivas in i regler.md.
+- **Inget eget fält för ledaren (2026-12-16).** Ledaren i en pågående auktion syns redan i `bids`, så `leaderId` byggs inte. Alternativ A, se fråga 8.
 
 ---
 
