@@ -106,7 +106,7 @@ API-testerna ligger i `.github/tests/SimpleAuctions.postman_collection.json` och
    ```
 
    I DBeaver: kör `DROP DATABASE IF EXISTS simple_auctions;` och sedan hela `.github/database/init.sql`. Vill du tillbaka till seed-datan efteråt, se Återställa testdatabasen.
-3. Starta API:et enligt Kom igång (`dotnet run`). Det ska svara på `http://localhost:5000`.
+3. Starta API:et enligt Kom igång (`dotnet run`). Det ska svara på `http://localhost:5000`. Kontrollera att anslutningssträngen i user-secrets pekar på simple_auctions och inte på simple_auctions_test, annars saknas CI-datan och flera tester blir röda.
 
 Testerna skapar egen data. Återställ databasen och starta om API:et före varje ny körning, så börjar testerna från samma läge som i CI.
 
