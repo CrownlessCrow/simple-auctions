@@ -46,6 +46,83 @@ Det **raderar databasen `simple_auctions`** och skapar den på nytt med testdata
 
 Uppdatera sedan anslutningen (**Refresh**). Kontrollfrågan sist i seed-skriptet ska visa 10 användare, 10 auktioner och 21 bud.
 
+## Köra testerna
+
+Testerna ligger i `SimpleAuctions.Tests/` (xUnit) och i Postman-collectionen `.github/tests/SimpleAuctions.postman_collection.json`. Kör kommandona från repots rot.
+
+### Enhetstester
+
+Regeltester och servicetester med mockar. De behöver ingen databas.
+
+För att köra endast enhetstesterna:
+
+```bash
+dotnet test SimpleAuctions.Tests/ --filter 'FullyQualifiedName!~RepositoryTest'
+```
+
+För att köra alla tester (kräver databas), se nästa del.
+
+### Integrationstester
+
+Testar repository-klasserna mot en riktig MySQL-databas. De behöver en separat testdatabas eftersom testerna skriver och raderar data. Delar de databas med den manuella testningen kan de förstöra den, och din data kan i sin tur få testerna att bli röda av fel orsak.
+
+**Skapa testdatabasen:** kör `Database/init.sql` men byt `simple_auctions` mot `simple_auctions_test` på de två första raderna (`CREATE DATABASE` och `USE`). Spara inte ändringen i repot. Ge sedan kontot rättigheter till testdatabasen:
+
+```sql
+GRANT SELECT, INSERT, UPDATE, DELETE ON simple_auctions_test.* TO 'auctionuser'@'localhost';
+```
+
+**Ange testdatabasen:** testerna läser anslutningen från miljövariabeln `TEST_AUCTION_DB`. Saknas den stoppar testerna med "Missing TEST_AUCTION_DB". Variabeln gäller bara i det terminalfönster där du sätter den.
+
+```bash
+# Git Bash
+export TEST_AUCTION_DB="Server=localhost;Port=3306;Database=simple_auctions_test;User ID=auctionuser;Password=byt-till-eget-losenord;"
+```
+
+```powershell
+# PowerShell
+$env:TEST_AUCTION_DB="Server=localhost;Port=3306;Database=simple_auctions_test;User ID=auctionuser;Password=byt-till-eget-losenord;"
+```
+
+**Kör alla tester** (enhets- och integrationstester):
+
+```bash
+dotnet test SimpleAuctions.Tests/
+```
+
+Får du *Unknown column* har tabellerna ändrats sedan du skapade testdatabasen. `init.sql` lägger inte till nya kolumner i tabeller som redan finns. Radera `simple_auctions_test` och skapa den på nytt enligt stegen ovan.
+
+### API-tester (Postman/Newman)
+
+API-testerna ligger i `.github/tests/SimpleAuctions.postman_collection.json` och körs med Newman, Postmans kommandoradsverktyg. Det är samma tester som CI kör.
+
+**Förbered:**
+
+1. Installera Node.js och Newman: `npm install -g newman`
+2. API-testerna bygger på CI-datan i `.github/database/init.sql`, inte på seed-datan. Filen lägger in rader med fasta id:n och måste köras på en tom databas. Radera `simple_auctions` och kör sedan filen från repots rot:
+
+   ```bash
+   mysql --default-character-set=utf8mb4 -u root -p -e "DROP DATABASE IF EXISTS simple_auctions; source .github/database/init.sql"
+   ```
+
+   I DBeaver: kör `DROP DATABASE IF EXISTS simple_auctions;` och sedan hela `.github/database/init.sql`. Vill du tillbaka till seed-datan efteråt, se Återställa testdatabasen.
+3. Starta API:et enligt Kom igång (`dotnet run`). Det ska svara på `http://localhost:5000`.
+
+Testerna skapar egen data. Återställ databasen och starta om API:et före varje ny körning, så börjar testerna från samma läge som i CI.
+
+**Kör testerna:**
+
+```bash
+newman run .github/tests/SimpleAuctions.postman_collection.json --env-var "baseUrl=http://localhost:5000"
+```
+
+`baseUrl` finns inte i collectionen och måste därför skickas med.
+
+**Kända fel:** mappen *Kända fel* innehåller tester för avvikelser som inte är rättade än. De är skrivna med rätt förväntat svar och blir därför röda tills koden rättas. Kommandot ovan kör alla mappar, så de testerna blir röda även lokalt.
+
+CI kör Newman i två steg. Första steget kör alla vanliga mappar och stoppar pipelinen om något test misslyckas. Andra steget kör bara *Setup* och *Kända fel* med `continue-on-error`, så att resultatet syns i rapporten utan att stoppa leveransen. När en avvikelse är rättad flyttas testet från *Kända fel* till sin vanliga mapp.
+
+
 ## Struktur
 
 | Del | Ansvar |
