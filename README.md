@@ -90,7 +90,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 - Auktionens status härleds från tiden.
 - Det finns inga reservationspriser, dolda bud eller alternativa auktionstyper. En auktion kan ha ett startpris (`startPrice`, standard 0), och första budet måste vara minst startpriset enligt R3 i [docs/regler.md](docs/regler.md). En admin kan avbryta en pågående auktion, se `POST /api/auctions/{id}/cancel`.
 
-`GET /api/auctions/{id}` visar även `cancelled`, `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet. Vinnare är `null` före avslut, om bud saknas och om auktionen är avbruten. `cancelled` lagras i databasen. De andra värdena lagras inte separat.
+`GET /api/auctions/{id}` visar även `cancelled`, `startPrice`, `ended`, `currentPrice`, `winnerId` och `bids`. Pris är `null` före första budet. Vinnare är `null` före avslut, om bud saknas och om auktionen är avbruten. `cancelled` lagras i databasen. De andra värdena lagras inte separat.
 
 ## Endpoints
 
@@ -104,6 +104,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 | GET | /api/auth/login | Kontrollera inloggning |
 | DELETE | /api/auth/login | Logga ut |
 | GET | /api/auctions | Lista auktioner |
+| GET | /api/auctions/bidded | Visa auktioner jag har budat på, även avslutade och avbrutna, med tidigaste sluttid först (inloggning krävs, annars 401) |
 | GET | /api/auctions/{id} | Visa auktion, bud och resultat |
 | POST | /api/auctions | Skapa auktion |
 | POST | /api/auctions/{id}/cancel | Avbryt auktion (bara admin, bara en pågående auktion) |
@@ -114,8 +115,9 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 
 - `?sort=name` eller `?sort=endTime`. Utan `sort` kommer listan i id-ordning.
 - `?status=active` visar bara pågående auktioner. Utan `status` visas alla auktioner.
+- `?seller=me` visar bara den inloggades egna auktioner (som säljare), både pågående och avslutade. Ej inloggad ger 401 med ett `message`. Regel L10 och L11 i [docs/regler.md](docs/regler.md).
 
-Ett okänt värde, eller två värden för samma parameter, ger 400 Bad Request med ett `message`. Reglerna står i avsnittet Lista auktioner i [docs/regler.md](docs/regler.md).
+Parametrarna går att kombinera, och villkoren gäller då samtidigt (`?status=active&seller=me` ger egna pågående auktioner). Ett okänt värde, eller två värden för samma parameter, ger 400 Bad Request med ett `message`. Reglerna står i avsnittet Lista auktioner i [docs/regler.md](docs/regler.md).
 
 Exempel på request bodies:
 
