@@ -22,11 +22,15 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         };
 
         // L2: activeOnly visar bara auktioner vars sluttid ligger efter nu.
+        // S4: auktioner som inte har startat räknas inte som aktiva. Utan starttid (NULL) har auktionen startat.
         // L10: sellerId visar bara den säljarens auktioner, både pågående och avslutade.
         // Villkoren slås ihop med AND. sellerId skickas som parameter, aldrig in i SQL-texten.
         List<string> conditions = [];
         if (activeOnly)
+        {
             conditions.Add("end_time > UTC_TIMESTAMP(6) AND cancelled = 0");
+            conditions.Add("(start_time IS NULL OR start_time <= UTC_TIMESTAMP(6))");
+        }
         if (sellerId.HasValue)
             conditions.Add("seller_id = @sellerId");
         string where = conditions.Count > 0 ? "WHERE " + string.Join(" AND ", conditions) + " " : "";
