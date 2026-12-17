@@ -26,7 +26,7 @@ Varje risk som inte är åtgärdad har en sannolikhet (1 = osannolik, 2 = möjli
 | 12 | Auktionsdelen har tunnare skydd i CI än budgivningen | 2 | 2 | 4 Medel | [C4a.md](Testloggar/C4a.md), [C4b.md](Testloggar/C4b.md) | Oklart, se nedan |
 | 13 | Dokumentationen säger emot koden på flera ställen | 3 | 1 | 3 Medel | C7-4 | Nej |
 | 14 | Tidsberoende testdata | 3 | 1 | 3 Medel | [C1.md](Testloggar/C1.md) | Nej |
-| 15 | Testluckor: R6 gränsvärden, avbrutna i `?status=active`, C2-1, mutationstest, C7-4 | 2 | 2 | 4 Medel | C2-1, C7-4, R6, S3, L2 | Nej |
+| 15 | Testluckor: R6 gränsvärden, C2-1, mutationstest, C7-4 | 2 | 2 | 4 Medel | C2-1, C7-4, R6, S3 | Nej |
 | 16 | Containern kör som root (Dockerfile) | 1 | 2 | 2 Låg | – | Nej |
 | 17 | Id i fel format ger 404 i stället för 400 | 2 | 1 | 2 Låg | fråga 9 i [C4b.md](Testloggar/C4b.md) | Beslutat: ändras inte nu |
 | 18 | R7 saknas: en köpare kan buda över sitt eget ledande bud | 3 | 1 | 3 Medel | R7 ([regler.md](regler.md)) | Nej (prioriterat bort före inlämningen) |
@@ -63,6 +63,8 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 - **Uppdatering 2026-12-17:** sortering på pris (`?sort=price`, L12) och budstatus (`?sort=bids`, L13) är byggd i #59 med TDD, så sortering är inte längre en risk.
 - **Konsekvens:** Kategori är en beslutad avgränsning. Listan kan sorteras på namn, sluttid, pris och budstatus (L4–L13), så en användare kan få de billigaste auktionerna, eller de med flest bud, först.
 - **Åtgärd:** Ingen. Det enda som är kvar som risk i den här punkten är kategori.
+- **Begränsning 2026-12-17: sorteringen går inte att förklara eller kontrollera via API:et.** Listan `GET /api/auctions` innehåller inte aktuellt pris eller antal bud. Klienten ser därför inte varför sorteringen på pris eller budstatus blir som den blir, och ordningen kan inte kontrolleras på API-nivå. C7-21–24 i Postman visar bara att `PRICE` och `BIDS` ger samma ordning som `price` och `bids`. Själva ordningen testas bara i xUnit.
+- **Förbättringsförslag:** ta med `currentPrice` och `bidCount` i svaret från listan. Då kan Postman kontrollera ordningen och klienten kan visa den.
 
 
 ### 17. Id i fel format ger 404 i stället för 400
@@ -137,12 +139,11 @@ Exempel som kontrollerats mot `main`:
 Kontrollerade mot koden och testerna på `main`:
 - **R6, gränsvärden:** `BidRepositoryTest.Create_EndedAuction_IsRejected` sätter sluttiden en timme bakåt (`EndAuction`). Inget test kontrollerar att ett bud 1 sekund före sluttid godkänns, eller att exakt sluttid nekas, fast regeln i [regler.md](regler.md) och punkt 5 i [Analys.md](Analys.md) kräver det. En ändring från `<=` till `<` i `BidRepository` skulle inte göra något test rött. R6 är alltså bara delvis testad.
 - **S3, gränsvärde:** `BidRepositoryTest.Create_AuctionNotStarted_IsRejected` sätter starttiden en dag framåt. Inget test kontrollerar att ett bud exakt på starttiden godkänns, och regeln S3 i [regler.md](regler.md) säger inte vad som gäller då. En ändring från `>` till `>=` i `BidRepository` skulle inte göra något test rött. Gränsen är svår att testa eftersom `BidRepository` läser klockan själv med `DateTimeOffset.UtcNow`. Om klockan skickades in (till exempel med `TimeProvider`) skulle ett test kunna sätta tiden exakt på starttiden.
-- **L2, avbrutna auktioner:** Koden har `cancelled = 0` i filtret (`AuctionRepository.cs`), men inget test avbryter en auktion och kontrollerar listan. `GetAll_ActiveOnly_*` och C7-01b/C7-03 skapar inga avbrutna auktioner. Om `AND cancelled = 0` tas bort blir inget test rött. Punkten står som en uttrycklig uppgift i [C7.md](Testloggar/C7.md) (skriv ett rött integrationstest först).
 - **C2-1 (`a@localhost`):** Valideringen släpper igenom domäner utan punkt. Fråga 12 är obesluten, och C2-E11 ligger i *Kända fel* (rött med avsikt). Så länge är det ett känt fel som CI inte stoppar på.
 - **Mutationstestet för C5:** Det visades lokalt 15/12 (#36), enligt [C5.md](Testloggar/C5.md) och [Analys.md](Analys.md). Det finns inte i `.github/` och körs inte i CI. Om någon senare ändrar `FOR UPDATE` är det samtidighetstestet som fångar det, inte mutationstestet.
 - **C7-4 i Analys.md:** Raden är inaktuell (se risk 13). Den kan få någon att tro att sorteringen vid lika sluttid är obestämd.
 - **`GetAll_WithoutSort_OrderedById` förutsätter seed-data:** Testet förutsätter att det redan finns auktioner i databasen (`Assert.NotEmpty`) och skapar ingen egen data. Mot en tom testdatabas blir testet rött fast koden fungerar. Åtgärd: testet bör skapa en egen auktion i Arrange. README-avsnittet Köra testerna (#49) anger att testdatabasen ska ha seed-data. Hittat av Gry i granskningen av #49.
-- **Åtgärd:** Skriv de röda testen för R6, S3 och L2 först, och rätta sedan C7-4-raden. Flytta C2-E11 när fråga 12 är besluten.
+- **Åtgärd:** Skriv de röda testen för R6 och S3 först, och rätta sedan C7-4-raden. Flytta C2-E11 när fråga 12 är besluten.
 
 ---
 
