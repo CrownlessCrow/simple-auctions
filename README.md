@@ -4,6 +4,8 @@ En liten startpunkt för kursprojektet i **Test, integration, leverans**. C#/.NE
 
 Tjänsten är en auktionstjänst för musikinstrument och musiktillbehör.
 
+Arbetsfördelning och individuella bidrag: se [docs/arbetsfordelning.md](docs/arbetsfordelning.md).
+
 ## Kom igång
 
 Du behöver .NET 10 SDK och MySQL 8.0.16 eller senare (exempelvis MySQL 8.4).
