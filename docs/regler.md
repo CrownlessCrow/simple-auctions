@@ -84,6 +84,8 @@ Listan är öppen för alla, även utan inloggning.
 
 **Beslut 2026-12-16: sortering på pris och budstatus byggs inte nu.** Vi avvaktar, eftersom uppgiften bara nämner pris och budstatus som exempel på faktorer. Listan kan sorteras på namn och sluttid (L4–L9). Se fråga 16 i [C7](Testloggar/C7.md).
 
+**Beslut 2026-12-17: sortering på pris och budstatus byggs ändå (#59).** Vi ändrade oss eftersom Trello #45 räknade det som G-krav och det gick att bygga utan databasändring. Nu täcker listan alla tre exempel i uppgiften (tidpunkter, pris, budgivningsstatus). Se L12 och L13 ovan och fråga 16 i [C7](Testloggar/C7.md).
+
 ## Auktionens tillstånd
 Ej påbörjad → Aktiv → Avslutad. En admin kan avbryta en auktion som inte är avslutad (→ Avbruten), även en ej påbörjad.
 Bud tillåts bara när auktionen är **Aktiv**.
