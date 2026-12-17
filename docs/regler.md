@@ -43,7 +43,7 @@ Gäller `POST /api/auctions`. Endpointen har egna kontroller i `AuctionEndpoints
 | A2 | Sluttiden ska ligga i framtiden | precis nu nekas, 1 sekund sedan nekas | ✅ Fanns redan |
 | A3 | Auktionen ska pågå i minst 1 dag | 1 dag minus 1 sekund nekas, exakt 1 dag godkänns | 🟡 Beslutad 2026-12-08 (C4a-3). Klar i `AuctionRules`, används inte av endpointen än |
 | A4 | Auktionen får pågå i högst 1 månad (kalendermånad) | exakt 1 månad godkänns, 1 månad plus 1 sekund nekas. Från 29–31 januari är gränsen sista dagen i februari (28 februari, eller 29 februari vid skottår) | 🟡 Beslutad 2026-12-08 (C4a-4). Klar i `AuctionRules`, används inte av endpointen än |
-| A5 | Sluttiden får inte vara före år 1000 | år 999 nekas | ✅ Fanns redan. Kontrolleras före A2. Om regeln behövs är en öppen fråga, se fråga 19 i C4a |
+| A5 | Sluttiden får inte vara före år 1000 | år 999 nekas | ✅ Fanns redan. Kontrolleras före A2 i `AuctionRules`. Beslutad 2026-12-16: regeln behålls som den är, som ett extra skydd (fråga 19 i C4a) |
 | A6 | Beskrivningen är frivillig och får vara högst 1000 tecken (mellanslag runt om tas bort). Bara mellanslag räknas som ingen beskrivning (null) | 1000 tecken godkänns, 1001 nekas (400) | ✅ Klar 16/12. Tester: `AuctionRepositoryTest.Create_WithDescription_*` / `Create_WithoutDescription_*`, TF-C4a9–11 |
 
 Man måste vara inloggad för att skapa en auktion, se Behörighet.
@@ -82,6 +82,8 @@ Gäller `GET /api/auctions`. Bakgrund och testresultat finns i [Testloggar/C7.md
 
 Listan är öppen för alla, även utan inloggning.
 
+**Beslut 2026-12-16: sortering på pris och budstatus byggs inte nu.** Vi avvaktar, eftersom uppgiften bara nämner pris och budstatus som exempel på faktorer. Listan kan sorteras på namn och sluttid (L4–L9). Se fråga 16 i [C7](Testloggar/C7.md).
+
 ## Auktionens tillstånd
 Ej påbörjad → Aktiv → Avslutad. En admin kan avbryta en auktion som inte är avslutad (→ Avbruten), även en ej påbörjad.
 Bud tillåts bara när auktionen är **Aktiv**.
@@ -105,4 +107,5 @@ Servern använder sin egen tid, eftersom klientens tid kan förfalskas. Test: `C
 ## Behörighet
 - Man måste vara inloggad för att skapa auktioner och lägga bud (annars 401).
 - Svaret 401 när man inte är inloggad ska ha ett felmeddelande, ett icke-tomt message-fält i JSON-svaret (gruppens beslut 2026-12-09). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud). Beslutat 15/12: misslyckad inloggning (TF-L2 och TF-L3) ger 401 med meddelandet "Fel e-post eller lösenord."
+- **Inloggning med e-post (beslut 2026-12-17):** Uppgiften säger användarnamn och lösenord. Vi använder e-post som unikt inloggningsnamn, eftersom startrepot redan gjorde det. Läraren har godkänt avsteget.
 - Bara admin får avbryta en auktion (annars 403).
