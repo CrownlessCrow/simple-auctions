@@ -140,6 +140,16 @@ När en observation kräver ny kod (t.ex. en regel som saknas) blir den ett röt
 
 När flera olika fel ger samma statuskod, till exempel 400, kontrollerar testet vad meddelandet säger. Annars kan testet inte se vilket fel som faktiskt inträffade. Vi kollar då att vissa nyckelord finns med i meddelandet `(to.include)` i stället för hela texten, så att testet inte blir rött av ett stavfel eller en omformulering. Om felet är det enda som kan ge den statuskoden räcker det att kolla att det finns ett meddelande. Äldre tester som jämför exakt text får vara kvar som de är.
 
+### AI-stöd och samstämmighet
+
+Gruppen har använt AI till implementation, testförslag och granskning. AI-förslag räknas som utkast: specifikationen (`regler.md`), koden, testerna och dokumentationen kontrolleras mot varandra i PR-granskningen innan något mergas. Avvikelser mellan dokument och kod samlas i [Analys.md](Analys.md), avsnittet "Dokumentation som säger emot koden". Exemplen nedan är ett urval. Gruppens medlemmar lägger till egna exempel.
+
+| Exempel | Vad AI föreslog | Vad vi kontrollerade mot | Vad vi gjorde |
+| --- | --- | --- | --- |
+| Postmans AI-förslag (C1: Martin och Albin). Belägg: [C1.md](Testloggar/C1.md) (TF-B15) och [testmanus-inloggning.md](testmanus-inloggning.md) | "Fix the failing status code assertion" och "Fix JSON body email value" | Kraven i [regler.md](regler.md) | Avböjde förslagen. Testerna speglar kraven |
+| PR #45, integrationstestet för `?seller` | Undvika `Assert.Equal(2, ...)`, med motiveringen att databasen kan innehålla andra auktioner | Testet: säljaren skapas i testet och kan inte ha gamla auktioner | `Assert.Equal(2, auctions.Count)` ingår i testet så att det även fångar dubbletter. Rättat innan testet committades (`51c6ed5`). AI-förslaget fanns bara i samtalet |
+| Riskmatrisen 17/12 | PR #53 och #54 "väntar" och sortering på pris "saknar beslut" | `main` (båda mergade 2026-12-16) och gruppens beslut (sorteringen byggs i PR #59) | Rättat före commit. Beskrivs i PR:en för grenen `docs/testplan-rubriker` |
+
 ## 3. Testdata och miljö
 
 **Vilken commit gäller? (läge 2/12)** `main` är på `4cd2d41`, men sedan `2422f92` (PR #1–#3 inmergade) har bara dokument tillkommit. Koden är alltså oförändrad och inventeringen ovan gäller för båda. Grenen `feature-listning` (sortering av auktionslistan) är inte mergad, så C7 testar `main` tills den är det. Byter koden på `main` igen: uppdatera inventeringen och skriv det nya commit-id:t i loggarna.
