@@ -1,6 +1,6 @@
 # Kvarvarande risker
 
-Läget 2026-12-16, gäller koden på `main` (`4258297`).
+Läget 2026-12-17, gäller koden på `main` (`61d00ac`).
 
 Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå fel trots gröna tester. Underlaget är koden, [regler.md](regler.md), [PIPELINE.md](PIPELINE.md) och [Analys.md](Analys.md). Siffror och påståenden om kod är kontrollerade mot `main`. Sådant som bara är hämtat från äldre dokument är markerat.
 
@@ -33,7 +33,7 @@ Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå
 ## Funktion och regler
 
 ### 2. A3 och A4 är inte inkopplade
-- **Vad:** Reglerna om minst 1 dag och högst 1 månad är färdiga i `AuctionRules` och har enhetstester, men `POST /api/auctions` använder dem inte. Endpointen kontrollerar namn, startpris, starttid, att sluttiden ligger i framtiden och att året är minst 1000, men inte hur länge auktionen pågår.
+- **Vad:** Reglerna om minst 1 dag och högst 1 månad är färdiga i `AuctionRules` och har enhetstester, men `POST /api/auctions` använder dem inte. Endpointen kontrollerar namn, startpris, starttid, beskrivningens längd, att sluttiden ligger i framtiden och att året är minst 1000, men inte hur länge auktionen pågår.
 - **Konsekvens:** Enhetstesterna är gröna fast API:et inte följer beslutet. En auktion som slutar om 5 sekunder eller om 50 år går att skapa. Detta är samma sorts risk som i C4a: ett grönt test på en regel som ingen anropar.
 - **Åtgärd:** Anropa reglerna från endpointen och lägg till Postman-test som skapar en auktion på varje sida av gränsen.
 
@@ -76,7 +76,7 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 ## Leverans och drift
 
 ### 8. Databasändringar görs för hand före deploy
-- **Vad:** CI bygger en ny databas från `init.sql` vid varje körning. Produktionsdatabasen ändras aldrig av pipelinen ([PIPELINE.md](PIPELINE.md), *Varför manuellt godkännande*). Nya kolumner, till exempel `is_admin`, `cancelled`, `start_price` och `start_time` (PR #54, mergad 2026-12-16), måste läggas in för hand.
+- **Vad:** CI bygger en ny databas från `init.sql` vid varje körning. Produktionsdatabasen ändras aldrig av pipelinen ([PIPELINE.md](PIPELINE.md), *Varför manuellt godkännande*). Nya kolumner, till exempel `is_admin`, `cancelled`, `start_price`, `start_time` (PR #54) och `description` (PR #53), båda mergade 2026-12-16, måste läggas in för hand.
 - **Konsekvens:** Glöms det bort svarar API:et 500 efter deploy, och CI har ändå varit grönt. Det har redan hänt i liten skala: CI-databasen saknade `start_price` i `7ea9d4d`.
 - **Skydd i dag:** Checklistan för den som godkänner deploy, och kontrollen av `/api/auctions` efter deploy (som fångar fel i den frågan men inte i övriga).
 - **Åtgärd:** Databasmigreringar i pipelinen. Tills dess: lägg ändringens SQL i PR-beskrivningen och kryssa av den i checklistan.
@@ -131,12 +131,13 @@ Exempel som kontrollerats mot `main`:
 ### 15. Testluckor
 Kontrollerade mot koden och testerna på `main`:
 - **R6, gränsvärden:** `BidRepositoryTest.Create_EndedAuction_IsRejected` sätter sluttiden en timme bakåt (`EndAuction`). Inget test kontrollerar att ett bud 1 sekund före sluttid godkänns, eller att exakt sluttid nekas, fast regeln i [regler.md](regler.md) och punkt 5 i [Analys.md](Analys.md) kräver det. En ändring från `<=` till `<` i `BidRepository` skulle inte göra något test rött. R6 är alltså bara delvis testad.
+- **S3, gränsvärde:** `BidRepositoryTest.Create_AuctionNotStarted_IsRejected` sätter starttiden en dag framåt. Inget test kontrollerar att ett bud exakt på starttiden godkänns, och regeln S3 i [regler.md](regler.md) säger inte vad som gäller då. En ändring från `>` till `>=` i `BidRepository` skulle inte göra något test rött. Gränsen är svår att testa eftersom `BidRepository` läser klockan själv med `DateTimeOffset.UtcNow`. Om klockan skickades in (till exempel med `TimeProvider`) skulle ett test kunna sätta tiden exakt på starttiden.
 - **L2, avbrutna auktioner:** Koden har `cancelled = 0` i filtret (`AuctionRepository.cs`), men inget test avbryter en auktion och kontrollerar listan. `GetAll_ActiveOnly_*` och C7-01b/C7-03 skapar inga avbrutna auktioner. Om `AND cancelled = 0` tas bort blir inget test rött. Punkten står som en uttrycklig uppgift i [C7.md](Testloggar/C7.md) (skriv ett rött integrationstest först).
 - **C2-1 (`a@localhost`):** Valideringen släpper igenom domäner utan punkt. Fråga 12 är obesluten, och C2-E11 ligger i *Kända fel* (rött med avsikt). Så länge är det ett känt fel som CI inte stoppar på.
 - **Mutationstestet för C5:** Det visades lokalt 15/12 (#36), enligt [C5.md](Testloggar/C5.md) och [Analys.md](Analys.md). Det finns inte i `.github/` och körs inte i CI. Om någon senare ändrar `FOR UPDATE` är det samtidighetstestet som fångar det, inte mutationstestet.
 - **C7-4 i Analys.md:** Raden är inaktuell (se risk 13). Den kan få någon att tro att sorteringen vid lika sluttid är obestämd.
 - **`GetAll_WithoutSort_OrderedById` förutsätter seed-data:** Testet förutsätter att det redan finns auktioner i databasen (`Assert.NotEmpty`) och skapar ingen egen data. Mot en tom testdatabas blir testet rött fast koden fungerar. Åtgärd: testet bör skapa en egen auktion i Arrange. README-avsnittet Köra testerna (#49) anger att testdatabasen ska ha seed-data. Hittat av Gry i granskningen av #49.
-- **Åtgärd:** Skriv de två röda testen för R6 och L2 först, och rätta sedan C7-4-raden. Flytta C2-E11 när fråga 12 är besluten.
+- **Åtgärd:** Skriv de röda testen för R6, S3 och L2 först, och rätta sedan C7-4-raden. Flytta C2-E11 när fråga 12 är besluten.
 
 ---
 
