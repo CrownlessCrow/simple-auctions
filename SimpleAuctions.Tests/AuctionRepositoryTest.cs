@@ -469,5 +469,57 @@ public class AuctionRepositoryTest
             await DeleteSellerAndAuctions(sellerA.Id);
             await DeleteSellerAndAuctions(sellerB.Id);
         }
+
+
+
+        
+    }
+        [Fact]
+    public async Task Create_WithDescription_DescriptionIsSavedAndReadBack()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var user = await new UserRepository(CreateConfiguration()).Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+        var description = "Gitarr i bra skick, ny sadel och nya strängar.";
+
+        // Act
+        var auction = await repository.Create("Gitarr", DateTimeOffset.UtcNow.AddDays(3), user.Id, 0m, description);
+
+        try
+        {
+            var saved = await repository.GetById(auction.Id);
+
+            // Assert: beskrivningen sparas och kan läsas tillbaka
+            Assert.NotNull(saved);
+            Assert.Equal(description, saved.Description);
+        }
+        finally
+        {
+            await DeleteTestData(auction.Id, user.Id);
+        }
+    }
+
+    [Fact]
+    public async Task Create_WithoutDescription_DescriptionIsNull()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var user = await new UserRepository(CreateConfiguration()).Create($"{Guid.NewGuid()}@testmail.se", "12345678");
+
+        // Act: ingen beskrivning skickas (frivillig)
+        var auction = await repository.Create("Utan beskrivning", DateTimeOffset.UtcNow.AddDays(3), user.Id);
+
+        try
+        {
+            var saved = await repository.GetById(auction.Id);
+
+            // Assert
+            Assert.NotNull(saved);
+            Assert.Null(saved.Description);
+        }
+        finally
+        {
+            await DeleteTestData(auction.Id, user.Id);
+        }
     }
 }
