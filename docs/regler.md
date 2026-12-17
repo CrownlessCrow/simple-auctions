@@ -104,4 +104,5 @@ Servern använder sin egen tid, eftersom klientens tid kan förfalskas. Test: `C
 ## Behörighet
 - Man måste vara inloggad för att skapa auktioner och lägga bud (annars 401).
 - Svaret 401 när man inte är inloggad ska ha ett felmeddelande, ett icke-tomt message-fält i JSON-svaret (gruppens beslut 2026-12-09). Testas av TF-C4a6 (skapa auktion) och TF-B8 (lägga bud). Beslutat 15/12: misslyckad inloggning (TF-L2 och TF-L3) ger 401 med meddelandet "Fel e-post eller lösenord."
+- **Inloggning med e-post (beslut 2026-12-17):** Uppgiften säger användarnamn och lösenord. Vi använder e-post som unikt inloggningsnamn, eftersom startrepot redan gjorde det. Läraren har godkänt avsteget.
 - Bara admin får avbryta en auktion (annars 403).
