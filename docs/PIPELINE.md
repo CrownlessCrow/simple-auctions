@@ -5,7 +5,7 @@ Filer: `.github/workflows/test.yml` (CI) och `.github/workflows/deploy.yml` (dep
 ## Översikt
 
 ```
-PR mot main eller push till main
+PR mot main, push till main eller schemalagt (måndagar 06:00 UTC)
   │
   ├─► Secret Scan (Gitleaks)        ┐
   ├─► Dependency Scan               ┘ parallellt
@@ -67,7 +67,7 @@ Blir Dependency Scan röd startar alltså SAST aldrig. Enhetstesterna och Postma
 2. **Felet syns tidigt och tydligt.** Säkerhetskontrollerna körs först, eftersom de är snabbast (Dependency Scan tog 17 sekunder). Den som har gjort ändringen får svar direkt och behöver inte vänta på att alla tester har kört klart.
 3. **CI slösar inte tid.** Det är ingen idé att köra enhets- och API-tester på kod som ändå inte får levereras. Först åtgärdas beroendet, sedan testas resten.
 
-**Begränsning:** gaten kontrollerar bara sårbarheter som är kända *när* CI kör. Upptäcks en ny sårbarhet i ett paket som redan är deployat, märks det först vid nästa körning. En schemalagd körning (Trello #35) skulle fånga det även när ingen pushar.
+**Begränsning:** gaten kontrollerar bara sårbarheter som är kända *när* CI kör. Upptäcks en ny sårbarhet i ett paket som redan är deployat, märks det först vid nästa körning. Därför körs hela kedjan också schemalagt varje måndag kl 06:00 UTC (`schedule`, `cron: '0 6 * * 1'` i `test.yml`), så att nya sårbarheter i beroenden och nya CodeQL-regler fångas även när ingen pushar. Deploy körs inte vid schemalagd körning, eftersom deploy-jobbet bara körs vid push till main.
 
 **Städning:** testbranchen var aldrig tänkt att mergas. PR:en stängdes utan merge och branchen togs bort, så paketet har aldrig funnits i main.
 

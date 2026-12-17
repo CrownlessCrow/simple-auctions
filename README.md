@@ -4,6 +4,8 @@ En liten startpunkt för kursprojektet i **Test, integration, leverans**. C#/.NE
 
 Tjänsten är en auktionstjänst för musikinstrument och musiktillbehör.
 
+Arbetsfördelning och individuella bidrag: se [docs/arbetsfordelning.md](docs/arbetsfordelning.md).
+
 ## Kom igång
 
 Du behöver .NET 10 SDK och MySQL 8.0.16 eller senare (exempelvis MySQL 8.4).
@@ -191,7 +193,7 @@ En budläggning går från endpoint till BidRepository, som kontrollerar att auk
 
 `GET /api/auctions` har valfria parametrar:
 
-- `?sort=name` eller `?sort=endTime`. Utan `sort` kommer listan i id-ordning.
+- `?sort=name`, `?sort=endTime`, `?sort=price` (högsta bud, annars startpris) eller `?sort=bids` (flest bud först). Utan `sort` kommer listan i id-ordning.
 - `?status=active` visar bara pågående auktioner. Utan `status` visas alla auktioner.
 - `?seller=me` visar bara den inloggades egna auktioner (som säljare), både pågående och avslutade. Ej inloggad ger 401 med ett `message`. Regel L10 och L11 i [docs/regler.md](docs/regler.md).
 
