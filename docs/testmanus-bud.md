@@ -38,9 +38,9 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-B8 | Inloggning krävs | Beh | utloggad, 6000 | 401 | 401 (29/11, 2/12, 14/12, 15/12) | ✅ (felmeddelande "Du behöver vara inloggad." sedan #31, 15/12) | API |
 | TF-B9 | Auktionen finns | Neg | auktion 9999 (0 i Postman), 100 | 404 | 404 (2/12) | ✅ | API |
 | TF-B10 | R5 inte egen auktion | Beh | säljaren budar på egen auktion, 100 | 403 | **201** (2/12) → 403 + "Du kan inte buda på din egen auktion." (16/12) | ✅ Fixad | Integration + API (TF-B10) |
-| TF-B11 | Ogiltig body | Neg | `{ "amount": "abc" }` | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
-| TF-B12 | Ogiltig body | Neg | trasig JSON (`abc` utan citattecken) | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
-| TF-B13 | Ogiltig body | Neg | helt tom body | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API (manuellt omtest) |
+| TF-B11 | Ogiltig body | Neg | `{ "amount": "abc" }` | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API |
+| TF-B12 | Ogiltig body | Neg | trasig JSON (`abc` utan citattecken) | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API |
+| TF-B13 | Ogiltig body | Neg | helt tom body | 400 | **500** (2/12) → 400 efter fix i #22 (14/12) | ✅ Fixad i #22 | API |
 | TF-B14a | R3 minst startpris | GV | första bud 99,99 på startpris 100 | 400 "Beloppet måste vara minst startpriset." | 400 (15/12) | ✅ Fixad | Enhet + integration + API |
 | TF-B14b | R3 minst startpris | GV | första bud exakt 100 på startpris 100 | 201 | 201 (15/12) | ✅ Fixad | Enhet + integration + API |
 | TF-B14c | R3 giltigt startpris | EK ogiltig | `POST /api/auctions` med startpris −1 | 400 | 400 (15/12) | ✅ Fixad | API |
@@ -70,7 +70,7 @@ Ligger i mappen *Testfall bud* i Postman, eftersom TF-ST7 är ett bud. TF-ST1–
 | #6 bud 0 → 400 | TF-B2 | `BidRulesTest.Validate_ReturnsError_WhenAmountIsZeroOrNegative` + `pm.test` (finns) |
 | #9–11 R4 med gränsvärden | TF-B5, TF-B6, TF-B7 | `BidRulesTest` R4-testerna + `pm.test` (finns) |
 | #19 säljaren kan buda på egen auktion | TF-B10 | `BidRepositoryTest.Create_SellerBidsOnOwnAuction_IsRejected` + `pm.test` (finns). Fixat i #44 (201 → 403), kontrollen ligger i `BidRepository` |
-| #16–17 ogiltig body → 500 | TF-B11, TF-B12, TF-B13 | Fixat i #22 (500 → 400). Omtestat manuellt i Postman 14/12. Saknar fortfarande test i samlingen (kontrollerat 17/12) |
+| #16–17 ogiltig body → 500 | TF-B11, TF-B12, TF-B13 | Fixat i #22 (500 → 400). Omtestat manuellt i Postman 14/12, `pm.test` sedan 17/12 (finns) |
 | #20 startpris saknas | TF-B14a–d | `BidRulesTest` R3-testerna, `BidRepositoryTest` R3-testerna (a och b) + `pm.test` (a–d, finns) |
 
 ## Val av testnivå och motivering
@@ -102,6 +102,6 @@ R4 (29/11), lösenordet (30/11) och R5 (2/12) visar samma sak tre gånger: regel
 ### Tillägg 17/12: testmanuset stämmer med Postman (Trello #23)
 - **Varför:** Postman-samlingen hade fått nya tester som inte fanns i testmanuset, och spår-tabellen var inaktuell. Postman-samlingen i repot och koden är facit. Postman-jobbet i CI är grönt på `main` `61d00ac`.
 - **Nytt:** TF-B16, TF-B17 och TF-ST1–TF-ST7. TF-B14 är uppdelad i a–d som i Postman.
+- **Nytt i Postman:** TF-B11–B13 (ogiltig body). De kontrollerar både 400 och meddelandet "Ogiltigt innehåll i anropet."
 - **Rättat:** spår-tabellen för TF-B2, TF-B5–B7, TF-B10 och TF-B14, och testnivån för TF-B15.
 - **Belopp i Postman:** TF-B1, TF-B5–B7 och TF-B15 räknar ut beloppet från högsta budet (+1, +0, +0,99 och så vidare). Beloppen i tabellen är från de manuella testerna.
-- **Kvar:** TF-B11–B13 (ogiltig body) saknar test i Postman.

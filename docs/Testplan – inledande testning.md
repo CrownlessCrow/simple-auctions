@@ -53,12 +53,12 @@ Kvarvarande risker och begränsningar: se [docs/Kvarvarande-risker.md](Kvarvaran
 
 ### Riskmatris
 
-Siffrorna är risknummer i [Kvarvarande-risker.md](Kvarvarande-risker.md), där detaljer och åtgärder finns. Prioritet = sannolikhet × konsekvens: 1–2 Låg, 3–4 Medel, 6–9 Hög. Risk 1 är åtgärdad och ingår inte.
+Siffrorna är risknummer i [Kvarvarande-risker.md](Kvarvarande-risker.md), där detaljer och åtgärder finns. Prioritet = sannolikhet × konsekvens: 1–2 Låg, 3–4 Medel, 6–9 Hög. Risk 1 och 6 är åtgärdade och ingår inte.
 
 | Sannolikhet ↓ / Konsekvens → | 1 Liten | 2 Märkbar | 3 Allvarlig |
 | --- | --- | --- | --- |
 | **3 Trolig** | 4, 13, 14, 18 | 2 | 8 |
-| **2 Möjlig** | 5, 17 | 3, 9, 10, 11, 12, 15 | 6 |
+| **2 Möjlig** | 5, 17 | 3, 9, 10, 11, 12, 15 | – |
 | **1 Osannolik** | – | 7, 16 | – |
 
 ## 2. Tester och varför

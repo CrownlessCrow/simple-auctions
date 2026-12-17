@@ -17,7 +17,7 @@ Varje risk som inte är åtgärdad har en sannolikhet (1 = osannolik, 2 = möjli
 | 3 | Inloggningsspärren går att använda mot andra användare och försvinner vid omstart | 2 | 2 | 4 Medel | [C3.md](Testloggar/C3.md) | Nej |
 | 4 | Sessioner ligger i serverns minne | 3 | 1 | 3 Medel | – | Nej |
 | 5 | Admin kan bara skapas direkt i databasen | 2 | 1 | 2 Låg | – | Nej |
-| 6 | 403 för annans användaruppgifter testas inte i Postman | 2 | 3 | 6 Hög | TF-U1 (testar bara 401) | Nej |
+| 6 | (Åtgärdad, se nedan) | – | – | – | – | Ja (TF-U2 och TF-U3 i Postman, PR #65) |
 | 7 | Kategori (L3) saknas | 1 | 2 | 2 Låg | L3 ([regler.md](regler.md)), C7-04 | Beslutat: byggs inte (kategori 14/12). Sortering på pris och budstatus avvaktades 16/12 men byggdes 17/12 (L12, L13, #59) |
 | 8 | Databasändringar görs för hand före deploy | 3 | 3 | 9 Hög | – | Delvis (manuell kontroll) |
 | 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | 2 | 2 | 4 Medel | L4, R4 (C5-1) | Nej |
@@ -57,11 +57,6 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 - **Vad:** Det finns ingen endpoint för att göra en användare till admin. `is_admin` sätts direkt i databasen.
 - **Konsekvens:** Avbrytning av auktioner (403 för andra) går att testa lokalt, men i produktion kräver det ett manuellt SQL-kommando av någon med databasåtkomst. Det är rätt ur säkerhetssynpunkt, men det saknas en beskrivning av hur det görs.
 - **Åtgärd:** Dokumentera det i README eller PIPELINE.md.
-
-### 6. 403 för annans användaruppgifter testas inte i Postman
-- **Vad:** `GET /api/users/{id}` finns i `UserEndpoints.cs`. Det finns inget Postman-test som kontrollerar att en inloggad användare får 403 när hen hämtar någon annans uppgifter (kontrollerat i Postman-samlingen: bara TF-U1, utloggad med 401, anropar endpointen).
-- **Konsekvens:** Åtkomstkontrollen kan tas bort eller brytas utan att CI blir rött. Det är en säkerhetsregel, så felet skulle visa sig först när någon utnyttjar det.
-- **Åtgärd:** Lägg till ett test som loggar in som användare A och hämtar användare B:s id, och förväntar 403. Kontrollera också att den egna användaren ger 200.
 
 ### 7. Saknade funktioner: kategori (sortering åtgärdad 2026-12-17)
 - **Kategori (L3):** Auktioner har ingen kategori och listan kan inte filtreras på `?category=`. Gruppen beslutade 2026-12-14 att inte bygga det (⛔ i [regler.md](regler.md)), och det är en känd begränsning. C7-04 kördes manuellt och finns inte i samlingen i repot.
@@ -170,6 +165,7 @@ Det som inte är åtgärdat inom säkerhet finns i risk 3, 4, 10, 11 och 16.
 
 Följande var öppna tidigare och är åtgärdade och testade på `main`:
 - Säljaren kan inte längre buda på sin egen auktion (R5, tidigare risk 1). `BidRepository` jämför köparen med `seller_id` och nekar med `BidRules.OwnAuctionError`, som ger 403. Mergad 2026-12-16 (PR #44), med integrationstestet `Create_SellerBidsOnOwnAuction_IsRejected` och TF-B10 i Postman.
+- 403 för någon annans användaruppgifter testas nu i Postman (tidigare risk 6). TF-U2 hämtar en annan användares id som inloggad och förväntar 403, och TF-U3 kontrollerar att den egna användaren ger 200. Tas kontrollen i `UserEndpoints.cs` bort blir TF-U2 röd (provat lokalt 2026-12-17).
 - Samtidiga lika höga bud (R4). `BidRepository` låser auktionsraden med `FOR UPDATE`, och det finns integrationstest. Mutationstestet kördes lokalt och körs inte i CI (se risk 15).
 - Startpris (R3), med `start_price` i databasen, enhetstester, integrationstester och Postman-test.
 - Sortering på namn, sluttid, pris och budstatus är skyddad mot SQL-injektion. Bara `name`, `endTime`, `price` och `bids` översätts, och de blir fasta SQL-uttryck i koden.
@@ -178,6 +174,6 @@ Följande var öppna tidigare och är åtgärdade och testade på `main`:
 ## Om projektet fortsatte
 
 1. **Koppla in A3 och A4 (risk 2).** Det är regler gruppen redan har beslutat, och de går att kringgå i dag på ett sätt som en användare märker direkt.
-2. **Fyll testluckorna och rätta dokumentationen (risk 15, 6 och 13).** De kostar lite att göra, och utan dem kan en regel gå sönder utan att något test blir rött, eller läsas som klar fast den inte är det.
+2. **Fyll testluckorna och rätta dokumentationen (risk 15 och 13).** De kostar lite att göra, och utan dem kan en regel gå sönder utan att något test blir rött, eller läsas som klar fast den inte är det.
 3. **Besluta hur inloggningsspärren ska fungera (risk 3).** Den kan i dag användas för att spärra någon annans konto, och ändringen kräver ett gruppbeslut innan den kan byggas.
 4. **Databasmigreringar i pipelinen (risk 8), sedan rate limiting (risk 11).** Den manuella databasändringen före deploy är den risk som oftast ger ett fel i produktion trots grön CI, och rate limiting hör till när tjänsten får riktiga användare.

@@ -29,12 +29,14 @@ Teknik: **EK** = ekvivalensklass, **GV** = gränsvärde, **Neg** = negativt test
 | TF-L7 ("Logga ut" i Postman) | Utloggning | Beh | inloggad → DELETE login | 204 (401 efteråt kontrolleras av TF-L14) | 204 | ✅ | API |
 | TF-L8 (TF-C4a6 "Skapa auktion utloggad" i Postman) | Nekad åtkomst utloggad | Beh | utloggad → POST /api/auctions | 401 "Du behöver vara inloggad." | 401 | ✅ (meddelande sedan #31, 15/12) | API |
 | TF-L9 ("Trasig JSON ger 400" i Postman) | Trasig JSON | Neg | POST login, `{ "email": luffy, ... }` | 400 | 500 (3/12, 7/12) → **400 efter fix** (8/12) | ✅ Fixad | API (rött → grönt) |
-| TF-L10 ("Spärr efter 5 fel i lössenord" i Postman) | Inloggningsbegränsning | Säk | 5 fel lösenord (Pre-request), sedan ett 6:e | 429 | 401 (7/12) → **429 efter fix** (8/12) | ✅ Fixad | Enhet (`LoginRulesTest`) + API (rött → grönt) |
+| TF-L10 ("Spärr efter 5 fel i lösenord" i Postman) | Inloggningsbegränsning | Säk | 5 fel lösenord (Pre-request), sedan ett 6:e | 429 | 401 (7/12) → **429 efter fix** (8/12) | ✅ Fixad | Enhet (`LoginRulesTest`) + API (rött → grönt) |
 | TF-L11 | Räknaren nollställs vid rätt lösenord | Beh | 4 fel → rätt lösenord → 1 fel (Pre-request), sedan rätt lösenord → inte spärrad | 200 | 200 | ✅ Fixad i #16 | API |
 | TF-L12 | Timeout | Beh | logga in, vänta 31 min utan aktivitet, GET login | 401 | 401 efter 38 min | ✅ | Manuellt |
 | TF-L13 | Sessionsrotation | Säk | logga in två gånger, jämför cookie-värdet | nytt värde | **samma värde** | ❌ Säkerhetsrisk | Ej automatiserad (manuellt, se nedan) |
 | TF-L14 ("Kolla inloggning när utloggad (401)" i Postman) | Vem är inloggad, utloggad | Beh | utloggad → GET login | 401 "Du behöver vara inloggad." | 401 utan meddelande → **401 med meddelande efter fix i #43** (15/12) | ✅ Fixad | API (rött → grönt) |
 | TF-U1 ("Hämta användare utloggad (401)" i Postman) | Hämta användare utloggad | Beh | utloggad → GET /api/users/{id} (id 1 i Postman) | 401 "Du behöver vara inloggad." | 401 utan meddelande → **401 med meddelande efter fix i #43** (15/12) | ✅ Fixad | API (rött → grönt) |
+| TF-U2 ("Hämta annan användare (403)" i Postman) | Hämta någon annans uppgifter | Säk | inloggad → GET /api/users/{id} med en annan användares id | 403 | 403 (17/12) | ✅ | API |
+| TF-U3 ("Hämta egna uppgifter (200)" i Postman) | Hämta egna uppgifter | EK giltig | inloggad → GET /api/users/{id} med eget id | 200, eget id och egen e-post | 200 (17/12) | ✅ | API |
 
 
 ## Spår: från charter till automatiserat test
@@ -93,6 +95,6 @@ Ansvarig: Martin
 ### Tillägg 17/12: testmanuset stämmer med Postman (Trello #23)
 - **Varför:** Postman-samlingen och koden hade ändrats i #31 och #43, men inte testmanuset. Postman-samlingen i repot och koden är facit. Postman-jobbet i CI är grönt på `main` `61d00ac`.
 - **Ändrat:** TF-L2, TF-L3 och TF-L8 har felmeddelanden. TF-L7 kontrollerar bara 204. TF-L11 förväntar 200, eftersom det sista anropet i Postman har rätt lösenord.
-- **Nytt:** TF-L14 och TF-U1, och namnen i Postman där de skiljer sig.
-- **Ordning i Postman:** L1, L5, L6, L2, L3, L4, L10, L9, L11 i mappen *Testfall inloggning*. TF-L7, TF-C4a6, TF-L14 och TF-U1 ligger i mappen *Utloggad*.
+- **Nytt:** TF-L14 och TF-U1–TF-U3, och namnen i Postman där de skiljer sig.
+- **Ordning i Postman:** L1, L5, L6, U2, U3, L2, L3, L4, L10, L9, L11 i mappen *Testfall inloggning*. TF-L7, TF-C4a6, TF-L14 och TF-U1 ligger i mappen *Utloggad*.
 - **Användare:** där det står luffy i tabellen använder Postman en ny användare från *Setup*.
