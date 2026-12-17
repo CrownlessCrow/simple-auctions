@@ -1,32 +1,35 @@
 # Kvarvarande risker
 
-Läget 2026-12-17, gäller koden på `main` (`61d00ac`).
+Läget 2026-12-17, gäller koden på `main` (`4b718a7`).
 
 Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå fel trots gröna tester. Underlaget är koden, [regler.md](regler.md), [PIPELINE.md](PIPELINE.md) och [Analys.md](Analys.md). Siffror och påståenden om kod är kontrollerade mot `main`. Sådant som bara är hämtat från äldre dokument är markerat.
 
-**Skala:** Hög = kan ge fel resultat för användare eller stoppa leveransen. Medel = fel under vissa förhållanden. Låg = kvalitet eller underhåll.
+**Skala:** Prioritet = sannolikhet × konsekvens (båda 1–3): 1–2 Låg, 3–4 Medel, 6–9 Hög. Skalorna för sannolikhet och konsekvens står ovanför tabellen.
 
 ## Sammanfattning
 
-| # | Risk | Nivå | Åtgärd klar? |
-|---|---|---|---|
-| 1 | (Åtgärdad, se nedan) | – | Ja (PR #44) |
-| 2 | Minsta och längsta auktionstid (A3, A4) är inte inkopplade i endpointen | Hög | Nej |
-| 3 | Inloggningsspärren går att använda mot andra användare och försvinner vid omstart | Hög | Nej |
-| 4 | Sessioner ligger i serverns minne | Medel | Nej |
-| 5 | Admin kan bara skapas direkt i databasen | Låg | Nej |
-| 6 | 403 för annans användaruppgifter testas inte i Postman | Medel | Nej |
-| 7 | Kategori (L3) saknas | Låg | Beslutat: byggs inte (kategori 14/12). Sortering på pris och budstatus avvaktades 16/12 men byggdes 17/12 (L12, L13, #59) |
-| 8 | Databasändringar görs för hand före deploy | Hög | Delvis (manuell kontroll) |
-| 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | Medel | Nej |
-| 10 | Produktionsmiljön: gratisnivå och öppen databasserver | Medel | Nej |
-| 11 | Inget skydd mot överbelastning eller automatiska anrop | Medel | Nej |
-| 12 | Auktionsdelen har tunnare skydd i CI än budgivningen | Medel | Oklart, se nedan |
-| 13 | Dokumentationen säger emot koden på flera ställen | Medel | Nej |
-| 14 | Tidsberoende testdata | Låg | Nej |
-| 15 | Testluckor: R6 gränsvärden, avbrutna i `?status=active`, C2-1, mutationstest, C7-4 | Medel | Nej |
-| 16 | Containern kör som root (Dockerfile) | Medel | Nej |
-| 17 | Id i fel format ger 404 i stället för 400 | Låg | Beslutat: ändras inte nu |
+Varje risk som inte är åtgärdad har en sannolikhet (1 = osannolik, 2 = möjlig, 3 = trolig) och en konsekvens (1 = liten, 2 = märkbar, 3 = allvarlig). Prioriteten är sannolikhet × konsekvens: 1–2 är Låg, 3–4 Medel och 6–9 Hög.
+
+| # | Risk | Sannolikhet | Konsekvens | Prioritet | Koppling | Åtgärd klar? |
+|---|---|---|---|---|---|---|
+| 1 | (Åtgärdad, se nedan) | – | – | – | – | Ja (PR #44) |
+| 2 | Minsta och längsta auktionstid (A3, A4) är inte inkopplade i endpointen | 3 | 2 | 6 Hög | C4a-3, C4a-4 (A3, A4), [C4a.md](Testloggar/C4a.md) | Nej |
+| 3 | Inloggningsspärren går att använda mot andra användare och försvinner vid omstart | 2 | 2 | 4 Medel | [C3.md](Testloggar/C3.md) | Nej |
+| 4 | Sessioner ligger i serverns minne | 3 | 1 | 3 Medel | – | Nej |
+| 5 | Admin kan bara skapas direkt i databasen | 2 | 1 | 2 Låg | – | Nej |
+| 6 | 403 för annans användaruppgifter testas inte i Postman | 2 | 3 | 6 Hög | TF-U1 (testar bara 401) | Nej |
+| 7 | Kategori (L3) saknas | 1 | 2 | 2 Låg | L3 ([regler.md](regler.md)), C7-04 | Beslutat: byggs inte (kategori 14/12). Sortering på pris och budstatus avvaktades 16/12 men byggdes 17/12 (L12, L13, #59) |
+| 8 | Databasändringar görs för hand före deploy | 3 | 3 | 9 Hög | – | Delvis (manuell kontroll) |
+| 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | 2 | 2 | 4 Medel | L4, R4 (C5-1) | Nej |
+| 10 | Produktionsmiljön: gratisnivå och öppen databasserver | 2 | 2 | 4 Medel | – | Nej |
+| 11 | Inget skydd mot överbelastning eller automatiska anrop | 2 | 2 | 4 Medel | [C3.md](Testloggar/C3.md) | Nej |
+| 12 | Auktionsdelen har tunnare skydd i CI än budgivningen | 2 | 2 | 4 Medel | [C4a.md](Testloggar/C4a.md), [C4b.md](Testloggar/C4b.md) | Oklart, se nedan |
+| 13 | Dokumentationen säger emot koden på flera ställen | 3 | 1 | 3 Medel | C7-4 | Nej |
+| 14 | Tidsberoende testdata | 3 | 1 | 3 Medel | [C1.md](Testloggar/C1.md) | Nej |
+| 15 | Testluckor: R6 gränsvärden, avbrutna i `?status=active`, C2-1, mutationstest, C7-4 | 2 | 2 | 4 Medel | C2-1, C7-4, R6, S3, L2 | Nej |
+| 16 | Containern kör som root (Dockerfile) | 1 | 2 | 2 Låg | – | Nej |
+| 17 | Id i fel format ger 404 i stället för 400 | 2 | 1 | 2 Låg | fråga 9 i [C4b.md](Testloggar/C4b.md) | Beslutat: ändras inte nu |
+| 18 | R7 saknas: en köpare kan buda över sitt eget ledande bud | 3 | 1 | 3 Medel | R7 ([regler.md](regler.md)) | Nej (prioriterat bort före inlämningen) |
 
 ---
 
@@ -62,7 +65,6 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 
 ### 7. Saknade funktioner: kategori (sortering åtgärdad 2026-12-17)
 - **Kategori (L3):** Auktioner har ingen kategori och listan kan inte filtreras på `?category=`. Gruppen beslutade 2026-12-14 att inte bygga det (⛔ i [regler.md](regler.md)), och det är en känd begränsning. C7-04 kördes manuellt och finns inte i samlingen i repot.
-- **Sortering:** `AuctionRepository.cs` sorterar bara på `name`, `endTime` och id. Sortering på pris eller budstatus finns inte. Gruppen beslutade 2026-12-16 att avvakta och inte bygga det nu, eftersom uppgiften bara ger pris och budstatus som exempel på faktorer. Beslutet står i [regler.md](regler.md), *Lista auktioner*.
 - **Uppdatering 2026-12-17:** sortering på pris (`?sort=price`, L12) och budstatus (`?sort=bids`, L13) är byggd i #59 med TDD, så sortering är inte längre en risk.
 - **Konsekvens:** Kategori är en beslutad avgränsning. Listan kan sorteras på namn, sluttid, pris och budstatus (L4–L13), så en användare kan få de billigaste auktionerna, eller de med flest bud, först.
 - **Åtgärd:** Ingen. Det enda som är kvar som risk i den här punkten är kategori.
@@ -72,6 +74,12 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 - **Vad:** `AuctionEndpoints.cs`, `BidEndpoints.cs` och `UserEndpoints.cs` använder route-villkoret `{id:int}`. Ett id som inte är ett heltal, till exempel text, ett decimaltal eller 2147483648 (större än `int`), matchar inte routen och ger 404 Not Found i stället för 400 Bad Request. Se testerna med 2147483648 och fråga 9 i [C4b.md](Testloggar/C4b.md).
 - **Konsekvens:** Klienten kan inte skilja på "auktionen finns inte" och "du skickade ett ogiltigt id". Det ger ingen krasch och är ingen säkerhetsrisk.
 - **Åtgärd:** Ingen nu. Gruppen har beslutat att inte ändra det, eftersom det kräver ändringar i alla endpoints som tar ett id. Det är en känd begränsning.
+
+### 18. R7: en köpare kan buda över sitt eget ledande bud
+- **Vad:** R7 i [regler.md](regler.md) säger att en köpare inte får buda över sitt eget ledande bud. Regeln är inte implementerad, så `POST /api/auctions/{id}/bids` godkänner ett bud från den som redan har det högsta budet.
+- **Konsekvens:** En köpare kan driva upp sitt eget pris. Det drabbar bara köparens egen plånbok och ingen annan skadas, därför nivån Medel.
+- **Varför den inte är åtgärdad:** Gruppen har prioriterat bort den inför inlämningen 18/12.
+- **Åtgärd:** Ingen före inlämningen. Det är en känd begränsning.
 
 ---
 
@@ -165,6 +173,7 @@ Följande var öppna tidigare och är åtgärdade och testade på `main`:
 - Samtidiga lika höga bud (R4). `BidRepository` låser auktionsraden med `FOR UPDATE`, och det finns integrationstest. Mutationstestet kördes lokalt och körs inte i CI (se risk 15).
 - Startpris (R3), med `start_price` i databasen, enhetstester, integrationstester och Postman-test.
 - Sortering på namn, sluttid, pris och budstatus är skyddad mot SQL-injektion. Bara `name`, `endTime`, `price` och `bids` översätts, och de blir fasta SQL-uttryck i koden.
+- 401-svar utan meddelande, och trasig JSON, ger nu ett `message`.
 
 ## Om projektet fortsatte
 
