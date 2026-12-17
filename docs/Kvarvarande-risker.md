@@ -18,7 +18,7 @@ Varje risk som inte är åtgärdad har en sannolikhet (1 = osannolik, 2 = möjli
 | 4 | Sessioner ligger i serverns minne | 3 | 1 | 3 Medel | – | Nej |
 | 5 | Admin kan bara skapas direkt i databasen | 2 | 1 | 2 Låg | – | Nej |
 | 6 | 403 för annans användaruppgifter testas inte i Postman | 2 | 3 | 6 Hög | TF-U1 (testar bara 401) | Nej |
-| 7 | Kategori (L3) och sortering på pris eller budstatus saknas | 1 | 2 | 2 Låg | L3 ([regler.md](regler.md)), C7-04 | Nej |
+| 7 | Kategori (L3) och sortering på pris eller budstatus saknas | 1 | 2 | 2 Låg | L3 ([regler.md](regler.md)), C7-04 | Beslutat: byggs inte (kategori 14/12), avvaktas (sortering 16/12) |
 | 8 | Databasändringar görs för hand före deploy | 3 | 3 | 9 Hög | – | Delvis (manuell kontroll) |
 | 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | 2 | 2 | 4 Medel | L4, R4 (C5-1) | Nej |
 | 10 | Produktionsmiljön: gratisnivå och öppen databasserver | 2 | 2 | 4 Medel | – | Nej |
@@ -65,9 +65,9 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 
 ### 7. Saknade funktioner: kategori och sortering
 - **Kategori (L3):** Auktioner har ingen kategori och listan kan inte filtreras på `?category=`. Gruppen beslutade 2026-12-14 att inte bygga det (⛔ i [regler.md](regler.md)), och det är en känd begränsning. C7-04 kördes manuellt och finns inte i samlingen i repot.
-- **Sortering:** `AuctionRepository.cs` sorterar bara på `name`, `endTime` och id. Sortering på pris eller budstatus finns inte, och ingen regel i regler.md beskriver den.
-- **Konsekvens:** Kategori är ett beslutat undantag. För sortering på pris eller budstatus finns inget beslut, så det är oklart om kravet är uppfyllt.
-- **Åtgärd:** Besluta i gruppen om sortering på pris eller budstatus ska med, och skriv ner det i regler.md. Annars skriv ner att det är utanför omfånget.
+- **Sortering:** `AuctionRepository.cs` sorterar bara på `name`, `endTime` och id. Sortering på pris eller budstatus finns inte. Gruppen beslutade 2026-12-16 att avvakta och inte bygga det nu, eftersom uppgiften bara ger pris och budstatus som exempel på faktorer. Beslutet står i [regler.md](regler.md), *Lista auktioner*.
+- **Konsekvens:** Båda är beslutade avgränsningar. Listan kan sorteras på namn och sluttid (L4–L9), men en användare kan inte få de billigaste eller dyraste auktionerna först.
+- **Åtgärd:** Ingen nu. Ska sorteringen byggas senare behövs först en regel i regler.md.
 
 ### 17. Id i fel format ger 404 i stället för 400
 - **Vad:** `AuctionEndpoints.cs`, `BidEndpoints.cs` och `UserEndpoints.cs` använder route-villkoret `{id:int}`. Ett id som inte är ett heltal, till exempel text, ett decimaltal eller 2147483648 (större än `int`), matchar inte routen och ger 404 Not Found i stället för 400 Bad Request. Se testerna med 2147483648 och fråga 9 i [C4b.md](Testloggar/C4b.md).
