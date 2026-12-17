@@ -33,6 +33,7 @@ Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det 
 | R4 | Ett nytt bud måste vara minst 1 kr högre än högsta budet | +0,99 nekas, +1,00 godkänns | ✅ Rättad 29/11 (BidRepository hämtar högsta budet). Tester: `BidRulesTest`, `BidRepositoryTest.Create_BidNotOneKrHigher_IsRejected`, TF-B5–B7. Samtidiga bud skyddas med `FOR UPDATE` (C5, PR #36) |
 | R5 | Säljaren får inte buda på sin egen auktion | – | ✅ Rättad 15/12 (403). Tester: `BidRepositoryTest.Create_SellerBidsOnOwnAuction_IsRejected`, TF-B10 |
 | R6 | Bud nekas när sluttiden är nådd | 1 sekund före godkänns, exakt sluttid nekas | ✅ Rättad i #9 (5/12). Tester: `BidRepositoryTest.Create_EndedAuction_IsRejected`, TF-B15 |
+| R7 | En köpare får inte buda över sitt eget ledande bud | – | ⛔ Inte implementerad. Gruppen har beslutat att inte bygga den före inlämningen 18/12. Se risk 18 i [Kvarvarande-risker.md](Kvarvarande-risker.md) |
 
 ## Regler för att skapa en auktion
 Gäller `POST /api/auctions`. Endpointen har egna kontroller i `AuctionEndpoints` och anropar inte `AuctionRules.Validate`. Reglerna finns också i `AuctionRules` och testas i `AuctionRulesTest.cs`. Bakgrund och testresultat finns i [Testloggar/C4a.md](Testloggar/C4a.md).

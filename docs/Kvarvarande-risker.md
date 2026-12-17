@@ -27,6 +27,7 @@ Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå
 | 15 | Testluckor: R6 gränsvärden, avbrutna i `?status=active`, C2-1, mutationstest, C7-4 | Medel | Nej |
 | 16 | Containern kör som root (Dockerfile) | Medel | Nej |
 | 17 | Id i fel format ger 404 i stället för 400 | Låg | Beslutat: ändras inte nu |
+| 18 | R7 saknas: en köpare kan buda över sitt eget ledande bud | Medel | Nej (prioriterat bort före inlämningen) |
 
 ---
 
@@ -70,6 +71,12 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 - **Vad:** `AuctionEndpoints.cs`, `BidEndpoints.cs` och `UserEndpoints.cs` använder route-villkoret `{id:int}`. Ett id som inte är ett heltal, till exempel text, ett decimaltal eller 2147483648 (större än `int`), matchar inte routen och ger 404 Not Found i stället för 400 Bad Request. Se testerna med 2147483648 och fråga 9 i [C4b.md](Testloggar/C4b.md).
 - **Konsekvens:** Klienten kan inte skilja på "auktionen finns inte" och "du skickade ett ogiltigt id". Det ger ingen krasch och är ingen säkerhetsrisk.
 - **Åtgärd:** Ingen nu. Gruppen har beslutat att inte ändra det, eftersom det kräver ändringar i alla endpoints som tar ett id. Det är en känd begränsning.
+
+### 18. R7: en köpare kan buda över sitt eget ledande bud
+- **Vad:** R7 i [regler.md](regler.md) säger att en köpare inte får buda över sitt eget ledande bud. Regeln är inte implementerad, så `POST /api/auctions/{id}/bids` godkänner ett bud från den som redan har det högsta budet.
+- **Konsekvens:** En köpare kan driva upp sitt eget pris. Det drabbar bara köparens egen plånbok och ingen annan skadas, därför nivån Medel.
+- **Varför den inte är åtgärdad:** Gruppen har prioriterat bort den inför inlämningen 18/12.
+- **Åtgärd:** Ingen före inlämningen. Det är en känd begränsning.
 
 ---
 
