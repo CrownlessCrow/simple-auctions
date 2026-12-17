@@ -1,23 +1,14 @@
 # Testplan – inledande testning
 
-Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`) · status för C4a och automatiseringen uppdaterad 7 dec 2026 (Gry)
+Dec 1, 2026 · @Ida · uppdaterad 2 dec 2026 mot koden på `main` (`4cd2d41`) · status för C4a och automatiseringen uppdaterad 7 dec 2026 (Gry) · omstrukturerad efter projektuppgiftens fyra rubriker 17 dec 2026
 
 > Ögonblicksbild. Huvuddelen beskriver läget 2026-12-07. Avsnitt med eget datum gäller det datumet. Aktuell status för reglerna finns i [docs/regler.md](regler.md). Testerna som körs i CI är Postman-filen och xUnit-projekten, se [README](../README.md).
 
-## Syfte och arbetsordning
+## 1. Vad vi verifierar och risker
 
-Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa. Skriver lite här.
+Målet är att gruppen vet vad API:et faktiskt gör, inte vad vi tror att det gör, innan fler kodändringar görs. Testa mot `main` och skriv commit-id i varje testlogg, så att resultaten går att återskapa.
 
-**Vilken commit gäller?** `main` är på `4cd2d41`, men sedan `2422f92` (PR #1–#3 inmergade) har bara dokument tillkommit. Koden är alltså oförändrad och inventeringen nedan gäller för båda. Grenen `feature-listning` (sortering av auktionslistan) är inte mergad, så C7 testar `main` tills den är det. Byter koden på `main` igen: uppdatera inventeringen och skriv det nya commit-id:t i loggarna.
-
-1. **Inventera** – lista endpoints, regler och vad som redan är testat (avsnittet nedan, ca 30 min).
-2. **Utforska** – kör charters i Postman, timeboxat 45–60 min per charter. Paren testar varandras delar.
-3. **Skriv testmanus** – av det som är värt att upprepa, med mallen nedan.
-4. **Välj nivå och automatisera** – avgör per testfall om det blir enhets-, integrations- eller API-test. Ny funktionalitet byggs med TDD.
-
-**Krav kontra VG:** manuell/utforskande testning, testmanus och automatiserade tester på flera nivåer krävs för G. För VG räcker inte fler tester – det är att du kan *motivera* varför ett fall testas på en viss nivå och hur utforskningen ledde fram till testmanus och automatisering. Spara därför spåret: charter → observation → testfall → automatiserat test.
-
-## Inventering
+### Inventering
 
 API:et har 10 endpoints, och automatiserade tester finns i dag för `BidRules` (enhet), `UserRules` (enhet), `AuctionRules` (enhet) och tre integrationstester för `AuctionRepository` (`GetById` med okänt id, `Create` sparar auktionen, sluttid med tidszon läses tillbaka som samma tidpunkt i UTC). Kolumnen *Validering i koden* är vad som står i koden på `main`, inte vad som är verifierat. Fyll i *Utforskad* när ni har testat.
 
@@ -34,9 +25,7 @@ API:et har 10 endpoints, och automatiserade tester finns i dag för `BidRules` (
 | GET | /api/auctions/{id}/bids | Nej | 404 om okänd auktion | – | Delvis: C4b (felaktigt id), C5 |
 | POST | /api/auctions/{id}/bids | Ja | `BidRules`: > 0, max två decimaler, minst högsta bud + 1. Saknar: sluttid, säljare, startpris (se nedan) | `BidRulesTest` (enhet), `BidRepositoryTest` (integration) | Delvis: C4b, C5 |
 
-Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest` (den sista har en tom klass). `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`.
-
-### Budreglerna R1–R6: spec, kod och test
+#### Budreglerna R1–R6: spec, kod och test
 
 Statusen i `regler.md` stämmer inte helt med koden. Det här är läget på `main`:
 
@@ -56,9 +45,26 @@ Mer som syns i koden och som charters bör pröva (hypoteser, inte verifierat):
 - **Tester på API-nivå:** `Program.cs` saknar `public partial class Program` och testprojektet saknar `Microsoft.AspNetCore.Mvc.Testing`. xUnit med testserver kräver därför först en liten ändring. Bara `IAuctionRepository` har ett interface, så `BidRepository` och `UserRepository` går inte att ersätta med NSubstitute i endpointtester utan ett nytt interface.
 - **Död kod:** `UserEndpoints.cs` och `BidRules.cs` innehåller bortkommenterad gammal kod. Det påverkar inte beteendet, men notera det i C6.
 
-Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 1–10, pågående auktioner 1–5 och avslutade 6–10. Seed-användarna kan inte logga in, så registrera egna testkonton via `POST /api/users`.
+Kvarvarande risker och begränsningar: se [docs/Kvarvarande-risker.md](Kvarvarande-risker.md).
 
-## Testcharters
+## 2. Tester och varför
+
+Automatiserade testfall för C4a: se [Automatisering av C4a (7/12)](#automatisering-av-c4a-712).
+
+### Syfte och arbetsordning
+
+1. **Inventera** – lista endpoints, regler och vad som redan är testat (avsnittet ovan, ca 30 min).
+2. **Utforska** – kör charters i Postman, timeboxat 45–60 min per charter. Paren testar varandras delar.
+3. **Skriv testmanus** – av det som är värt att upprepa, med mallen nedan.
+4. **Välj nivå och automatisera** – avgör per testfall om det blir enhets-, integrations- eller API-test. Ny funktionalitet byggs med TDD.
+
+**Krav kontra VG:** manuell/utforskande testning, testmanus och automatiserade tester på flera nivåer krävs för G. För VG räcker inte fler tester – det är att du kan *motivera* varför ett fall testas på en viss nivå och hur utforskningen ledde fram till testmanus och automatisering. Spara därför spåret: charter → observation → testfall → automatiserat test.
+
+### Befintliga testfiler (från Inventering)
+
+Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest` (den sista har en tom klass). `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`.
+
+### Testcharters
 
 Åtta charters täcker hela API:et. En charter är ett uppdrag, inte ett manus: *Utforska \<område> med \<resurser> för att upptäcka \<information>*. Kolumnen *Testas av* följer gruppens fördelning: Ida och Gry testar auktioner och sortering, Martin och Albin testar användare och bud. Grundkoden är given, så alla charters testar kod som ingen i gruppen har skrivit.
 
@@ -75,14 +81,6 @@ Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 1–10,
 
 Fördelning (förslag, 2026-12-01): Ida + Gry ca 165 min (C4a, C4b, C5, C7), Martin + Albin ca 150 min (C1–C3), plus C6 för alla. C4b och C5 handlar om auktionens resultat, därför ligger de hos auktionsparet trots att de använder bud.
 
-**Avvikelser mellan dokument och kod att utgå från i C6:**
-
-- `regler.md` markerar R4 som ⬜ men den är implementerad och enhetstestad.
-- `regler.md` och `testmanus.md` talar om startpris (R3), admin och avbruten auktion, medan README säger att startpriser och adminroller inte finns. Koden har inget av dem.
-- `regler.md` är fortfarande märkt "Väntar på gruppens godkännande".
-- `testmanus.md` TF8 använder auktion 101 som "finns inte". Det stämmer med nuvarande seed-data (id 1–10), men inte om fler än 100 auktioner skapats. Förutsättningen "Auktion 1 finns" gäller bara om seed inte körts. Välj ett id som aldrig finns (t.ex. 999999) eller skriv vilket läge databasen ska ha.
-- `testmanus.md` förväntar 403 för R5 och 400 för R6. Det är en ny specifikation som ännu inte finns i koden.
-
 **Under varje session**, skriv en kort logg direkt (inte i efterhand):
 
 - Datum, vem, commit, charter-ID
@@ -92,37 +90,7 @@ Fördelning (förslag, 2026-12-01): Ida + Gry ca 165 min (C4a, C4b, C5, C7), Mar
 
 C5 och C6 är de som oftast ger stoff till VG-resonemang i rapporten: risker som är svåra att testa och paritet mellan specifikation, kod och tester.
 
-## Status och fynd
-
-Läget 2026-12-07 för C4a, och för vilka fynd som är åtgärdade. Övriga rader är från 2026-12-03. Detaljer, frågor och beslut finns i loggarna.
-
-| Charter | Status | Fynd | Öppna frågor |
-| --- | --- | --- | --- |
-| C1–C3 | Ingen logg ännu | – | – |
-| [C4a](Testloggar/C4a.md) | Klar. Automatisering i Postman pågår (7/12). C4a-2 ska bekräftas | **C4a-1:** ogiltigt datum ger 500, bekräftat igen 7/12 med TF-C4a3 (rött). **C4a-2:** `"name": null` ger 500. **C4a-3, C4a-4:** ingen minsta eller största längd på en auktion. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid. **C4a-6:** fel i testet, löst | 1–6 |
-| [C4b](Testloggar/C4b.md) | Pågår | **C4b-1:** två lika höga bud i testdatan. **C4b-2:** bud på avslutad auktion godkänns och kan byta vinnare (hög prioritet) | 7–9 |
-| [C5](Testloggar/C5.md) | Klar | **C5-1:** samtidiga, lika höga bud godkändes båda i 3 av 12 körningar. Åtgärdat 5/12, integrationstest och mutationstest 15/12 (#36) | 10 (beslutad) |
-| C6 | Ingen logg ännu | – | – |
-| [C7](Testloggar/C7.md) | Ej påbörjad | – | – |
-
-C4b-2 (bud efter sluttid, R6) och C5-1 (samtidiga bud, R4) är åtgärdade i koden i `7ced936` (5/12), och testas av TF-B15 respektive TF-S3 och TF-S5 i Postman. C5-1 har sedan 15/12 också ett integrationstest (`BidRepositoryTest.Create_TenSameBidsAtTheSameTime_OnlyOneIsSaved`), och ett mutationstest visar att både integrationstestet och Postman-testerna blir röda om `FOR UPDATE` tas bort (#36). C4a-1 till C4a-5 och C4b-1 är inte åtgärdade.
-
-### Automatisering av C4a (7/12)
-
-Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. TF-C4a3 ligger i den mappen, och TF-C4a6 ligger i mappen *Utloggad*. Båda körs som vanliga tester i CI. Detaljer och kod finns i [C4a](Testloggar/C4a.md).
-
-| Testfall | Testar | Kontroller | Status |
-| --- | --- | --- | --- |
-| TF-C4a1 Giltig auktion | Grundfallet | Statuskod 201, namn, säljare | Grönt (3 av 3). Kontrollerat att testet kan bli rött |
-| TF-C4a2 SellerId i bodyn ignoreras | Att säljaren tas från sessionen | Statuskod 201, `sellerId` är inte 8 utan den inloggade | Grönt (2 av 2). Kontrollerat att testet kan bli rött |
-| TF-C4a3 Ogiltigt datum | Fynd C4a-1 | Statuskod 400, felmeddelande | Rött, som förväntat: 500. Väntar på rättning av koden |
-| TF-C4a4 Sluttid i det förflutna | Validering av sluttid | Statuskod 400, felmeddelande | Förväntat grönt enligt koden, körningen är inte sparad |
-| TF-C4a5 `"name": null` | Fynd C4a-2 | Statuskod 400, felmeddelande | Bodyn rättad 7/12. Förväntat grönt enligt koden. Blir det grönt kan C4a-2 avskrivas som ej återskapad |
-| TF-C4a6 Skapa auktion utloggad | Behörighet | Inga ännu | Saknar kontroll. `Location`-raden kraschar på 401 |
-
-Testfallen för C4b har också fått kontroller 7/12: TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b4. TF-C4b3b och TF-C4b4 saknar fortfarande kontroller. Detaljer finns i [C4b](Testloggar/C4b.md).
-
-## Mall för testmanus
+### Mall för testmanus
 
 Återanvänd formatet i `docs/testmanus.md` (use case → förutsättningar → steg → testfallstabell), så blir alla manus lika. Lägg till tre kolumner som gör spårbarheten synlig: **Regel**, **Teknik** och **Automatiseras som**.
 
@@ -143,7 +111,7 @@ Testfallstabell (exempel: ditt lösenordsmanus, där gränsvärdena återstår):
 
 Tips: *Faktiskt* skrivs med datum, som i budmanuset ("201 före fix, 400 efter fix (29/11)"). Det är just den historiken som visar TDD-cykeln i rapporten.
 
-## Testnivåer
+### Testnivåer
 
 Välj den lägsta nivå som fortfarande kan upptäcka felet. Ju lägre nivå, desto snabbare och stabilare test – men varje nivå bevisar något de andra inte gör.
 
@@ -158,11 +126,65 @@ Välj den lägsta nivå som fortfarande kan upptäcka felet. Ju lägre nivå, de
 
 När en observation kräver ny kod (t.ex. en regel som saknas) blir den ett rött test först – inte en fix först och ett test sen.
 
-## Kontroll av felmeddelanden (beslutat 2026-12-15)
+### Kontroll av felmeddelanden (beslutat 2026-12-15)
 
 När flera olika fel ger samma statuskod, till exempel 400, kontrollerar testet vad meddelandet säger. Annars kan testet inte se vilket fel som faktiskt inträffade. Vi kollar då att vissa nyckelord finns med i meddelandet `(to.include)` i stället för hela texten, så att testet inte blir rött av ett stavfel eller en omformulering. Om felet är det enda som kan ge den statuskoden räcker det att kolla att det finns ett meddelande. Äldre tester som jämför exakt text får vara kvar som de är.
 
-## Var dokumentationen hamnar
+## 3. Testdata och miljö
+
+**Vilken commit gäller? (läge 2/12)** `main` är på `4cd2d41`, men sedan `2422f92` (PR #1–#3 inmergade) har bara dokument tillkommit. Koden är alltså oförändrad och inventeringen ovan gäller för båda. Grenen `feature-listning` (sortering av auktionslistan) är inte mergad, så C7 testar `main` tills den är det. Byter koden på `main` igen: uppdatera inventeringen och skriv det nya commit-id:t i loggarna.
+
+Testdata: `Database/seed_testdata_simple_auctions.sql` skapar användare 1–10, pågående auktioner 1–5 och avslutade 6–10. Seed-användarna kan inte logga in, så registrera egna testkonton via `POST /api/users`.
+
+Databas, seed och CI: se README, [Köra testerna](../README.md#köra-testerna), och [PIPELINE.md](PIPELINE.md).
+
+## 4. Resultat, avvikelser och begränsningar
+
+Läget 17/12: tabellerna och avvikelselistan nedan visar läget 2–7/12 och är inte uppdaterade. Aktuellt läge finns i [regler.md](regler.md), [testloggarna](Testloggar/) och testresultaten i CI (artifacts).
+
+### Status och fynd
+
+Läget 2026-12-07 för C4a, och för vilka fynd som är åtgärdade. Övriga rader är från 2026-12-03. Detaljer, frågor och beslut finns i loggarna.
+
+| Charter | Status | Fynd | Öppna frågor |
+| --- | --- | --- | --- |
+| C1–C3 | Ingen logg ännu | – | – |
+| [C4a](Testloggar/C4a.md) | Klar. Automatisering i Postman pågår (7/12). C4a-2 ska bekräftas | **C4a-1:** ogiltigt datum ger 500, bekräftat igen 7/12 med TF-C4a3 (rött). **C4a-2:** `"name": null` ger 500. **C4a-3, C4a-4:** ingen minsta eller största längd på en auktion. **C4a-5:** tid utan tidszon tolkas som serverns lokala tid. **C4a-6:** fel i testet, löst | 1–6 |
+| [C4b](Testloggar/C4b.md) | Pågår | **C4b-1:** två lika höga bud i testdatan. **C4b-2:** bud på avslutad auktion godkänns och kan byta vinnare (hög prioritet) | 7–9 |
+| [C5](Testloggar/C5.md) | Klar | **C5-1:** samtidiga, lika höga bud godkändes båda i 3 av 12 körningar. Åtgärdat 5/12, integrationstest och mutationstest 15/12 (#36) | 10 (beslutad) |
+| C6 | Ingen logg ännu | – | – |
+| [C7](Testloggar/C7.md) | Ej påbörjad | – | – |
+
+C4b-2 (bud efter sluttid, R6) och C5-1 (samtidiga bud, R4) är åtgärdade i koden i `7ced936` (5/12), och testas av TF-B15 respektive TF-S3 och TF-S5 i Postman. C5-1 har sedan 15/12 också ett integrationstest (`BidRepositoryTest.Create_TenSameBidsAtTheSameTime_OnlyOneIsSaved`), och ett mutationstest visar att både integrationstestet och Postman-testerna blir röda om `FOR UPDATE` tas bort (#36). C4a-1 till C4a-5 och C4b-1 är inte åtgärdade.
+
+#### Automatisering av C4a (7/12)
+
+Ida + Gry. Testfallen ligger i Postman, mappen *Testfall Skapa auktion*. TF-C4a3 ligger i den mappen, och TF-C4a6 ligger i mappen *Utloggad*. Båda körs som vanliga tester i CI. Detaljer och kod finns i [C4a](Testloggar/C4a.md).
+
+| Testfall | Testar | Kontroller | Status |
+| --- | --- | --- | --- |
+| TF-C4a1 Giltig auktion | Grundfallet | Statuskod 201, namn, säljare | Grönt (3 av 3). Kontrollerat att testet kan bli rött |
+| TF-C4a2 SellerId i bodyn ignoreras | Att säljaren tas från sessionen | Statuskod 201, `sellerId` är inte 8 utan den inloggade | Grönt (2 av 2). Kontrollerat att testet kan bli rött |
+| TF-C4a3 Ogiltigt datum | Fynd C4a-1 | Statuskod 400, felmeddelande | Rött, som förväntat: 500. Väntar på rättning av koden |
+| TF-C4a4 Sluttid i det förflutna | Validering av sluttid | Statuskod 400, felmeddelande | Förväntat grönt enligt koden, körningen är inte sparad |
+| TF-C4a5 `"name": null` | Fynd C4a-2 | Statuskod 400, felmeddelande | Bodyn rättad 7/12. Förväntat grönt enligt koden. Blir det grönt kan C4a-2 avskrivas som ej återskapad |
+| TF-C4a6 Skapa auktion utloggad | Behörighet | Inga ännu | Saknar kontroll. `Location`-raden kraschar på 401 |
+
+Testfallen för C4b har också fått kontroller 7/12: TF-C4b1, TF-C4b2, TF-C4b3a och TF-C4b4. TF-C4b3b och TF-C4b4 saknar fortfarande kontroller. Detaljer finns i [C4b](Testloggar/C4b.md).
+
+**Avvikelser mellan dokument och kod att utgå från i C6 (läge 2/12, flera är lösta, se regler.md):**
+
+- `regler.md` markerar R4 som ⬜ men den är implementerad och enhetstestad.
+- `regler.md` och `testmanus.md` talar om startpris (R3), admin och avbruten auktion, medan README säger att startpriser och adminroller inte finns. Koden har inget av dem.
+- `regler.md` är fortfarande märkt "Väntar på gruppens godkännande".
+- `testmanus.md` TF8 använder auktion 101 som "finns inte". Det stämmer med nuvarande seed-data (id 1–10), men inte om fler än 100 auktioner skapats. Förutsättningen "Auktion 1 finns" gäller bara om seed inte körts. Välj ett id som aldrig finns (t.ex. 999999) eller skriv vilket läge databasen ska ha.
+- `testmanus.md` förväntar 403 för R5 och 400 för R6. Det är en ny specifikation som ännu inte finns i koden.
+
+Kvarvarande risker och begränsningar: se [docs/Kvarvarande-risker.md](Kvarvarande-risker.md).
+
+## Övrigt
+
+### Var dokumentationen hamnar
 
 Allt som är gruppens gemensamma underlag ska ligga i repot, så att det granskas i PR och syns som era individuella bidrag.
 
@@ -177,7 +199,7 @@ Allt som är gruppens gemensamma underlag ska ligga i repot, så att det granska
 
 Commita charter-loggar och manus i egna commits med tydliga meddelanden, t.ex. `Docs: charter C2 registrering, gränsvärden lösenord`.
 
-## Frågor till gruppen
+### Frågor till gruppen
 
 - [ ] Ska vi testa mot en gemensam testdatabas eller var och en lokalt, och vem kör seed-skriptet före en session?
 - [ ] Blir API-testerna Postman/Newman, xUnit med testserver, eller båda?
