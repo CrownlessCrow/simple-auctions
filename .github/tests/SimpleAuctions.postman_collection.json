@@ -1447,6 +1447,80 @@
           "response": []
         },
         {
+          "name": "TF-U2 Hämta annan användare (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-U2: Den andra användaren är inte den inloggade\", () => {\r",
+                  "    pm.expect(pm.environment.get(\"otherUserId\")).to.be.a(\"number\");\r",
+                  "    pm.expect(pm.environment.get(\"otherUserId\")).to.not.eql(pm.environment.get(\"userId\"));\r",
+                  "});\r",
+                  "pm.test(\"TF-U2: Hämta någon annans uppgifter ger 403\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(403);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{otherUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{otherUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-U3 Hämta egna uppgifter (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-U3: Hämta egna uppgifter ger 200\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(200);\r",
+                  "    pm.expect(pm.response.json().id).to.eql(pm.environment.get(\"userId\"));\r",
+                  "    pm.expect(pm.response.json().email).to.eql(pm.environment.get(\"userEmail\").toLowerCase());\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "TF-L2 Fel lösenord",
           "event": [
             {
@@ -1596,7 +1670,7 @@
           "response": []
         },
         {
-          "name": "TF-L10 Spärr efter 5 fel i lössenord",
+          "name": "TF-L10 Spärr efter 5 fel i lösenord",
           "event": [
             {
               "listen": "prerequest",
@@ -3862,6 +3936,141 @@
                 "api",
                 "auctions",
                 "0",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-B11 Belopp som text",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-B11: Belopp som text nekas med 400\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(400);\r",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Ogiltigt innehåll i anropet.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"amount\": \"abc\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{bidAuctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-B12 Trasig JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-B12: Trasig JSON nekas med 400\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(400);\r",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Ogiltigt innehåll i anropet.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"amount\": abc\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{bidAuctionId}}",
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TF-B13 Tom body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TF-B13: Tom body nekas med 400\", () => {\r",
+                  "    pm.expect(pm.response.code).to.equal(400);\r",
+                  "    pm.expect(pm.response.json().message).to.equal(\"Ogiltigt innehåll i anropet.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions/{{bidAuctionId}}/bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{bidAuctionId}}",
                 "bids"
               ]
             }
