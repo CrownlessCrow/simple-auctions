@@ -4,30 +4,32 @@ Läget 2026-12-17, gäller koden på `main` (`61d00ac`).
 
 Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå fel trots gröna tester. Underlaget är koden, [regler.md](regler.md), [PIPELINE.md](PIPELINE.md) och [Analys.md](Analys.md). Siffror och påståenden om kod är kontrollerade mot `main`. Sådant som bara är hämtat från äldre dokument är markerat.
 
-**Skala:** Hög = kan ge fel resultat för användare eller stoppa leveransen. Medel = fel under vissa förhållanden. Låg = kvalitet eller underhåll.
+**Skala:** Prioritet = sannolikhet × konsekvens (båda 1–3): 1–2 Låg, 3–4 Medel, 6–9 Hög. Skalorna för sannolikhet och konsekvens står ovanför tabellen.
 
 ## Sammanfattning
 
-| # | Risk | Nivå | Åtgärd klar? |
-|---|---|---|---|
-| 1 | (Åtgärdad, se nedan) | – | Ja (PR #44) |
-| 2 | Minsta och längsta auktionstid (A3, A4) är inte inkopplade i endpointen | Hög | Nej |
-| 3 | Inloggningsspärren går att använda mot andra användare och försvinner vid omstart | Hög | Nej |
-| 4 | Sessioner ligger i serverns minne | Medel | Nej |
-| 5 | Admin kan bara skapas direkt i databasen | Låg | Nej |
-| 6 | 403 för annans användaruppgifter testas inte i Postman | Medel | Nej |
-| 7 | Kategori (L3) och sortering på pris eller budstatus saknas | Låg | Nej |
-| 8 | Databasändringar görs för hand före deploy | Hög | Delvis (manuell kontroll) |
-| 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | Medel | Nej |
-| 10 | Produktionsmiljön: gratisnivå och öppen databasserver | Medel | Nej |
-| 11 | Inget skydd mot överbelastning eller automatiska anrop | Medel | Nej |
-| 12 | Auktionsdelen har tunnare skydd i CI än budgivningen | Medel | Oklart, se nedan |
-| 13 | Dokumentationen säger emot koden på flera ställen | Medel | Nej |
-| 14 | Tidsberoende testdata | Låg | Nej |
-| 15 | Testluckor: R6 gränsvärden, avbrutna i `?status=active`, C2-1, mutationstest, C7-4 | Medel | Nej |
-| 16 | Containern kör som root (Dockerfile) | Medel | Nej |
-| 17 | Id i fel format ger 404 i stället för 400 | Låg | Beslutat: ändras inte nu |
-| 18 | R7 saknas: en köpare kan buda över sitt eget ledande bud | Medel | Nej (prioriterat bort före inlämningen) |
+Varje risk som inte är åtgärdad har en sannolikhet (1 = osannolik, 2 = möjlig, 3 = trolig) och en konsekvens (1 = liten, 2 = märkbar, 3 = allvarlig). Prioriteten är sannolikhet × konsekvens: 1–2 är Låg, 3–4 Medel och 6–9 Hög.
+
+| # | Risk | Sannolikhet | Konsekvens | Prioritet | Koppling | Åtgärd klar? |
+|---|---|---|---|---|---|---|
+| 1 | (Åtgärdad, se nedan) | – | – | – | – | Ja (PR #44) |
+| 2 | Minsta och längsta auktionstid (A3, A4) är inte inkopplade i endpointen | 3 | 2 | 6 Hög | C4a-3, C4a-4 (A3, A4), [C4a.md](Testloggar/C4a.md) | Nej |
+| 3 | Inloggningsspärren går att använda mot andra användare och försvinner vid omstart | 2 | 2 | 4 Medel | [C3.md](Testloggar/C3.md) | Nej |
+| 4 | Sessioner ligger i serverns minne | 3 | 1 | 3 Medel | – | Nej |
+| 5 | Admin kan bara skapas direkt i databasen | 2 | 1 | 2 Låg | – | Nej |
+| 6 | 403 för annans användaruppgifter testas inte i Postman | 2 | 3 | 6 Hög | TF-U1 (testar bara 401) | Nej |
+| 7 | Kategori (L3) och sortering på pris eller budstatus saknas | 1 | 2 | 2 Låg | L3 ([regler.md](regler.md)), C7-04 | Nej |
+| 8 | Databasändringar görs för hand före deploy | 3 | 3 | 9 Hög | – | Delvis (manuell kontroll) |
+| 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | 2 | 2 | 4 Medel | L4, R4 (C5-1) | Nej |
+| 10 | Produktionsmiljön: gratisnivå och öppen databasserver | 2 | 2 | 4 Medel | – | Nej |
+| 11 | Inget skydd mot överbelastning eller automatiska anrop | 2 | 2 | 4 Medel | [C3.md](Testloggar/C3.md) | Nej |
+| 12 | Auktionsdelen har tunnare skydd i CI än budgivningen | 2 | 2 | 4 Medel | [C4a.md](Testloggar/C4a.md), [C4b.md](Testloggar/C4b.md) | Oklart, se nedan |
+| 13 | Dokumentationen säger emot koden på flera ställen | 3 | 1 | 3 Medel | C7-4 | Nej |
+| 14 | Tidsberoende testdata | 3 | 1 | 3 Medel | [C1.md](Testloggar/C1.md) | Nej |
+| 15 | Testluckor: R6 gränsvärden, avbrutna i `?status=active`, C2-1, mutationstest, C7-4 | 2 | 2 | 4 Medel | C2-1, C7-4, R6, S3, L2 | Nej |
+| 16 | Containern kör som root (Dockerfile) | 1 | 2 | 2 Låg | – | Nej |
+| 17 | Id i fel format ger 404 i stället för 400 | 2 | 1 | 2 Låg | fråga 9 i [C4b.md](Testloggar/C4b.md) | Beslutat: ändras inte nu |
+| 18 | R7 saknas: en köpare kan buda över sitt eget ledande bud | 3 | 1 | 3 Medel | R7 ([regler.md](regler.md)) | Nej (prioriterat bort före inlämningen) |
 
 ---
 

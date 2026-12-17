@@ -45,6 +45,16 @@ Mer som syns i koden och som charters bör pröva (hypoteser, inte verifierat):
 - **Tester på API-nivå:** `Program.cs` saknar `public partial class Program` och testprojektet saknar `Microsoft.AspNetCore.Mvc.Testing`. xUnit med testserver kräver därför först en liten ändring. Bara `IAuctionRepository` har ett interface, så `BidRepository` och `UserRepository` går inte att ersätta med NSubstitute i endpointtester utan ett nytt interface.
 - **Död kod:** `UserEndpoints.cs` och `BidRules.cs` innehåller bortkommenterad gammal kod. Det påverkar inte beteendet, men notera det i C6.
 
+### Riskmatris
+
+Siffrorna är risknummer i [Kvarvarande-risker.md](Kvarvarande-risker.md), där detaljer och åtgärder finns. Prioritet = sannolikhet × konsekvens: 1–2 Låg, 3–4 Medel, 6–9 Hög. Risk 1 är åtgärdad och ingår inte.
+
+| Sannolikhet ↓ / Konsekvens → | 1 Liten | 2 Märkbar | 3 Allvarlig |
+| --- | --- | --- | --- |
+| **3 Trolig** | 4, 13, 14, 18 | 2 | 8 |
+| **2 Möjlig** | 5, 17 | 3, 9, 10, 11, 12, 15 | 6 |
+| **1 Osannolik** | – | 7, 16 | – |
+
 Kvarvarande risker och begränsningar: se [docs/Kvarvarande-risker.md](Kvarvarande-risker.md).
 
 ## 2. Tester och varför
