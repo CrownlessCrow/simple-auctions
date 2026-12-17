@@ -169,6 +169,8 @@ Följderna:
 - **Gränsfallet med lika höga bud skiljer sig.** Lokalt ligger det på en avslutad auktion (10), i CI på en pågående (110).
 - **Schemat finns två gånger.** Ändras en tabell måste båda `init.sql` ändras, annars testar CI ett annat schema än det vi kör lokalt.
 
+**Beslut (2026-12-16, gruppen):** CI behåller sin egen fil, `.github/database/init.sql`, och kör inte den lokala seeden. Postman-testerna bygger på de fasta id:na i CI-datan. Hur man kör testerna lokalt mot samma data står i [README](../README.md), *Köra testerna*. Båda `init.sql` måste fortfarande ändras samtidigt när en tabell ändras.
+
 **2. Seed-skriptet kan inte alltid köras om.** Skriptet säger att det kan köras om, eftersom det bara raderar sina egna id. Men om någon har lagt bud via API:et på auktion 1–10, till exempel med Postman, pekar de buden (id 22 och uppåt) på seed-auktionerna. Då stoppar databasen raderingen av auktionerna med ett fel om främmande nyckel (foreign key). `reset.sql` har inte det problemet, eftersom den raderar hela databasen. Använd därför alltid `reset.sql` före en testkörning.
 
 **3. Auktion 5 slutar tre timmar efter återställningen.** Den är bra för att testa tidsgränser, men ett test som räknar med att den pågår blir fel efter tre timmar. Återställ databasen direkt före en testkörning, inte i början av dagen.
@@ -265,7 +267,7 @@ Det här är en del av punkten "Ändra koden med flit och visa att ett test hitt
 
 **Vad testerna inte visar:**
 - **Att API:et använder regeln.** Endpointen har kvar sin egen kontroll. Ett API-test som visar att en sluttid om 1 sekund ger 400 behövs när endpointen har ändrats.
-- **Att årsregeln fungerar.** Med regeln om högst 1 månad kan en sluttid före år 1000 aldrig nå årsregeln. Testet för år 999 blir grönt, men det är någon av de andra reglerna som nekar. Ett grönt test visar alltså bara att *något* nekade, inte *vilken* regel. Gruppen bör ta ställning till om årsregeln ska tas bort.
+- **Att årsregeln fungerar.** Med regeln om högst 1 månad kan en sluttid före år 1000 aldrig nå årsregeln. Testet för år 999 blir grönt, men det är någon av de andra reglerna som nekar. Ett grönt test visar alltså bara att *något* nekade, inte *vilken* regel. Gruppen bör ta ställning till om årsregeln ska tas bort. **Beslutat 2026-12-16:** regeln behålls (fråga 19 i [C4a](Testloggar/C4a.md)). Ordningen rättades i PR #24, så testet kontrollerar nu rätt regel.
 - **Fel i datumformatet (C4a-1).** Det felet uppstår när JSON-bodyn läses in, innan någon valideringskod körs, och kan därför inte enhetstestas.
 
 **Påverkan framåt.** När endpointen börjar använda `AuctionRules` ger Postman-anrop med sluttider långt fram, till exempel `2030-01-01`, 400 i stället för 201. Samma gäller det hårdkodade datumet i *C5 Samtidiga bud*. De behöver en sluttid mellan 1 dag och 1 månad från nu, till exempel räknad i ett pre-request script.
@@ -386,7 +388,7 @@ I prioritetsordning:
 
 1. **Lägg till kontroller i Postman-testfallen för auktioner** och rätta bodyn i C4a-03 och C4a-05. C4a-03 och C4a-05 blir då röda tills C4a-1 och C4a-2 är rättade. Det är rött test först, och sedan rättning, som testplanen kräver. **Påbörjat 7/12** med C4a-01 och C4a-02.
 2. **Gör Postman-testerna oberoende av testdatan.** Låt *Setup* skapa egen användare och auktion i stället för att använda `luffy`, auktion 1, 106, 111 och 113. Då fungerar samlingen både lokalt och i CI. Den avslutade auktionen till TF-B15 behöver fortfarande komma från seed.
-3. **En källa till testdata.** Låt CI köra `SimpleAuctions/Database/init.sql` och seed-skriptet, i stället för en egen kopia.
+3. ~~**En källa till testdata.** Låt CI köra `SimpleAuctions/Database/init.sql` och seed-skriptet, i stället för en egen kopia.~~ **Beslutat 2026-12-16:** görs inte. CI behåller bara `.github/database/init.sql`, se problem 1 under *Analys av testdatan*.
 4. **Byt det hårdkodade datumet** i *Skapa auktion* mot `{{futureTime}}`.
 5. **Integrationstester i `BidRepositoryTest.cs`:** R6 med gränsvärdena (1 sekund före och exakt sluttid) och samtidiga bud med `Task.WhenAll`, upprepat många gånger. **Samtidiga bud klart 15/12** (#36): 10 bud samtidigt, plus mutationstest som visar att testet blir rött utan `FOR UPDATE`.
 6. **Uppdatera dokumentationen:** R4 och R6 i `regler.md`, status för C4b-2 och C5-1, beslut i fråga 10, och inventeringen i testplanen. **C5-1 och fråga 10 klart 15/12** (#36), R4 och R6 i `regler.md` i #41.
