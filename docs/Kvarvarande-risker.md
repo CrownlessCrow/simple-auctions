@@ -141,6 +141,21 @@ Kontrollerade mot koden och testerna på `main`:
 
 ---
 
+## Säkerhetsåtgärder som är gjorda
+
+- **Lösenord:** måste vara 8–128 tecken, annars nekas registreringen. Det var ett säkerhetsfynd, eftersom lösenordet "1" godkändes, och rättades med TDD (PR #2, `Rules/UserRules.cs`). Lösenorden sparas aldrig i klartext, utan hashas med ASP.NET Cores `PasswordHasher` (registreras i `Program.cs`, används i `UserEndpoints.cs`).
+- **Inloggningsspärr:** efter 5 misslyckade försök svarar API:et 429, så att det blir svårare att gissa lösenord (PR #16, `Rules/LoginRules.cs` och `AuthEndpoints.cs`). Räknaren nollställs vid rätt lösenord. Spärrens svagheter finns i risk 3.
+- **Samma felmeddelande vid fel inloggning:** svaret är 401 med "Fel e-post eller lösenord.", oavsett om e-posten saknas eller lösenordet är fel (PR #43, `AuthEndpoints.cs`). Det gör det svårare att ta reda på vilka e-postadresser som finns. Registreringen avslöjar det fortfarande, eftersom en upptagen e-post ger 409 med "E-postadressen är redan registrerad."
+- **Sessionscookie:** har `HttpOnly`, så att skript i webbläsaren inte kan läsa den, `SameSite=Strict`, så att den inte skickas med från andra webbplatser, och `Secure` utanför utvecklingsmiljön, så att den bara skickas över HTTPS. Sessionen upphör efter 30 minuters inaktivitet (`Program.cs`). Var sessionerna lagras beskrivs i risk 4.
+- **Behörighet:** den som är utloggad får 401 med ett meddelande, och den som hämtar någon annans användaruppgifter får 403 (`UserEndpoints.cs`). Bara admin (`is_admin`) får avbryta en auktion (PR #33, `Rules/AdminRules.cs` och `AuctionEndpoints.cs`). Säljaren får inte buda på sin egen auktion (PR #44, `BidRepository.cs`).
+- **Skydd mot SQL-injektion:** `sort` översätts till fasta kolumnnamn i en `switch` i `AuctionRepository.GetAll`, så text från användaren kommer aldrig in i SQL-frågan. Värden från anropet, till exempel id, namn och belopp, skickas som parametrar i alla repositories.
+- **Hemligheter utanför källkoden:** lösenordet till testdatabasen i CI ligger i GitHub Secrets (PR #21, `test.yml`). Render-nycklarna `RENDER_DEPLOY_HOOK_URL` och `RENDER_API_KEY` ligger också där och når deploy-workflowen med `secrets: inherit` (PR #34, `test.yml` och `deploy.yml`). Produktionsdatabasens anslutningssträng finns bara som miljövariabel i Render.
+- **Kontroller i pipelinen:** Gitleaks söker efter läckta hemligheter i hela git-historiken, CodeQL gör statisk kodanalys, och dependency gaten (NU1900–NU1905) stoppar leveransen om ett paket har en känd sårbarhet eller om kontrollen inte kunde göras (`test.yml`). Att gaten stoppar hela kedjan är bevisat i PR #58. Se [PIPELINE.md](PIPELINE.md).
+
+Det som inte är åtgärdat inom säkerhet finns i risk 3, 4, 10, 11 och 16.
+
+---
+
 ## Det som inte är en risk längre
 
 Följande var öppna tidigare och är åtgärdade och testade på `main`:
