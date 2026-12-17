@@ -16,7 +16,7 @@ Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå
 | 4 | Sessioner ligger i serverns minne | Medel | Nej |
 | 5 | Admin kan bara skapas direkt i databasen | Låg | Nej |
 | 6 | 403 för annans användaruppgifter testas inte i Postman | Medel | Nej |
-| 7 | Kategori (L3) och sortering på pris eller budstatus saknas | Låg | Beslutat: byggs inte (kategori 14/12), avvaktas (sortering 16/12) |
+| 7 | Kategori (L3) saknas | Låg | Beslutat: byggs inte (kategori 14/12). Sortering på pris och budstatus avvaktades 16/12 men byggdes 17/12 (L12, L13, #59) |
 | 8 | Databasändringar görs för hand före deploy | Hög | Delvis (manuell kontroll) |
 | 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | Medel | Nej |
 | 10 | Produktionsmiljön: gratisnivå och öppen databasserver | Medel | Nej |
@@ -60,11 +60,13 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 - **Konsekvens:** Åtkomstkontrollen kan tas bort eller brytas utan att CI blir rött. Det är en säkerhetsregel, så felet skulle visa sig först när någon utnyttjar det.
 - **Åtgärd:** Lägg till ett test som loggar in som användare A och hämtar användare B:s id, och förväntar 403. Kontrollera också att den egna användaren ger 200.
 
-### 7. Saknade funktioner: kategori och sortering
+### 7. Saknade funktioner: kategori (sortering åtgärdad 2026-12-17)
 - **Kategori (L3):** Auktioner har ingen kategori och listan kan inte filtreras på `?category=`. Gruppen beslutade 2026-12-14 att inte bygga det (⛔ i [regler.md](regler.md)), och det är en känd begränsning. C7-04 kördes manuellt och finns inte i samlingen i repot.
 - **Sortering:** `AuctionRepository.cs` sorterar bara på `name`, `endTime` och id. Sortering på pris eller budstatus finns inte. Gruppen beslutade 2026-12-16 att avvakta och inte bygga det nu, eftersom uppgiften bara ger pris och budstatus som exempel på faktorer. Beslutet står i [regler.md](regler.md), *Lista auktioner*.
-- **Konsekvens:** Båda är beslutade avgränsningar. Listan kan sorteras på namn och sluttid (L4–L9), men en användare kan inte få de billigaste eller dyraste auktionerna först.
-- **Åtgärd:** Ingen nu. Ska sorteringen byggas senare behövs först en regel i regler.md.
+- **Uppdatering 2026-12-17:** sortering på pris (`?sort=price`, L12) och budstatus (`?sort=bids`, L13) är byggd i #59 med TDD, så sortering är inte längre en risk.
+- **Konsekvens:** Kategori är en beslutad avgränsning. Listan kan sorteras på namn, sluttid, pris och budstatus (L4–L13), så en användare kan få de billigaste auktionerna, eller de med flest bud, först.
+- **Åtgärd:** Ingen. Det enda som är kvar som risk i den här punkten är kategori.
+
 
 ### 17. Id i fel format ger 404 i stället för 400
 - **Vad:** `AuctionEndpoints.cs`, `BidEndpoints.cs` och `UserEndpoints.cs` använder route-villkoret `{id:int}`. Ett id som inte är ett heltal, till exempel text, ett decimaltal eller 2147483648 (större än `int`), matchar inte routen och ger 404 Not Found i stället för 400 Bad Request. Se testerna med 2147483648 och fråga 9 i [C4b.md](Testloggar/C4b.md).
@@ -162,8 +164,7 @@ Följande var öppna tidigare och är åtgärdade och testade på `main`:
 - Säljaren kan inte längre buda på sin egen auktion (R5, tidigare risk 1). `BidRepository` jämför köparen med `seller_id` och nekar med `BidRules.OwnAuctionError`, som ger 403. Mergad 2026-12-16 (PR #44), med integrationstestet `Create_SellerBidsOnOwnAuction_IsRejected` och TF-B10 i Postman.
 - Samtidiga lika höga bud (R4). `BidRepository` låser auktionsraden med `FOR UPDATE`, och det finns integrationstest. Mutationstestet kördes lokalt och körs inte i CI (se risk 15).
 - Startpris (R3), med `start_price` i databasen, enhetstester, integrationstester och Postman-test.
-- Sortering på namn och sluttid är skyddad mot SQL-injektion. Bara `name` och `endTime` översätts till kolumner.
-- 401-svar utan meddelande, och trasig JSON, ger nu ett `message`.
+- Sortering på namn, sluttid, pris och budstatus är skyddad mot SQL-injektion. Bara `name`, `endTime`, `price` och `bids` översätts, och de blir fasta SQL-uttryck i koden.
 
 ## Om projektet fortsatte
 

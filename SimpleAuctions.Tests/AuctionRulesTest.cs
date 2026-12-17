@@ -143,6 +143,12 @@ public class AuctionRulesTest
     [InlineData("endTime", AuctionSort.EndTime)]
     [InlineData("endtime", AuctionSort.EndTime)] // L6
     [InlineData("ENDTIME", AuctionSort.EndTime)] // L6
+    [InlineData("price", AuctionSort.Price)]     // L12
+    [InlineData("Price", AuctionSort.Price)]     // L12, jfr L6
+    [InlineData("PRICE", AuctionSort.Price)]     // L12, jfr L6
+    [InlineData("bids", AuctionSort.Bids)]       // L13
+    [InlineData("Bids", AuctionSort.Bids)]       // L13, jfr L6
+    [InlineData("BIDS", AuctionSort.Bids)]       // L13, jfr L6
     [InlineData("", AuctionSort.Id)]             // L8, ?sort=
     [InlineData(null, AuctionSort.Id)]           // L8, ingen sort alls
     public void TryParseSort_ReturnsTrue_WhenSortIsAllowed(string? sort, AuctionSort expected)
