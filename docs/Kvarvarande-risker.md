@@ -164,8 +164,7 @@ Följande var öppna tidigare och är åtgärdade och testade på `main`:
 - Säljaren kan inte längre buda på sin egen auktion (R5, tidigare risk 1). `BidRepository` jämför köparen med `seller_id` och nekar med `BidRules.OwnAuctionError`, som ger 403. Mergad 2026-12-16 (PR #44), med integrationstestet `Create_SellerBidsOnOwnAuction_IsRejected` och TF-B10 i Postman.
 - Samtidiga lika höga bud (R4). `BidRepository` låser auktionsraden med `FOR UPDATE`, och det finns integrationstest. Mutationstestet kördes lokalt och körs inte i CI (se risk 15).
 - Startpris (R3), med `start_price` i databasen, enhetstester, integrationstester och Postman-test.
-- Sortering på namn och sluttid är skyddad mot SQL-injektion. Bara `name` och `endTime` översätts till kolumner.
-- 401-svar utan meddelande, och trasig JSON, ger nu ett `message`.
+- Sortering på namn, sluttid, pris och budstatus är skyddad mot SQL-injektion. Bara `name`, `endTime`, `price` och `bids` översätts, och de blir fasta SQL-uttryck i koden.
 
 ## Om projektet fortsatte
 
