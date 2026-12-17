@@ -116,7 +116,7 @@ Statusen nedan gäller koden på `main` i dag. Den skiljer sig från testloggarn
 | C4b-1 | Två lika höga bud i testdatan | Avsiktligt gränsfall i seed (auktion 10) | – | Ej åtgärdat |
 | C4b-2 | Bud på avslutad auktion godkänns och byter vinnare | **Åtgärdat i `7ced936`** | TF-B15 (API) | Ej åtgärdat, behöver uppdateras |
 | C5-1 | Samtidiga lika höga bud godkänns båda | **Åtgärdat i `7ced936`** | TF-S3 och TF-S5 (API), integrationstest 15/12 (#36) | Uppdaterat 15/12 (#36) |
-| C7-1 | Listan visar avslutade auktioner, och `?status=active` ignoreras | **Beslutat 9/12:** en lista med alla och en lista med bara aktiva (fråga 11, regel L2). Inte byggt | C7-01b och C7-03 (Postman), röda med avsikt | Beslutat, ej byggt |
+| C7-1 | Listan visar avslutade auktioner, och `?status=active` ignoreras | **Beslutat 9/12:** en lista med alla och en lista med bara aktiva (fråga 11, regel L2). Byggt i PR #32 (`?status=active`) | C7-01b (sluttiden) och C7-03 (starttid och avbrutna) i Postman, gröna | Åtgärdat |
 | C7-2 | Felaktiga parametrar ignoreras tyst och ger 200 OK, till exempel `?sort=Name` och `?sort=hack` | **Beslutat 9/12:** skiftläget ska inte spela roll (regel L6), och okända värden ger 400 med meddelande (regel L7). Inte byggt | C7 (utforskande), C7-11 till C7-14 och C7-18 (Postman), röda med avsikt | Beslutat, ej byggt |
 | C7-3 | Å, Ä och Ö sorteras som A och O | **Bugg.** Beslutat 9/12 att svensk ordning ska gälla (regel L4). Orsak: databasens sorteringsregel `utf8mb4_unicode_ci` | C7-20 (utforskande), C7-09 (Postman), rött | Ej åtgärdat |
 | C7-4 | Ingen bestämd ordning vid lika sluttid | **Beslutat 9/12:** samma sluttid sorteras på id (regel L5). Inte byggt, koden behöver `ORDER BY end_time, id` | C7-10 (utforskande) | Ej åtgärdat |
@@ -330,7 +330,7 @@ Kvar att besluta: fråga 14 (standardordningen), 17 (fälten i listan), detaljer
 | Request | Kontrollerar | Förväntat i dag, och uppmätt 9/12 där det finns |
 |---|---|---|
 | C7-01 Lista alla | Status, lista, exakt fyra fält, UTC. Sparar första auktionen åt C7-05 | Grönt. **Uppmätt:** scriptfel i testet för UTC, rättat, ska köras om |
-| C7-01b, C7-03 Lista aktiva | Bara auktioner med sluttid efter nu (L2) | Rött med avsikt. **Uppmätt:** C7-03 rött, `auktion 1 är avslutad` |
+| C7-01b, C7-03 Lista aktiva | C7-01b: bara auktioner med sluttid efter nu (L2). C7-03: ingen avbruten auktion, och starttid saknas eller är före nu (L2) | Gröna sedan PR #32. 9/12 var C7-03 rött, `auktion 1 är avslutad` |
 | C7-02, C7-10 Sortera på sluttid | Stigande sluttid, samma sluttid i id-ordning (L5) | Rött på `main`, grönt i `feature-listning`. **Uppmätt:** C7-02 rött på `main` |
 | C7-04 Kategori | Bara kategorin `musik`, och minst en auktion (L3) | Rött med avsikt. **Uppmätt:** rött, `expected undefined to deeply equal 'musik'` |
 | C7-05 Visa en auktion | Samma värden som i listan, fler fält, `ended` stämmer med sluttiden | Grönt. **Uppmätt:** grönt ensam, rött i Run folder på grund av fel URL, rättat |
@@ -345,12 +345,12 @@ Kvar att besluta: fråga 14 (standardordningen), 17 (fälten i listan), detaljer
 | C7-19 `order=desc` | Aldrig fallande ordning (L9) | Rött på `main`, grönt i `feature-listning` |
 | C7-20 Skapa auktion med Å, Ä eller Ö | 201, namnet sparas exakt, och svensk ordning med `?sort=name` (L4). Pre-request loggar in och räknar fram sluttiden | **Uppmätt:** grönt, alla tre testerna, efter att scriptfelet rättats. Testet för ordningen är **grönt av fel skäl**, se nedan |
 
-**Två körningar med Run folder, 9/12.** Den första visade 8 gröna och 4 röda tester. Tre av de röda var röda med avsikt (C7-02, C7-03, C7-04), och det fjärde var ett fel i testet (C7-01). Efter rättningarna av C7-01, C7-05, C7-08 och C7-20 gav den andra körningen 49 tester. Exakt **12 requester är röda, alla med avsikt**:
+**Två körningar med Run folder, 9/12.** Den första visade 8 gröna och 4 röda tester. Tre av de röda var röda med avsikt (C7-02, C7-03, C7-04), och det fjärde var ett fel i testet (C7-01). C7-03 är grönt sedan PR #32. Efter rättningarna av C7-01, C7-05, C7-08 och C7-20 gav den andra körningen 49 tester. Exakt **12 requester är röda, alla med avsikt**:
 - **Sortering:** C7-02, C7-09, C7-10, C7-11, C7-12 och C7-19, eftersom API:et kör koden från `main`, där `sort` ignoreras.
 - **Okända värden:** C7-13, C7-14, C7-16 och C7-18 ger 200 i stället för 400 (L7).
-- **Filter:** C7-03 (status) och C7-04 (kategori).
+- **Filter:** C7-03 (status, grönt sedan PR #32) och C7-04 (kategori).
 
-Alla andra är gröna. Det betyder att alla röda tester nu är röda av rätt skäl, och att de beskriver kod som inte är byggd. **C7-01b saknas i Postman.** Mappen har bara C7-03 för listan med aktiva, så C7-01b behöver läggas till.
+Alla andra är gröna. Det betyder att alla röda tester nu är röda av rätt skäl, och att de beskriver kod som inte är byggd. C7-01b lades till i samlingen 2026-12-15. Både C7-01b (sluttiden) och C7-03 (starttid och avbrutna) finns i Postman och är gröna.
 
 ### Vad som var lärorikt
 
