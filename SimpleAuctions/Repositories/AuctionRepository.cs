@@ -14,10 +14,14 @@ public class AuctionRepository(IConfiguration configuration) : IAuctionRepositor
         // Bara fasta kolumnnamn kommer in i SQL-frågan, aldrig text från användaren.
         // Namn sorteras i svensk ordning, Å, Ä och Ö efter Z (regel L4).
         // Vid lika namn eller sluttid kommer lägst id först (regel L5).
-        string orderBy = sort switch
+              string orderBy = sort switch
         {
             AuctionSort.Name => "name COLLATE utf8mb4_sv_0900_ai_ci, id",
             AuctionSort.EndTime => "end_time, id",
+            // L12: pris = högsta budet, annars startpriset. Fast SQL-text, inget från användaren.
+            AuctionSort.Price => "COALESCE((SELECT MAX(b.amount) FROM bids b WHERE b.auction_id = auctions.id), start_price), id",
+            // L13: budstatus = antal bud, flest först. Fast SQL-text, inget från användaren.
+            AuctionSort.Bids => "(SELECT COUNT(*) FROM bids b WHERE b.auction_id = auctions.id) DESC, id",
             _ => "id"
         };
 

@@ -1,6 +1,6 @@
 # Kvarvarande risker
 
-Läget 2026-12-17, gäller koden på `main` (`61d00ac`).
+Läget 2026-12-17, gäller koden på `main` (`4b718a7`).
 
 Dokumentet samlar det som är känt men inte åtgärdat, och sådant som kan gå fel trots gröna tester. Underlaget är koden, [regler.md](regler.md), [PIPELINE.md](PIPELINE.md) och [Analys.md](Analys.md). Siffror och påståenden om kod är kontrollerade mot `main`. Sådant som bara är hämtat från äldre dokument är markerat.
 
@@ -18,7 +18,7 @@ Varje risk som inte är åtgärdad har en sannolikhet (1 = osannolik, 2 = möjli
 | 4 | Sessioner ligger i serverns minne | 3 | 1 | 3 Medel | – | Nej |
 | 5 | Admin kan bara skapas direkt i databasen | 2 | 1 | 2 Låg | – | Nej |
 | 6 | 403 för annans användaruppgifter testas inte i Postman | 2 | 3 | 6 Hög | TF-U1 (testar bara 401) | Nej |
-| 7 | Kategori (L3) och sortering på pris eller budstatus saknas | 1 | 2 | 2 Låg | L3 ([regler.md](regler.md)), C7-04 | Beslutat: byggs inte (kategori 14/12), avvaktas (sortering 16/12) |
+| 7 | Kategori (L3) saknas | 1 | 2 | 2 Låg | L3 ([regler.md](regler.md)), C7-04 | Beslutat: byggs inte (kategori 14/12). Sortering på pris och budstatus avvaktades 16/12 men byggdes 17/12 (L12, L13, #59) |
 | 8 | Databasändringar görs för hand före deploy | 3 | 3 | 9 Hög | – | Delvis (manuell kontroll) |
 | 9 | Testdatabasen i CI och produktionsdatabasen kan glida isär | 2 | 2 | 4 Medel | L4, R4 (C5-1) | Nej |
 | 10 | Produktionsmiljön: gratisnivå och öppen databasserver | 2 | 2 | 4 Medel | – | Nej |
@@ -63,11 +63,12 @@ Spärren finns i `AuthEndpoints.cs` (`FailedAttempts`, 5 försök, svar 429). De
 - **Konsekvens:** Åtkomstkontrollen kan tas bort eller brytas utan att CI blir rött. Det är en säkerhetsregel, så felet skulle visa sig först när någon utnyttjar det.
 - **Åtgärd:** Lägg till ett test som loggar in som användare A och hämtar användare B:s id, och förväntar 403. Kontrollera också att den egna användaren ger 200.
 
-### 7. Saknade funktioner: kategori och sortering
+### 7. Saknade funktioner: kategori (sortering åtgärdad 2026-12-17)
 - **Kategori (L3):** Auktioner har ingen kategori och listan kan inte filtreras på `?category=`. Gruppen beslutade 2026-12-14 att inte bygga det (⛔ i [regler.md](regler.md)), och det är en känd begränsning. C7-04 kördes manuellt och finns inte i samlingen i repot.
-- **Sortering:** `AuctionRepository.cs` sorterar bara på `name`, `endTime` och id. Sortering på pris eller budstatus finns inte. Gruppen beslutade 2026-12-16 att avvakta och inte bygga det nu, eftersom uppgiften bara ger pris och budstatus som exempel på faktorer. Beslutet står i [regler.md](regler.md), *Lista auktioner*.
-- **Konsekvens:** Båda är beslutade avgränsningar. Listan kan sorteras på namn och sluttid (L4–L9), men en användare kan inte få de billigaste eller dyraste auktionerna först.
-- **Åtgärd:** Ingen nu. Ska sorteringen byggas senare behövs först en regel i regler.md.
+- **Uppdatering 2026-12-17:** sortering på pris (`?sort=price`, L12) och budstatus (`?sort=bids`, L13) är byggd i #59 med TDD, så sortering är inte längre en risk.
+- **Konsekvens:** Kategori är en beslutad avgränsning. Listan kan sorteras på namn, sluttid, pris och budstatus (L4–L13), så en användare kan få de billigaste auktionerna, eller de med flest bud, först.
+- **Åtgärd:** Ingen. Det enda som är kvar som risk i den här punkten är kategori.
+
 
 ### 17. Id i fel format ger 404 i stället för 400
 - **Vad:** `AuctionEndpoints.cs`, `BidEndpoints.cs` och `UserEndpoints.cs` använder route-villkoret `{id:int}`. Ett id som inte är ett heltal, till exempel text, ett decimaltal eller 2147483648 (större än `int`), matchar inte routen och ger 404 Not Found i stället för 400 Bad Request. Se testerna med 2147483648 och fråga 9 i [C4b.md](Testloggar/C4b.md).
@@ -150,13 +151,28 @@ Kontrollerade mot koden och testerna på `main`:
 
 ---
 
+## Säkerhetsåtgärder som är gjorda
+
+- **Lösenord:** måste vara 8–128 tecken, annars nekas registreringen. Det var ett säkerhetsfynd, eftersom lösenordet "1" godkändes, och rättades med TDD (PR #2, `Rules/UserRules.cs`). Lösenorden sparas aldrig i klartext, utan hashas med ASP.NET Cores `PasswordHasher` (registreras i `Program.cs`, används i `UserEndpoints.cs`).
+- **Inloggningsspärr:** efter 5 misslyckade försök svarar API:et 429, så att det blir svårare att gissa lösenord (PR #16, `Rules/LoginRules.cs` och `AuthEndpoints.cs`). Räknaren nollställs vid rätt lösenord. Spärrens svagheter finns i risk 3.
+- **Samma felmeddelande vid fel inloggning:** svaret är 401 med "Fel e-post eller lösenord.", oavsett om e-posten saknas eller lösenordet är fel (PR #43, `AuthEndpoints.cs`). Det gör det svårare att ta reda på vilka e-postadresser som finns. Registreringen avslöjar det fortfarande, eftersom en upptagen e-post ger 409 med "E-postadressen är redan registrerad."
+- **Sessionscookie:** har `HttpOnly`, så att skript i webbläsaren inte kan läsa den, `SameSite=Strict`, så att den inte skickas med från andra webbplatser, och `Secure` utanför utvecklingsmiljön, så att den bara skickas över HTTPS. Sessionen upphör efter 30 minuters inaktivitet (`Program.cs`). Var sessionerna lagras beskrivs i risk 4.
+- **Behörighet:** den som är utloggad får 401 med ett meddelande, och den som hämtar någon annans användaruppgifter får 403 (`UserEndpoints.cs`). Bara admin (`is_admin`) får avbryta en auktion (PR #33, `Rules/AdminRules.cs` och `AuctionEndpoints.cs`). Säljaren får inte buda på sin egen auktion (PR #44, `BidRepository.cs`).
+- **Skydd mot SQL-injektion:** `sort` översätts till fasta kolumnnamn i en `switch` i `AuctionRepository.GetAll`, så text från användaren kommer aldrig in i SQL-frågan. Värden från anropet, till exempel id, namn och belopp, skickas som parametrar i alla repositories.
+- **Hemligheter utanför källkoden:** lösenordet till testdatabasen i CI ligger i GitHub Secrets (PR #21, `test.yml`). Render-nycklarna `RENDER_DEPLOY_HOOK_URL` och `RENDER_API_KEY` ligger också där och når deploy-workflowen med `secrets: inherit` (PR #34, `test.yml` och `deploy.yml`). Produktionsdatabasens anslutningssträng finns bara som miljövariabel i Render.
+- **Kontroller i pipelinen:** Gitleaks söker efter läckta hemligheter i hela git-historiken, CodeQL gör statisk kodanalys, och dependency gaten (NU1900–NU1905) stoppar leveransen om ett paket har en känd sårbarhet eller om kontrollen inte kunde göras (`test.yml`). Att gaten stoppar hela kedjan är bevisat i PR #58. Se [PIPELINE.md](PIPELINE.md).
+
+Det som inte är åtgärdat inom säkerhet finns i risk 3, 4, 10, 11 och 16.
+
+---
+
 ## Det som inte är en risk längre
 
 Följande var öppna tidigare och är åtgärdade och testade på `main`:
 - Säljaren kan inte längre buda på sin egen auktion (R5, tidigare risk 1). `BidRepository` jämför köparen med `seller_id` och nekar med `BidRules.OwnAuctionError`, som ger 403. Mergad 2026-12-16 (PR #44), med integrationstestet `Create_SellerBidsOnOwnAuction_IsRejected` och TF-B10 i Postman.
 - Samtidiga lika höga bud (R4). `BidRepository` låser auktionsraden med `FOR UPDATE`, och det finns integrationstest. Mutationstestet kördes lokalt och körs inte i CI (se risk 15).
 - Startpris (R3), med `start_price` i databasen, enhetstester, integrationstester och Postman-test.
-- Sortering på namn och sluttid är skyddad mot SQL-injektion. Bara `name` och `endTime` översätts till kolumner.
+- Sortering på namn, sluttid, pris och budstatus är skyddad mot SQL-injektion. Bara `name`, `endTime`, `price` och `bids` översätts, och de blir fasta SQL-uttryck i koden.
 - 401-svar utan meddelande, och trasig JSON, ger nu ett `message`.
 
 ## Om projektet fortsatte

@@ -5,7 +5,9 @@ public enum AuctionSort
 {
     Id,
     Name,
-    EndTime
+    EndTime,
+    Price,
+    Bids
 }
 
 public static class AuctionRules
@@ -30,6 +32,18 @@ public static class AuctionRules
         if (sort.Equals("endTime", StringComparison.OrdinalIgnoreCase))
         {
             result = AuctionSort.EndTime;
+            return true;
+        }
+
+        if (sort.Equals("price", StringComparison.OrdinalIgnoreCase)) // L12
+        {
+            result = AuctionSort.Price;
+            return true;
+        }
+        
+        if (sort.Equals("bids", StringComparison.OrdinalIgnoreCase)) // L13
+        {
+            result = AuctionSort.Bids;
             return true;
         }
 
