@@ -1,9 +1,10 @@
 {
   "info": {
-    "_postman_id": "707893dd-788d-4914-bd65-2c5a0fc33f1b",
+    "_postman_id": "6ee03b94-6c62-4a1c-bfbc-603ba4df13ea",
     "name": "Testfall Auction API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60688781"
+    "_exporter_id": "60688781",
+    "_collection_link": "https://go.postman.co/collection/60688781-6ee03b94-6c62-4a1c-bfbc-603ba4df13ea?source=collection_link"
   },
   "item": [
     {
@@ -2980,19 +2981,21 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Auktionen skapades korrekt (201)\", function () {\r",
-                  "    pm.response.to.have.status(201)});\r",
-                  "pm.test(\"SellerId är samma som userId\", function() {\r",
-                  "    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get(\"userId\"))});\r",
-                  "\r",
-                  "if(pm.response.code === 201)\r",
-                  "{\r",
-                  "    pm.environment.set(\"s3AuctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());\r",
-                  "}\r",
-                  "else\r",
-                  "{\r",
-                  "    pm.environment.unset(\"s3AuctionId\")\r",
-                  "}\r",
+                  "pm.test(\"Vakt: Auktionen skapades korrekt (201)\", function () {",
+                  "    pm.response.to.have.status(201)",
+                  "    });",
+                  "pm.test(\"SellerId är samma som userId\", function() {",
+                  "    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get(\"userId\"))",
+                  "    });",
+                  "",
+                  "if(pm.response.code === 201)",
+                  "{",
+                  "    pm.environment.set(\"s3AuctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());",
+                  "}",
+                  "else",
+                  "{",
+                  "    pm.environment.unset(\"s3AuctionId\")",
+                  "}",
                   ""
                 ],
                 "type": "text/javascript",
@@ -5103,16 +5106,16 @@
       "name": "Testfall Avbryt auktion",
       "item": [
         {
-          "name": "Logga in (Ej admin)",
+          "name": "Förberedelse: Logga in (Ej admin)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"TF-L1: Rätt inloggning ger 200\", () => {\r",
-                  "    pm.expect(pm.response.code).to.eql(200);\r",
-                  "    pm.expect(pm.response.json().user.email).to.eql(pm.environment.get(\"userEmail\").toLowerCase())});\r",
-                  "\r",
+                  "pm.test(\"Vakt: Ej admin inloggad ger 200\", () => {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "    pm.expect(pm.response.json().user.email).to.eql(pm.environment.get(\"userEmail\").toLowerCase())});",
+                  "",
                   ""
                 ],
                 "type": "text/javascript",
@@ -5159,7 +5162,7 @@
           "response": []
         },
         {
-          "name": "Skapa auktion",
+          "name": "Förberedelse: Skapa auktion",
           "event": [
             {
               "listen": "prerequest",
@@ -5177,7 +5180,16 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.environment.set(\"cancelAuctionId\", pm.response.json().id || pm.response.json().auction?.id);"
+                  "pm.test(\"Vakt: Auktionen skapades korrekt (201)\", function () {",
+                  "    pm.response.to.have.status(201)});",
+                  "if(pm.response.code === 201)",
+                  "{",
+                  "    pm.environment.set(\"cancelAuctionId\", pm.response.json().id);",
+                  "}",
+                  "else",
+                  "{",
+                  "    pm.environment.unset(\"cancelAuctionId\")",
+                  "}"
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -5258,7 +5270,7 @@
           "response": []
         },
         {
-          "name": "Logga in (Admin)",
+          "name": "Förberedelse: Logga in (Admin)",
           "event": [
             {
               "listen": "test",
@@ -5497,7 +5509,7 @@
           "response": []
         },
         {
-          "name": "Logga ut",
+          "name": "Förberedelse: Logga ut",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -5746,7 +5758,7 @@
           "response": []
         },
         {
-          "name": "C7-03 Filter status",
+          "name": "C7-03 Aktiva: startade och ej avbrutna",
           "event": [
             {
               "listen": "test",
@@ -5760,16 +5772,31 @@
                   "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
                   "});",
                   "",
-                  "pm.test(\"C7-03: Bara aktiva auktioner, sluttid efter nu (regel L2)\", () => {",
+                  "pm.test(\"C7-03: Bara startade auktioner, starttid saknas eller före nu (regel L2, S4)\", () => {",
                   "    const nu = Date.now();",
                   "    pm.response.json().forEach(a => {",
-                  "        pm.expect(new Date(a.endTime).getTime(), `auktion ${a.id} är avslutad`).to.be.above(nu);",
+                  "        if (a.startTime !== null) {",
+                  "            pm.expect(new Date(a.startTime).getTime(), `auktion ${a.id} har inte startat`).to.be.at.most(nu);",
+                  "        }",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"C7-03: Inga avbrutna auktioner (regel L2)\", () => {",
+                  "    pm.response.json().forEach(a => {",
+                  "        pm.expect(a.cancelled, `auktion ${a.id} är avbruten`).to.be.false;",
                   "    });",
                   "});"
                 ],
                 "type": "text/javascript",
                 "packages": {},
                 "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
               }
             }
           ],
@@ -5951,178 +5978,6 @@
                 {
                   "key": "sort",
                   "value": "endTime"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-                {
-          "name": "C7-21 Sortera på pris",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"C7-21: Status 200 (regel L12)\", () => {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"C7-21: Svaret är en lista med auktioner\", () => {",
-                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions?sort=price",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions"
-              ],
-              "query": [
-                {
-                  "key": "sort",
-                  "value": "price"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "C7-22 Pris med versaler",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"C7-22: Versaler PRICE godkänns, status 200 (regel L12, jfr L6)\", () => {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"C7-22: Svaret är en lista med auktioner\", () => {",
-                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions?sort=PRICE",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions"
-              ],
-              "query": [
-                {
-                  "key": "sort",
-                  "value": "PRICE"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "C7-23 Sortera på budstatus",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"C7-23: Status 200 (regel L13)\", () => {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"C7-23: Svaret är en lista med auktioner\", () => {",
-                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions?sort=bids",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions"
-              ],
-              "query": [
-                {
-                  "key": "sort",
-                  "value": "bids"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "C7-24 Budstatus med versaler",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"C7-24: Versaler BIDS godkänns, status 200 (regel L13, jfr L6)\", () => {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"C7-24: Svaret är en lista med auktioner\", () => {",
-                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions?sort=BIDS",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions"
-              ],
-              "query": [
-                {
-                  "key": "sort",
-                  "value": "BIDS"
                 }
               ]
             }
@@ -6498,6 +6353,228 @@
                 {
                   "key": "sort",
                   "value": "endTime"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-21 Sortera på pris",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-21: Status 200 (regel L12)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-21: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "const prisIds = pm.response.json().map(a => a.id);",
+                  "pm.environment.set(\"c7PrisOrdning\", JSON.stringify(prisIds));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "price"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-22 Pris med versaler",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-22: Versaler PRICE godkänns, status 200 (regel L12, jfr L6)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-22: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-22: Samma ordning som price (regel L12, L6)\", () => {",
+                  "    const forvantad = JSON.parse(pm.environment.get(\"c7PrisOrdning\"));",
+                  "    const faktisk = pm.response.json().map(a => a.id);",
+                  "    pm.expect(faktisk).to.eql(forvantad);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=PRICE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "PRICE"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-23 Sortera på budstatus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-23: Status 200 (regel L13)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-23: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "const bidIds = pm.response.json().map(a => a.id);",
+                  "pm.environment.set(\"c7BudStatus\", JSON.stringify(bidIds));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=bids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "bids"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C7-24 Budstatus med versaler",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"C7-24: Versaler BIDS godkänns, status 200 (regel L13, jfr L6)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"C7-24: Svaret är en lista med auktioner\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"C7-24: Samma ordning som budstatus (regel L13, jfr L6)\", () => {",
+                  "    const forvantad = JSON.parse(pm.environment.get(\"c7BudStatus\"));",
+                  "    const faktisk = pm.response.json().map(a => a.id);",
+                  "    pm.expect(faktisk).to.eql(forvantad);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auctions?sort=BIDS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "BIDS"
                 }
               ]
             }
@@ -7388,114 +7465,6 @@
               "path": [
                 "api",
                 "users"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Förberedelse: skapa auktion",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  "pm.variables.set(\"futureTime\", new Date(Date.now() + 24*3600*1000).toISOString());\r",
-                  ""
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Auktionen skapades korrekt (201)\", function () {\r",
-                  "    pm.response.to.have.status(201)});\r",
-                  "pm.test(\"SellerId är samma som userId\", function() {\r",
-                  "    pm.expect(pm.response.json().sellerId).to.eql(pm.environment.get(\"userId\"))});\r",
-                  "\r",
-                  "if(pm.response.code === 201)\r",
-                  "{\r",
-                  "    pm.environment.set(\"bidAuctionId\", pm.response.headers.get(\"Location\").split(\"/\").pop());\r",
-                  "}\r",
-                  "else\r",
-                  "{\r",
-                  "    pm.environment.unset(\"bidAuctionId\")\r",
-                  "}\r",
-                  ""
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"name\": \"BidTest\", \"endTime\": \"{{futureTime}}\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auctions/",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auctions",
-                ""
-              ]
-            },
-            "description": "## Create Auction\n\nCreates a new auction.\n\n**Method / URL:** `POST {{baseUrl}}/api/auctions`\n\n### Request body (JSON)\n| Field | Type | Description |\n|---|---|---|\n| name | string | Name of the auction. Required; the pre-request script tests lengths around a 200 character limit. Example: \"Luffys halmhatt\" |\n| endTime | string (ISO 8601 UTC) | When the auction ends. Must be in the future. Example: \"2026-12-31T12:00:00Z\" |\n\nExample:\n```json\n{\n  \"name\": \"Luffys halmhatt\",\n  \"endTime\": \"2026-12-31T12:00:00Z\"\n}\n```\n\n### Variables\n- `baseUrl`: base URL of the API (environment/collection variable).\n- `futureTime`: set by the pre-request script to now + 24 hours (ISO format), used as endTime.\n- The pre-request script also sets name199, name200, name201 and name200whitespace for testing name length boundaries.\n\n### Responses\n- Success: the created auction is returned.\n- 500: server error (returned e.g. when name is null, as currently in the body). Problem-details JSON with title, status and traceId.\n"
-          },
-          "response": []
-        },
-        {
-          "name": "Förberedelse: Logga ut användare",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Logga ut ger 204\", () => {\r",
-                  "    pm.expect(pm.response.code).to.equal(204);\r",
-                  "});"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "exec": [],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
               ]
             }
           },
