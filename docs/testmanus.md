@@ -1,5 +1,7 @@
 # Testmanus – Lägga bud
 
+> Första versionen av testmanuset för bud (TF1–TF8, 2/12). Det aktuella testmanuset är [testmanus-bud.md](testmanus-bud.md). Filen finns kvar för spårbarhet.
+
 Testfallen är härledda från Use Caset nedan och reglerna R1–R6 i `regler.md`.
 Teknik: ekvivalensklasser och gränsvärden.
 

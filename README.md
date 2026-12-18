@@ -1,10 +1,27 @@
 # Simple Auctions
 
-En liten startpunkt för kursprojektet i **Test, integration, leverans**. C#/.NET 10 Minimal API, MySQL och explicita SQL-frågor med MySqlConnector. Strukturen följer [MovieAPI](https://github.com/no92one/MovieAPI) och kursguiderna om REST och sessionsinloggning.
+Grupp MAGI:s projekt i kursen **Test, integration, leverans**. C#/.NET 10 Minimal API, MySQL och explicita SQL-frågor med MySqlConnector. Startkoden kom från läraren, och strukturen följer [MovieAPI](https://github.com/no92one/MovieAPI) och kursguiderna om REST och sessionsinloggning.
 
 Tjänsten är en auktionstjänst för musikinstrument och musiktillbehör.
 
-Arbetsfördelning och individuella bidrag: se [docs/arbetsfordelning.md](docs/arbetsfordelning.md).
+Driftsatt API: https://simple-auctions-kw9b.onrender.com (se [Driftsättning](#driftsättning-render)).
+
+## Dokumentation
+
+| Vad | Var |
+| --- | --- |
+| Krav och auktionsregler | [docs/regler.md](docs/regler.md) |
+| Testplan | [docs/Testplan – inledande testning.md](docs/Testplan%20–%20inledande%20testning.md) |
+| Manuella testmanus | [docs/testmanus-bud.md](docs/testmanus-bud.md), [docs/testmanus-inloggning.md](docs/testmanus-inloggning.md) |
+| Utforskande testning, resultat och avvikelser | [docs/Testloggar/](docs/Testloggar/): C1 bud, C2 registrering, C3 inloggning, C4a skapa auktion, C4b visa auktion, C5 samtidiga bud, C7 lista auktioner |
+| Analys av testarbetet (läget 9/12) | [docs/Analys.md](docs/Analys.md) |
+| Kända begränsningar och kvarvarande risker | [docs/Kvarvarande-risker.md](docs/Kvarvarande-risker.md) |
+| Pipeline, kontroller och deployment | [docs/PIPELINE.md](docs/PIPELINE.md) och [Driftsättning](#driftsättning-render) nedan |
+| Starta tjänsten, testdatabasen och testerna | [Kom igång](#kom-igång), [Återställa testdatabasen](#återställa-testdatabasen), [Köra testerna](#köra-testerna) nedan |
+| Arbetsfördelning och individuella bidrag | [docs/arbetsfordelning.md](docs/arbetsfordelning.md) |
+| Guide: skriva integrationstester | [docs/integrationstester.md](docs/integrationstester.md) |
+
+Äldre underlag som finns kvar för spårbarhet: [docs/testmanus.md](docs/testmanus.md) (första testmanuset för bud, TF1–TF8) och [docs/Testloggar/Oversikt.md](docs/Testloggar/Oversikt.md) (tester före de utforskande sessionerna).
 
 ## Kom igång
 
@@ -216,7 +233,7 @@ Samma format används för registrering och inloggning.
 
 Sessionsinloggningen följer kursens pedagogiska exempel med `HttpContext.Session`. Lösenord hashas med ASP.NET Cores `PasswordHasher`, och hash returneras aldrig till klienten. Sessioner finns i processens minne, försvinner vid omstart och delas inte mellan instanser. Produktionsläge kräver HTTPS för cookien. Det finns en enkel inloggningsspärr: efter 5 misslyckade inloggningar för samma e-postadress ger `POST /api/auth/login` 429, även med rätt lösenord. Räknaren finns i processens minne och har ingen tidsgräns: en spärrad adress låses upp först när tjänsten startas om. Produktionsautentisering, sessionsrotation, CSRF-skydd och en inloggningsbegränsning med tidsgräns behöver behandlas före verklig användning. 
 
-Vidareutveckla startpunkten med testning, dokumentation och små funktionella steg enligt projektuppgiften. Kända risker och begränsningar finns i [docs/Kvarvarande-risker.md](docs/Kvarvarande-risker.md).
+Kända risker och begränsningar finns i [docs/Kvarvarande-risker.md](docs/Kvarvarande-risker.md).
 
 
 ## Driftsättning (Render)

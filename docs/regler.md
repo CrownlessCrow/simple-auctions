@@ -3,13 +3,7 @@
 Tjänsten är en auktionstjänst för musikinstrument och musiktillbehör.
 
 ## Auktionstyp
-Rekommenderat **engelsk auktion (stigande)**. Budgivarna höjer öppet, och det högsta giltiga budet vinner när tiden går ut. 
-
-
-**Väntar på gruppens godkännande**
-
-
-
+Gruppen valde **engelsk auktion (stigande)** (beslut 2026-12-01). Budgivarna höjer öppet, och det högsta giltiga budet vinner när tiden går ut.
 
 ### Varför engelsk auktion?
 - **Effektivitet:** Den befintliga koden är redan byggd som en engelsk auktion. Vi bygger vidare i stället för att bygga om.
