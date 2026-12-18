@@ -78,7 +78,7 @@ Automatiserade testfall för C4a: se [Automatisering av C4a (7/12)](#automatiser
 
 #### Befintliga testfiler (från Inventering)
 
-Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest` (den sista har en tom klass). `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`.
+Tomma testfiler som redan finns: `AuctionApiTest`, `AuthApiTest`, `BidApiTest`, `BidRepositoryTest`, `UserApiTest` och `UserRepositoryTest` (den sista har en tom klass). `AuctionRepositoryTest` kräver miljövariabeln `TEST_AUCTION_DB`. Uppdatering 2026-12-18: de tomma filerna AuctionApiTest, AuthApiTest, BidApiTest och UserApiTest är borttagna. API-testerna görs i Postman och körs med Newman i CI.
 
 #### Testcharters
 
