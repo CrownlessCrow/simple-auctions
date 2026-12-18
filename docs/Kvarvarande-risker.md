@@ -121,11 +121,13 @@ Från [PIPELINE.md](PIPELINE.md), *Avvägningar*:
 
 ### 13. Dokumentationen säger emot koden
 Exempel som kontrollerats mot `main`:
-- [regler.md](regler.md): rubriken "Auktionstyp" står som *Väntar på gruppens godkännande*, fast hela koden och alla tester bygger på engelsk auktion.
+
 - [Testloggar/Oversikt.md](Testloggar/Oversikt.md) är senast uppdaterad 15 december och redovisar 43 tester från körningen 9 december. Sedan dess har många tester tillkommit (R3, avbrytning, egna auktioner), så siffran är sannolikt föråldrad.
 - [Analys.md](Analys.md) C7-4: raden säger "Inte byggt" och "Ej åtgärdat", men `AuctionRepository.cs` sorterar redan på `end_time, id`, och L5 i regler.md är ✅.
-- **Konsekvens:** Den som läser dokumenten drar fel slutsats om vad som är klart.
-- **Åtgärd:** En person går igenom dokumenten före inlämning. Ett test per regel i tabellen bör nämnas med namn, så att det går att kontrollera automatiskt.
+
+**Konsekvens:** Den som läser dokumenten drar fel slutsats om vad som är klart.
+
+**Åtgärd:** En person går igenom dokumenten före inlämning. Ett test per regel i tabellen bör nämnas med namn, så att det går att kontrollera automatiskt.
 
 ### 14. Tidsberoende testdata
 - **Vad:** Seed-datan räknar alla tider från när skriptet körs. Auktion 5 slutar tre timmar efter återställningen ([Analys.md](Analys.md)).

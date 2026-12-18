@@ -3,8 +3,8 @@
 Tester och fynd från före de utforskande sessionerna, och sådant som gäller hela projektet.
 
 - Alla regler finns i [regler.md](../regler.md).
-- Alla manuella testfall för bud finns i [testmanus.md](../testmanus.md).
-- Utforskande sessioner: [C4a – skapa auktioner](C4a.md), [C4b – visa auktioner](C4b.md), [C5 – samtidiga bud](C5.md), [C7 – lista auktioner](C7.md) (ej påbörjad).
+- Aktuella testmanus: [testmanus-bud.md](../testmanus-bud.md) och [testmanus-inloggning.md](../testmanus-inloggning.md). Det första testmanuset för bud (TF1–TF8) finns i [testmanus.md](../testmanus.md).
+- Utforskande sessioner: [C1 – budläggning](C1.md), [C2 – registrering](C2.md), [C3 – inloggning](C3.md), [C4a – skapa auktioner](C4a.md), [C4b – visa auktioner](C4b.md), [C5 – samtidiga bud](C5.md), [C7 – lista auktioner](C7.md).
 
 Senast uppdaterad: 2026-12-15
 
